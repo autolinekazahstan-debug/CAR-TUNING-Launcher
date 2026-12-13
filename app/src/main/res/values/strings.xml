@@ -8,4 +8,16 @@
     <string name="applications">Приложения</string>
     <string name="language">Язык</string>
     <string name="system_ready">СИСТЕМА ГОТОВА</string>
+    <string name="choose_car_brand">Выбрать марку автомобиля</string>
+    <string name="search_brand">Поиск марки</string>
+    <string name="custom_logo">Загрузить свой логотип</string>
+    <string name="no_logo">Без логотипа</string>
+    <string name="tap_to_choose_brand">НАЖМИТЕ, ЧТОБЫ ВЫБРАТЬ МАРКУ</string>
+    <string name="logo_loading">Загрузка логотипа…</string>
+    <string name="logo_disclaimer">Логотипы используются только для идентификации марки. Все права на товарные знаки принадлежат их владельцам.</string>
+    <string name="navigation_hint">Карты и маршруты</string>
+    <string name="music_hint">Музыка и аудио</string>
+    <string name="phone_hint">Звонки и контакты</string>
+    <string name="apps_hint">Установленные программы</string>
+    <string name="home_hint">Ваш автомобиль. Ваш интерфейс.</string>
 </resources>
