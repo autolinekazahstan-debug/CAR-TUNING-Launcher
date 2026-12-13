@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">CAR TUNING KZ</string>
+    <string name="brand_subtitle">SMART DRIVE INTERFACE</string>
+    <string name="welcome">Добро пожаловать</string>
+    <string name="navigation">Навигация</string>
+    <string name="music">Музыка</string>
+    <string name="phone">Телефон</string>
+    <string name="applications">Приложения</string>
+    <string name="language">Язык</string>
+    <string name="system_ready">СИСТЕМА ГОТОВА</string>
+</resources>
