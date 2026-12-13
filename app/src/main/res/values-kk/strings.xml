@@ -20,4 +20,8 @@
     <string name="phone_hint">Қоңыраулар мен контактілер</string>
     <string name="apps_hint">Орнатылған қолданбалар</string>
     <string name="home_hint">Сіздің көлігіңіз. Сіздің интерфейсіңіз.</string>
+    <string name="logo_catalog_error">Логотиптер каталогын ашу мүмкін болмады</string>
+    <string name="logo_picker_unavailable">Сурет таңдау терезесін ашу мүмкін болмады</string>
+    <string name="app_not_found">Қажетті қолданба табылмады</string>
+    <string name="no_apps_found">Қолжетімді қолданбалар жоқ</string>
 </resources>
