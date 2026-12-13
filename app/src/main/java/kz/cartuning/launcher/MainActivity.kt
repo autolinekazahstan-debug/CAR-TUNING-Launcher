@@ -195,7 +195,7 @@ class MainActivity : Activity() {
         }
         val search = EditText(this).apply {
             hint = getString(R.string.search_brand)
-            singleLine = true
+            setSingleLine(true)
             textSize = 16f
             setTextColor(Color.WHITE)
             setHintTextColor(muted)
