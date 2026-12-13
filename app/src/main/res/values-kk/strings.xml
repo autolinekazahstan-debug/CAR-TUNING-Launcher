@@ -7,5 +7,22 @@
     <string name="phone">Телефон</string>
     <string name="applications">Қолданбалар</string>
     <string name="language">Тіл</string>
+    <string name="choose_language_first">Интерфейс тілін таңдаңыз</string>
     <string name="system_ready">ЖҮЙЕ ДАЙЫН</string>
+    <string name="choose_car_brand">Көлік маркасын таңдау</string>
+    <string name="search_brand">Марка іздеу</string>
+    <string name="custom_logo">Өз логотипіңізді жүктеу</string>
+    <string name="no_logo">Логотипсіз</string>
+    <string name="tap_to_choose_brand">МАРКАНЫ ТАҢДАУ ҮШІН БАСЫҢЫЗ</string>
+    <string name="logo_loading">Логотип жүктелуде…</string>
+    <string name="logo_disclaimer">Логотиптер тек марканы анықтау үшін қолданылады. Тауар белгілерінің барлық құқықтары иелеріне тиесілі.</string>
+    <string name="navigation_hint">Карталар мен бағыттар</string>
+    <string name="music_hint">Музыка және аудио</string>
+    <string name="phone_hint">Қоңыраулар мен контактілер</string>
+    <string name="apps_hint">Орнатылған қолданбалар</string>
+    <string name="home_hint">Сіздің көлігіңіз. Сіздің интерфейсіңіз.</string>
+    <string name="logo_catalog_error">Логотиптер каталогын ашу мүмкін болмады</string>
+    <string name="logo_picker_unavailable">Сурет таңдау терезесін ашу мүмкін болмады</string>
+    <string name="app_not_found">Қажетті қолданба табылмады</string>
+    <string name="no_apps_found">Қолжетімді қолданбалар жоқ</string>
 </resources>
