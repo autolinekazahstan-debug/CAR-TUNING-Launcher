@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">CAR TUNING KZ</string>
+    <string name="brand_subtitle">ЗАМАНАУИ АВТОИНТЕРФЕЙС</string>
+    <string name="welcome">Қош келдіңіз</string>
+    <string name="navigation">Навигация</string>
+    <string name="music">Музыка</string>
+    <string name="phone">Телефон</string>
+    <string name="applications">Қолданбалар</string>
+    <string name="language">Тіл</string>
+    <string name="system_ready">ЖҮЙЕ ДАЙЫН</string>
+</resources>
