@@ -20,4 +20,8 @@
     <string name="phone_hint">Звонки и контакты</string>
     <string name="apps_hint">Установленные программы</string>
     <string name="home_hint">Ваш автомобиль. Ваш интерфейс.</string>
+    <string name="logo_catalog_error">Не удалось открыть каталог логотипов</string>
+    <string name="logo_picker_unavailable">Не удалось открыть выбор изображения</string>
+    <string name="app_not_found">Подходящее приложение не найдено</string>
+    <string name="no_apps_found">Нет доступных приложений</string>
 </resources>
