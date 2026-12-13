@@ -7,6 +7,7 @@
     <string name="phone">Телефон</string>
     <string name="applications">Қолданбалар</string>
     <string name="language">Тіл</string>
+    <string name="choose_language_first">Интерфейс тілін таңдаңыз</string>
     <string name="system_ready">ЖҮЙЕ ДАЙЫН</string>
     <string name="choose_car_brand">Көлік маркасын таңдау</string>
     <string name="search_brand">Марка іздеу</string>
