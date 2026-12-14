@@ -27,7 +27,7 @@ internal object HomeTileRules {
             val packageName = original.packageName.trim()
             result.add(original.copy(
                 id = id,
-                title = original.title.trim().ifBlank { fallback.firstOrNull()?.title ?: "Applications" },
+                title = original.title.trim().ifBlank { fallback.firstOrNull()?.title.orEmpty() },
                 packageName = packageName,
                 className = if (packageName.isBlank()) "" else original.className.trim(),
                 appLabel = if (packageName.isBlank()) "" else original.appLabel.trim(),
