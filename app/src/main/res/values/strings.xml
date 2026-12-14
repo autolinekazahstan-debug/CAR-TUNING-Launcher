@@ -119,7 +119,8 @@
     <string name="vehicle_make_hint">Марка автомобиля</string>
     <string name="vehicle_model_hint">Модель автомобиля</string>
     <string name="vehicle_year_hint">Год выпуска</string>
-    <string name="vehicle_trim_hint">Комплектация или цвет</string>
+    <string name="vehicle_trim_hint">Комплектация</string>
+    <string name="vehicle_color_hint">Цвет автомобиля</string>
     <string name="vehicle_asset_note">Загрузите прозрачное PNG/WebP автомобиля для отдельного переднего слоя. Точное совпадение модели не подменяется случайным изображением.</string>
     <string name="vehicle_save">Сохранить</string>
     <string name="vehicle_choose_image">Выбрать изображение</string>
