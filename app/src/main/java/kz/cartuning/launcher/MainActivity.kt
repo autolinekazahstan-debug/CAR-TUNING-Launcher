@@ -58,6 +58,7 @@ class MainActivity : Activity() {
     private val chooseLogoRequest = 4102
     private val chooseTileIconRequest = 4103
     private var editingTileId: String? = null
+    private var pendingNewTileId: String? = null
     private val tilePanels = mutableMapOf<String, MutableList<String>>()
 
     private val iconChoices = arrayOf("⌖", "♫", "☎", "▦", "⚙", "▶", "◉", "★", "✉", "⌂", "☀", "⚡", "◎", "◈", "◆", "＋")
@@ -769,6 +770,7 @@ class MainActivity : Activity() {
         }
         val id = HomeTileRules.nextCustomId(tiles.map { it.id }.toSet(), System.currentTimeMillis())
         tiles.add(HomeTile(id, getString(R.string.new_tile)))
+        pendingNewTileId = id
         saveTiles(tiles)
         rebuildTileGrid()
         showTileEditor(id)
@@ -808,6 +810,7 @@ class MainActivity : Activity() {
             getString(R.string.remove_tile)
         )
         AlertDialog.Builder(this).setTitle(tile.title).setItems(options) { _, which ->
+            if (pendingNewTileId == id) pendingNewTileId = null
             when (which) {
                 0 -> chooseApplication(id)
                 1 -> configureTilePanel(id)
@@ -817,7 +820,16 @@ class MainActivity : Activity() {
                 5 -> moveTile(id, 1)
                 6 -> removeTile(id)
             }
-        }.setNegativeButton(android.R.string.cancel, null).show()
+        }.setNegativeButton(android.R.string.cancel) { _, _ -> discardPendingNewTile(id) }
+            .setOnCancelListener { discardPendingNewTile(id) }
+            .show()
+    }
+
+    private fun discardPendingNewTile(id: String) {
+        if (pendingNewTileId == id) {
+            pendingNewTileId = null
+            removeTile(id)
+        }
     }
 
     private fun readTilePanels() {
@@ -829,13 +841,18 @@ class MainActivity : Activity() {
                 .filter { it.activityInfo.packageName != packageName }
                 .map { it.activityInfo.packageName }
                 .toSet()
+            val validTileIds = loadTiles().map { it.id }.toSet()
             val json = JSONObject(prefs.getString("tile_panels", "{}") ?: "{}")
             val keys = json.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
+                if (key !in validTileIds) {
+                    removedUnavailableApps = true
+                    continue
+                }
                 val array = json.optJSONArray(key) ?: JSONArray()
-                val savedPackages = MutableList(array.length()) { i -> array.getString(i) }
-                val availablePackages = savedPackages.filter { it in installedPackages }.distinct()
+                val savedPackages = MutableList(array.length()) { i -> array.optString(i) }
+                val availablePackages = savedPackages.filter { it in installedPackages && it.isNotBlank() }.distinct()
                 if (availablePackages.size != savedPackages.size) removedUnavailableApps = true
                 if (availablePackages.isNotEmpty()) tilePanels[key] = availablePackages.toMutableList()
             }
