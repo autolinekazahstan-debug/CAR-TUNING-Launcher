@@ -11,6 +11,9 @@ import android.content.IntentFilter
 import android.content.ClipData
 import android.content.pm.ResolveInfo
 import android.content.res.Configuration
+import android.location.Location
+import android.location.LocationListener
+import android.location.LocationManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
@@ -70,6 +73,9 @@ class MainActivity : Activity() {
     private var backgroundImageLayerView: ImageView? = null
     private var backgroundImageLoadToken = 0
     private var renderedDayAppearance: Boolean? = null
+    private val parkingPermissionRequestCode = 4106
+    private var parkingLocationListener: LocationListener? = null
+    private var parkingLocationTimeout: Runnable? = null
     private var mediaObserver: MediaSessionObserver? = null
     private var mediaTitleView: TextView? = null
     private var mediaArtistView: TextView? = null
@@ -116,6 +122,7 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         unregisterReceiver(navigationHudReceiver)
+        cancelParkingLocationRequest()
         mediaObserver?.release()
         mediaObserver = null
         super.onStop()
@@ -401,6 +408,11 @@ class MainActivity : Activity() {
             widget.addView(createNavigationHudView(), LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(dp(4), dp(6), dp(4), 0)
             })
+            createParkingMarkerView()?.let { parkingView ->
+                widget.addView(parkingView, LinearLayout.LayoutParams(-1, -2).apply {
+                    setMargins(dp(4), dp(5), dp(4), 0)
+                })
+            }
             val actionRows = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, dp(if (compactDashboard) 8 else 14), 0, 0)
@@ -559,12 +571,14 @@ class MainActivity : Activity() {
                         dashboardActionCard("☼", getString(R.string.theme_mode), themeModeSummary()) { showThemeModePicker() }
                     )
                     addModeRow(
-                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() },
-                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() }
+                        dashboardActionCard("P", getString(R.string.parking_marker), getString(R.string.parking_marker_hint)) { showParkingOptions() },
+                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() }
                     )
                     addModeRow(
+                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() },
                         dashboardActionCard("⌂", getString(R.string.home), getString(R.string.return_home)) { setDashboardMode("home") }
                     )
+
 
                 }
             }
@@ -1612,6 +1626,179 @@ class MainActivity : Activity() {
 
 
 
+
+
+    private fun showParkingOptions() {
+        val options = arrayOf(
+            getString(R.string.parking_save),
+            getString(R.string.parking_show),
+            getString(R.string.parking_remove)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.parking_marker))
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> saveParkingLocation()
+                    1 -> openSavedParkingLocation()
+                    2 -> removeSavedParkingLocation()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun saveParkingLocation() {
+        val fineGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarseGranted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!fineGranted && !coarseGranted) {
+            requestPermissions(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                parkingPermissionRequestCode
+            )
+            return
+        }
+        requestSingleParkingLocation(fineGranted)
+    }
+
+    @Deprecated("Legacy permission callback retained for Android 8 compatibility")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != parkingPermissionRequestCode) return
+        val fineGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarseGranted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (fineGranted || coarseGranted) requestSingleParkingLocation(fineGranted)
+        else toast(getString(R.string.parking_permission_denied))
+    }
+
+    @Suppress("MissingPermission")
+    private fun requestSingleParkingLocation(fineGranted: Boolean) {
+        cancelParkingLocationRequest()
+        val manager = getSystemService(LOCATION_SERVICE) as LocationManager
+        val provider = try {
+            when {
+                fineGranted && manager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
+                    LocationManager.GPS_PROVIDER
+                manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
+                    LocationManager.NETWORK_PROVIDER
+                else -> null
+            }
+        } catch (_: SecurityException) { null }
+        if (provider == null) {
+            toast(getString(R.string.parking_location_disabled))
+            openSystemSettings(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+            return
+        }
+
+        val listener = object : LocationListener {
+            override fun onLocationChanged(location: Location) {
+                cancelParkingLocationRequest()
+                val accuracy = if (location.hasAccuracy()) location.accuracy else -1f
+                prefs.edit()
+                    .putString("parking_lat", location.latitude.toString())
+                    .putString("parking_lon", location.longitude.toString())
+                    .putFloat("parking_accuracy", accuracy)
+                    .putLong("parking_saved_at", location.time.takeIf { it > 0L } ?: System.currentTimeMillis())
+                    .putString("parking_provider", provider)
+                    .apply()
+                toast(getString(R.string.parking_saved_toast))
+                renderHome()
+            }
+
+            override fun onProviderEnabled(provider: String) {}
+
+            override fun onProviderDisabled(provider: String) {
+                cancelParkingLocationRequest()
+                toast(getString(R.string.parking_provider_disabled))
+            }
+
+            @Deprecated("Deprecated by Android")
+            override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
+        }
+        parkingLocationListener = listener
+        try {
+            manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
+            val timeout = Runnable {
+                cancelParkingLocationRequest()
+                toast(getString(R.string.parking_timeout))
+            }
+            parkingLocationTimeout = timeout
+            mainHandler.postDelayed(timeout, 20_000L)
+            toast(getString(R.string.parking_waiting))
+        } catch (_: SecurityException) {
+            cancelParkingLocationRequest()
+            toast(getString(R.string.parking_permission_denied))
+        } catch (_: Exception) {
+            cancelParkingLocationRequest()
+            toast(getString(R.string.diag_unavailable))
+        }
+    }
+
+    private fun cancelParkingLocationRequest() {
+        val listener = parkingLocationListener
+        if (listener != null) {
+            try {
+                (getSystemService(LOCATION_SERVICE) as LocationManager).removeUpdates(listener)
+            } catch (_: Exception) { }
+        }
+        parkingLocationListener = null
+        parkingLocationTimeout?.let { mainHandler.removeCallbacks(it) }
+        parkingLocationTimeout = null
+    }
+
+    private fun createParkingMarkerView(): View? {
+        val latitude = prefs.getString("parking_lat", null)?.toDoubleOrNull() ?: return null
+        val longitude = prefs.getString("parking_lon", null)?.toDoubleOrNull() ?: return null
+        val savedAt = prefs.getLong("parking_saved_at", 0L)
+        val time = SimpleDateFormat("HH:mm · dd.MM", Locale.getDefault()).format(Date(savedAt))
+        val accuracy = prefs.getFloat("parking_accuracy", -1f)
+        val details = if (accuracy > 0f) {
+            getString(R.string.parking_saved_details, time, accuracy.toInt())
+        } else {
+            getString(R.string.parking_saved_time, time)
+        }
+        return dashboardActionCard("P", getString(R.string.parking_saved), details) {
+            openSavedParkingLocation(latitude, longitude)
+        }
+    }
+
+    private fun openSavedParkingLocation() {
+        val latitude = prefs.getString("parking_lat", null)?.toDoubleOrNull()
+        val longitude = prefs.getString("parking_lon", null)?.toDoubleOrNull()
+        if (latitude == null || longitude == null) {
+            toast(getString(R.string.parking_not_saved))
+            return
+        }
+        openSavedParkingLocation(latitude, longitude)
+    }
+
+    private fun openSavedParkingLocation(latitude: Double, longitude: Double) {
+        try {
+            val uri = Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude")
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (_: Exception) {
+            toast(getString(R.string.app_not_found))
+        }
+    }
+
+    private fun removeSavedParkingLocation() {
+        prefs.edit()
+            .remove("parking_lat")
+            .remove("parking_lon")
+            .remove("parking_accuracy")
+            .remove("parking_saved_at")
+            .remove("parking_provider")
+            .apply()
+        renderHome()
+        toast(getString(R.string.parking_removed))
+    }
 
     private fun showDiagnostics() {
         val content = LinearLayout(this).apply {
