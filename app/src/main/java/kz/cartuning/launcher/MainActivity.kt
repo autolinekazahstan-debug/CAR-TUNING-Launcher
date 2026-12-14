@@ -565,11 +565,67 @@ class MainActivity : Activity() {
             .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
         if (apps.isEmpty()) { toast(getString(R.string.no_apps_found)); return }
-        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(getString(R.string.applications))
-            .setItems(labels) { _, which ->
-                launchPackage(apps[which].activityInfo.packageName)
-            }.setNegativeButton(android.R.string.cancel, null).show()
+        val labels = apps.map { it.loadLabel(packageManager).toString() }
+        showSearchableChoices(getString(R.string.applications), labels) { index ->
+            launchPackage(apps[index].activityInfo.packageName)
+        }
+    }
+
+    private fun showSearchableChoices(
+        title: String,
+        choices: List<String>,
+        onSelected: (Int) -> Unit
+    ) {
+        if (choices.isEmpty()) return
+        val visibleIndices = choices.indices.toMutableList()
+        val search = EditText(this).apply {
+            hint = getString(R.string.applications)
+            setSingleLine(true)
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            setHintTextColor(muted)
+            minHeight = dp(48)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
+            visibleIndices.map { choices[it] }.toMutableList())
+        val list = ListView(this).apply {
+            this.adapter = adapter
+            isFastScrollEnabled = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(4), dp(16), 0)
+            addView(search, LinearLayout.LayoutParams(-1, dp(52)))
+            val listHeight = (dashboardHeightDp - 180).coerceIn(180, 360)
+            addView(list, LinearLayout.LayoutParams(-1, dp(listHeight)))
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                val term = s?.toString()?.trim().orEmpty()
+                visibleIndices.clear()
+                visibleIndices.addAll(choices.indices.filter {
+                    choices[it].contains(term, ignoreCase = true)
+                })
+                adapter.clear()
+                adapter.addAll(visibleIndices.map { choices[it] })
+                adapter.notifyDataSetChanged()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+        lateinit var dialog: AlertDialog
+        list.setOnItemClickListener { _, _, position, _ ->
+            val sourceIndex = visibleIndices.getOrNull(position) ?: return@setOnItemClickListener
+            dialog.dismiss()
+            onSelected(sourceIndex)
+        }
+        dialog = AlertDialog.Builder(this).setTitle(title)
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.show()
     }
 
     private fun launchMatchingApp(keywords: List<String>, title: String) {
@@ -588,10 +644,10 @@ class MainActivity : Activity() {
             showAppDrawer()
             return
         }
-        AlertDialog.Builder(this).setTitle(title)
-            .setItems(apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()) { _, which ->
-                launchPackage(apps[which].activityInfo.packageName)
-            }.setNegativeButton(android.R.string.cancel, null).show()
+        val labels = apps.map { it.loadLabel(packageManager).toString() }
+        showSearchableChoices(title, labels) { index ->
+            launchPackage(apps[index].activityInfo.packageName)
+        }
     }
 
     private fun showLanguageDialog() {
@@ -959,13 +1015,9 @@ class MainActivity : Activity() {
             catch (_: Exception) { null }
         }
         if (entries.isEmpty()) { toast(getString(R.string.panel_empty_hint)); return }
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.additional_apps))
-            .setItems(entries.map { it.first }.toTypedArray()) { _, which ->
-                launchPackage(entries[which].second)
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        showSearchableChoices(getString(R.string.additional_apps), entries.map { it.first }) { index ->
+            launchPackage(entries[index].second)
+        }
     }
 
     private fun chooseApplication(id: String) {
@@ -978,22 +1030,21 @@ class MainActivity : Activity() {
             toast(getString(R.string.no_apps_found))
             return
         }
-        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(getString(R.string.choose_application))
-            .setItems(labels) { _, which ->
-                val info = apps[which].activityInfo
-                val tiles = loadTiles()
-                val tile = tiles.firstOrNull { it.id == id } ?: return@setItems
-                tile.packageName = info.packageName
-                tile.className = info.name
-                tile.appLabel = info.loadLabel(packageManager).toString()
-                if (tile.title == getString(R.string.new_tile) || tile.title == getString(R.string.applications)) {
-                    tile.title = tile.appLabel
-                }
-                tile.customIconUri = ""
-                saveTiles(tiles)
-                rebuildTileGrid()
-            }.setNegativeButton(android.R.string.cancel, null).show()
+        val labels = apps.map { it.loadLabel(packageManager).toString() }
+        showSearchableChoices(getString(R.string.choose_application), labels) { index ->
+            val info = apps[index].activityInfo
+            val tiles = loadTiles()
+            val tile = tiles.firstOrNull { it.id == id } ?: return@showSearchableChoices
+            tile.packageName = info.packageName
+            tile.className = info.name
+            tile.appLabel = info.loadLabel(packageManager).toString()
+            if (tile.title == getString(R.string.new_tile) || tile.title == getString(R.string.applications)) {
+                tile.title = tile.appLabel
+            }
+            tile.customIconUri = ""
+            saveTiles(tiles)
+            rebuildTileGrid()
+        }
     }
 
     private fun renameTile(id: String) {
