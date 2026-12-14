@@ -148,4 +148,36 @@
 <string name="theme_day">Күн</string>
 <string name="theme_night">Түн</string>
 <string name="theme_mode_saved">Безендіру режимі сақталды</string>
+
+<string name="diagnostics">Android диагностикасы</string>
+<string name="diagnostics_hint">Жад, сақтау орны және жүйе күйі</string>
+<string name="diag_storage">Ішкі жад</string>
+<string name="diag_memory">Жедел жад</string>
+<string name="diag_battery">Батарея</string>
+<string name="diag_wifi">Wi-Fi</string>
+<string name="diag_bluetooth">Bluetooth</string>
+<string name="diag_location">Геолокация</string>
+<string name="diag_notification_access">Хабарландыруларға қол жеткізу</string>
+<string name="diag_free">бос</string>
+<string name="diag_charging">зарядталып жатыр</string>
+<string name="diag_not_charging">зарядталмайды</string>
+<string name="diag_enabled">Қосулы</string>
+<string name="diag_disabled">Өшірулі</string>
+<string name="diag_restricted">Android жүйесі шектеген</string>
+<string name="diag_permission_missing">Рұқсат жоқ</string>
+<string name="diag_no_adapter">Адаптер табылмады</string>
+<string name="diag_unavailable">Қолжетімсіз</string>
+<string name="diag_refresh">Жаңарту</string>
+<string name="quick_actions">Жылдам әрекеттер</string>
+<string name="quick_actions_hint">Навигация, байланыс, экран және баптаулар</string>
+<string name="quick_action_navigation">Навигаторды ашу</string>
+<string name="quick_action_music">Музыка ойнатқышын ашу</string>
+<string name="quick_action_phone">Телефон</string>
+<string name="quick_action_wifi">Wi-Fi баптаулары</string>
+<string name="quick_action_bluetooth">Bluetooth баптаулары</string>
+<string name="quick_action_display">Экран және жарықтық</string>
+<string name="quick_action_split_screen">Экранды бөлу</string>
+<string name="quick_action_system_settings">Жүйе баптаулары</string>
+<string name="quick_action_split_hint">Соңғы қолданбалар тізімін ашып, микробағдарламада бар болса «Экранды бөлу» тармағын таңдаңыз.</string>
+<string name="quick_action_split_unsupported">Бұл Android нұсқасында экранды бөлуге қолдау жоқ.</string>
 </resources>
