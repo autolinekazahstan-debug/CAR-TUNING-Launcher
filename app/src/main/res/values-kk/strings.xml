@@ -126,4 +126,13 @@
 <string name="vehicle_remove_image">Көлік суретін алып тастау</string>
 <string name="vehicle_image_removed">Көлік суреті жойылды</string>
 <string name="vehicle_image_load_failed">Көлік суретін жүктеу мүмкін болмады</string>
+
+<string name="profile_city">Қала</string>
+<string name="profile_highway">Тас жол</string>
+<string name="profile_media">Медиа</string>
+<string name="dashboard_profile">Панель профилі</string>
+<string name="dashboard_profile_hint">Қала, тас жол немесе медиа</string>
+<string name="profile_media_widget">Музыка виджеті</string>
+<string name="profile_widget_visible">Виджет басты экранда көрсетіледі</string>
+<string name="profile_widget_hidden">Виджет басты экранда жасырылған</string>
 </resources>
