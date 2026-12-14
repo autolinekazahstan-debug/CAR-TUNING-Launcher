@@ -55,6 +55,7 @@ class MainActivity : Activity() {
     private var logoView: ImageView? = null
     private var logoFallback: TextView? = null
     private var tileContainer: LinearLayout? = null
+    private var navigationHudContainer: LinearLayout? = null
     private val chooseLogoRequest = 4102
     private val chooseTileIconRequest = 4103
     private var editingTileId: String? = null
@@ -72,6 +73,11 @@ class MainActivity : Activity() {
         } else {
             showFirstLaunchLanguagePicker()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshNavigationHud()
     }
 
     private fun applyImmersive() {
@@ -266,6 +272,9 @@ class MainActivity : Activity() {
                     ?: getString(R.string.home_hint),
                 10f, muted, true
             ).apply { gravity = Gravity.CENTER })
+            widget.addView(createNavigationHudView(), LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(dp(4), dp(6), dp(4), 0)
+            })
             val actionRows = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, dp(if (compactDashboard) 8 else 14), 0, 0)
@@ -413,7 +422,10 @@ class MainActivity : Activity() {
                         }
                     )
                     addModeRow(
-                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() },
+                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() },
+                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() }
+                    )
+                    addModeRow(
                         dashboardActionCard("⌂", getString(R.string.home), getString(R.string.return_home)) { setDashboardMode("home") }
                     )
                 }
@@ -540,6 +552,79 @@ class MainActivity : Activity() {
         } catch (_: Exception) {
             toast(getString(R.string.app_not_found))
         }
+    }
+
+    private fun createNavigationHudView(): LinearLayout {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(Color.rgb(13, 16, 19), 13, gold)
+            setPadding(dp(12), dp(5), dp(12), dp(5))
+        }
+        navigationHudContainer = container
+        refreshNavigationHud()
+        return container
+    }
+
+    private fun refreshNavigationHud() {
+        val container = navigationHudContainer ?: return
+        container.removeAllViews()
+        if (!prefs.getBoolean("nav_hud_active", false)) {
+            container.visibility = View.GONE
+            return
+        }
+        val maneuver = prefs.getString("nav_hud_maneuver", "") ?: ""
+        val arrow = when (maneuver) {
+            "LEFT" -> "↰"
+            "RIGHT" -> "↱"
+            "STRAIGHT" -> "↑"
+            "U_TURN" -> "↶"
+            "KEEP_LEFT" -> "↖"
+            "KEEP_RIGHT" -> "↗"
+            else -> "⌖"
+        }
+        val instruction = when (maneuver) {
+            "LEFT" -> getString(R.string.nav_hud_left)
+            "RIGHT" -> getString(R.string.nav_hud_right)
+            "STRAIGHT" -> getString(R.string.nav_hud_straight)
+            "U_TURN" -> getString(R.string.nav_hud_uturn)
+            "KEEP_LEFT" -> getString(R.string.nav_hud_keep_left)
+            "KEEP_RIGHT" -> getString(R.string.nav_hud_keep_right)
+            else -> return
+        }
+        container.visibility = View.VISIBLE
+        container.addView(label(arrow, 34f, gold, true).apply { gravity = Gravity.CENTER },
+            LinearLayout.LayoutParams(dp(48), -2))
+        val details = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        details.addView(label(getString(R.string.nav_hud_next_maneuver), 9f, gold, true))
+        details.addView(label(instruction, 13f, Color.WHITE, true))
+        val distance = prefs.getString("nav_hud_distance", null).orEmpty()
+        if (distance.isNotBlank()) details.addView(label(distance, 10f, muted, false))
+        container.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        container.addView(label("2ГИС", 9f, muted, true))
+    }
+
+    private fun openNavigationHudSettings() {
+        val enabledListeners = android.provider.Settings.Secure.getString(
+            contentResolver, "enabled_notification_listeners"
+        ).orEmpty()
+        val accessEnabled = enabledListeners.contains(packageName)
+        val message = if (accessEnabled) getString(R.string.nav_hud_enabled_message)
+            else getString(R.string.nav_hud_permission_message)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.nav_hud_title))
+            .setMessage(message)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(if (accessEnabled) android.R.string.ok else R.string.nav_hud_open_settings) { _, _ ->
+                if (!accessEnabled) {
+                    try { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                    catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+                }
+            }
+            .show()
     }
 
     private fun openBluetoothSettings() {
