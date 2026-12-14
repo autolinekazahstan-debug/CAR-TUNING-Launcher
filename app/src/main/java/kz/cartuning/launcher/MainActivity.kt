@@ -865,7 +865,7 @@ class MainActivity : Activity() {
         val profileId = activeDashboardProfileId()
         return prefs.getBoolean(
             DashboardProfiles.mediaWidgetKey(profileId),
-            DashboardProfiles.defaultMediaWidgetVisible(profileId)
+            DashboardProfiles.defaultMediaWidgetVisible()
         )
     }
 
@@ -1330,7 +1330,15 @@ class MainActivity : Activity() {
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(android.R.string.ok) { _, _ ->
                             pendingNewTileId = null
-                            prefs.edit().remove("home_tiles").remove("tile_panels").apply()
+                            val profileId = activeDashboardProfileId()
+                            val editor = prefs.edit()
+                                .remove(DashboardProfiles.tilesKey(profileId))
+                                .remove(DashboardProfiles.panelsKey(profileId))
+                            if (profileId == DashboardProfiles.CITY) {
+                                editor.remove("home_tiles").remove("tile_panels")
+                            }
+                            editor.apply()
+                            tilePanels.clear()
                             rebuildTileGrid()
                         }.show()
                     else -> toast(getString(R.string.long_press_tile_hint))
