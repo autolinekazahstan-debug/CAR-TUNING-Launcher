@@ -1675,7 +1675,7 @@ class MainActivity : Activity() {
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val coarseGranted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (fineGranted || coarseGranted) requestSingleParkingLocation(fineGranted)
+        if (fineGranted || coarseGranted) requestSingleParkingLocation(fineGranted, coarseGranted)
         else toast(getString(R.string.parking_permission_denied))
     }
 
