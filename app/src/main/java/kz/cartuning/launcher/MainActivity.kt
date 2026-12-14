@@ -15,6 +15,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.media.AudioManager
@@ -192,8 +193,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(if (compactDashboard) 10 else 14), dp(if (compactDashboard) 6 else 10),
                 dp(if (compactDashboard) 10 else 14), dp(if (compactDashboard) 6 else 8))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 9, 12), Color.rgb(22, 24, 28), Color.rgb(8, 10, 13)))
+            background = createDashboardBackground()
         }
         val main = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -512,6 +512,23 @@ class MainActivity : Activity() {
         setContentView(root)
         loadSelectedLogo()
         applyImmersive()
+    }
+
+    private fun createDashboardBackground(): Drawable {
+        return try {
+            val svg = SVG.getFromAsset(assets, "almaty-night-background.svg")
+            val picture = svg.renderToPicture()
+            val bitmap = Bitmap.createBitmap(
+                picture.width.coerceAtLeast(1),
+                picture.height.coerceAtLeast(1),
+                Bitmap.Config.RGB_565
+            )
+            Canvas(bitmap).drawPicture(picture)
+            BitmapDrawable(resources, bitmap).apply { gravity = Gravity.FILL }
+        } catch (_: Exception) {
+            GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 9, 12), Color.rgb(22, 24, 28), Color.rgb(8, 10, 13)))
+        }
     }
 
     private fun dashboardActionCard(
