@@ -35,7 +35,7 @@ Branch: `feature/customizable-home-tiles`.
 The following capabilities are now part of the approved roadmap, but remain staged work rather than claims about the current build.
 
 ### Personalization and driving profiles
-- “Мой автомобиль” garage: choose only verified make/model/year/trim entries with matching transparent 2D assets. A user may import their own vehicle image; it remains a separate foreground layer from the background.
+- “Мой автомобиль” garage: editable make/model/year/trim/color fields are implemented. Verified make/model/year/trim asset catalog matching remains pending. A user may import their own transparent PNG/WebP vehicle image; it remains a separate foreground layer from the background. Never substitute a merely similar vehicle.
 - Saved profiles: “Город”, “Трасса”, and “Медиа”. Profiles may store tile layout, widget visibility, and preferred-player choice. Switching profiles must preserve all saved configurations.
 - Theme/background library: keep Almaty night as the default, allow local user-selected backgrounds, preserve text contrast with a graphite overlay, and handle image crop/downsampling safely.
 - Day/night appearance: automatic mode only when a dependable system/time signal is available; manual override is mandatory.
@@ -48,9 +48,10 @@ The following capabilities are now part of the approved roadmap, but remain stag
 - CAN, TPMS, climate, tuner, steering-wheel controls, and other vehicle-bus features are not guaranteed without a documented vendor interface or compatible adapter.
 
 ### Offline voice commands
-- Start with a small explicit command grammar for launcher, navigation, and media actions.
-- Listening must be visible, cancellable, and user-initiated. No hidden always-on microphone capture.
-- Prefer offline/open-source recognition with no mandatory paid API key or account. If a reliable offline engine cannot be integrated within the device constraints, keep voice optional rather than silently introducing a cloud dependency.
+- Engine: Vosk Android 0.3.75 with JNA 5.18.1. Russian and Kazakh small models are downloaded on demand from the official Vosk catalogue; archives are approximately 45 MB and 58 MB and small models use about 300 MB at runtime. Only one language model is loaded at a time.
+- The explicit RU/KK command parser covers launcher, navigation, media, phone, settings, parking, and split-screen help. Unknown speech triggers no action.
+- Listening is tap-to-talk, visible, cancellable, and limited to a short session. `RECORD_AUDIO` is requested only after the user taps the microphone. No hidden always-on capture, cloud recognition, paid key, or registration.
+- The APK does not bundle the models; a one-time download is required before offline use. See `docs/THIRD_PARTY_NOTICES.md`.
 
 ## Delivery sequence and gates
 
