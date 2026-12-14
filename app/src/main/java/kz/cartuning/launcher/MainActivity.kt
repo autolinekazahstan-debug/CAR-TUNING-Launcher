@@ -3,6 +3,7 @@ package kz.cartuning.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.ClipData
 import android.content.pm.ResolveInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -19,6 +20,9 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.DragEvent
 import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.EditText
@@ -53,6 +57,7 @@ class MainActivity : Activity() {
     private val chooseLogoRequest = 4102
     private val chooseTileIconRequest = 4103
     private var editingTileId: String? = null
+    private val tilePanels = mutableMapOf<String, MutableList<String>>()
 
     private data class HomeTile(
         val id: String,
@@ -171,6 +176,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         left.addView(label("CAR TUNING KZ", 27f, Color.WHITE, true))
+        left.addView(label("━━━━━━━━━━━━━━━━", 9f, Color.rgb(160, 55, 48), true))
         left.addView(label(getString(R.string.brand_subtitle), 10f, gold, true).apply {
             letterSpacing = 0.16f
             setPadding(0, dp(5), 0, dp(12))
@@ -285,10 +291,51 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             setOnClickListener { launchTile(tile) }
+            tag = tile.id
             setOnLongClickListener {
-                showTileEditor(tile.id)
+                val clip = ClipData.newPlainText("home_tile", tile.id)
+                @Suppress("DEPRECATION")
+                startDragAndDrop(clip, View.DragShadowBuilder(this), tile.id, 0)
                 true
             }
+            setOnDragListener { target, event ->
+                when (event.action) {
+                    DragEvent.ACTION_DRAG_STARTED -> event.clipDescription?.hasMimeType("text/plain") == true
+                    DragEvent.ACTION_DRAG_ENTERED -> { target.alpha = 0.65f; true }
+                    DragEvent.ACTION_DRAG_EXITED -> { target.alpha = 1f; true }
+                    DragEvent.ACTION_DROP -> {
+                        target.alpha = 1f
+                        val fromId = event.localState as? String ?: event.clipData.getItemAt(0).text?.toString()
+                        val toId = target.tag as? String
+                        if (!fromId.isNullOrBlank() && !toId.isNullOrBlank() && fromId != toId) {
+                            val items = loadTiles()
+                            val from = items.indexOfFirst { it.id == fromId }
+                            val to = items.indexOfFirst { it.id == toId }
+                            if (from >= 0 && to >= 0) {
+                                val moved = items.removeAt(from)
+                                items.add(to, moved)
+                                saveTiles(items)
+                                rebuildTileGrid()
+                            }
+                        }
+                        true
+                    }
+                    DragEvent.ACTION_DRAG_ENDED -> { target.alpha = 1f; true }
+                    else -> true
+                }
+            }
+            val swipe = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDown(e: MotionEvent): Boolean = true
+                override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+                    if (e1 != null && kotlin.math.abs(e2.x - e1.x) > dp(55) &&
+                        kotlin.math.abs(e2.x - e1.x) > kotlin.math.abs(e2.y - e1.y)) {
+                        showTilePanel(tile.id)
+                        return true
+                    }
+                    return false
+                }
+            })
+            setOnTouchListener { _, event -> swipe.onTouchEvent(event); false }
         }
         val iconFrame = FrameLayout(this).apply {
             background = rounded(Color.rgb(37, 35, 29), 11, Color.rgb(93, 76, 45))
@@ -316,6 +363,13 @@ class MainActivity : Activity() {
             } catch (_: Exception) { }
         }
         card.addView(iconFrame)
+        val panelButton = label("⋯", 23f, gold, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(8), 0, dp(4), 0)
+            isClickable = true
+            setOnClickListener { showTileEditor(tile.id) }
+        }
+        card.addView(panelButton)
         val textColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
@@ -370,7 +424,7 @@ class MainActivity : Activity() {
                     1 -> AlertDialog.Builder(this).setMessage(getString(R.string.reset_tiles_confirm))
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(android.R.string.ok) { _, _ ->
-                            prefs.edit().remove("home_tiles").apply()
+                            prefs.edit().remove("home_tiles").remove("tile_panels").apply()
                             rebuildTileGrid()
                         }.show()
                     else -> toast(getString(R.string.long_press_tile_hint))
@@ -383,6 +437,7 @@ class MainActivity : Activity() {
         val tile = loadTiles().firstOrNull { it.id == id } ?: return
         val options = arrayOf(
             getString(R.string.assign_application),
+            getString(R.string.configure_tile_panel),
             getString(R.string.rename_tile),
             getString(R.string.change_tile_icon),
             getString(R.string.move_tile_up),
@@ -392,13 +447,82 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setTitle(tile.title).setItems(options) { _, which ->
             when (which) {
                 0 -> chooseApplication(id)
-                1 -> renameTile(id)
-                2 -> chooseTileIcon(id)
-                3 -> moveTile(id, -1)
-                4 -> moveTile(id, 1)
-                5 -> removeTile(id)
+                1 -> configureTilePanel(id)
+                2 -> renameTile(id)
+                3 -> chooseTileIcon(id)
+                4 -> moveTile(id, -1)
+                5 -> moveTile(id, 1)
+                6 -> removeTile(id)
             }
         }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun readTilePanels() {
+        tilePanels.clear()
+        try {
+            val json = JSONObject(prefs.getString("tile_panels", "{}") ?: "{}")
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val array = json.optJSONArray(key) ?: JSONArray()
+                tilePanels[key] = MutableList(array.length()) { i -> array.getString(i) }
+            }
+        } catch (_: Exception) { tilePanels.clear() }
+    }
+
+    private fun saveTilePanels() {
+        val json = JSONObject()
+        tilePanels.forEach { (id, packages) ->
+            json.put(id, JSONArray().apply { packages.forEach { put(it) } })
+        }
+        prefs.edit().putString("tile_panels", json.toString()).apply()
+    }
+
+    private fun configureTilePanel(id: String) {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (apps.isEmpty()) { toast(getString(R.string.no_apps_found)); return }
+        readTilePanels()
+        val selected = tilePanels[id]?.toMutableSet() ?: mutableSetOf()
+        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
+        val checked = BooleanArray(apps.size) { apps[it].activityInfo.packageName in selected }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.configure_tile_panel))
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                val pkg = apps[which].activityInfo.packageName
+                if (isChecked) selected.add(pkg) else selected.remove(pkg)
+            }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                tilePanels[id] = selected.toMutableList()
+                saveTilePanels()
+                toast(getString(R.string.panel_saved))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showTilePanel(id: String) {
+        readTilePanels()
+        val packages = tilePanels[id].orEmpty()
+        if (packages.isEmpty()) {
+            toast(getString(R.string.panel_empty_hint))
+            showTileEditor(id)
+            return
+        }
+        val entries = packages.mapNotNull { pkg ->
+            try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() to pkg }
+            catch (_: Exception) { null }
+        }
+        if (entries.isEmpty()) { toast(getString(R.string.panel_empty_hint)); return }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.additional_apps))
+            .setItems(entries.map { it.first }.toTypedArray()) { _, which ->
+                packageManager.getLaunchIntentForPackage(entries[which].second)?.let { startActivity(it) }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun chooseApplication(id: String) {
