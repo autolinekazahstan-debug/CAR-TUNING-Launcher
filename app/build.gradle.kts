@@ -9,8 +9,21 @@ android {
         applicationId = "kz.cartuning.launcher"
         minSdk = 26
         targetSdk = 35
-        versionCode = 5
-        versionName = "0.3.2"
+        versionCode = 6
+        versionName = "0.4.0"
+    }
+    // Include both legacy v1 and modern v2 signatures. Some Android 8+ head-unit
+    // installers are less reliable with v2-only debug APKs.
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+    signingConfigs {
+        getByName("debug") {
+            enableV1Signing = true
+            enableV2Signing = true
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
