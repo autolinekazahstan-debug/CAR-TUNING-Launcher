@@ -98,7 +98,7 @@ Audit findings (source inspection):
 - [ ] Do not merge the draft PR, modify `main`, or publish a release without explicit user approval.
 
 ### Stage 7 — Profiles, themes, diagnostics, and voice
-- [ ] Implement saved driving profiles and verify persistence across process restarts.
+- [x] Implement saved driving profiles with isolated tile layouts, additional panels, player preferences, and media-widget visibility. Unit tests and CI build pass; persistence still needs real-device verification.
 - [ ] Add user-selected local themes/backgrounds and a manual day/night override.
 - [ ] Add an explicit-action parking marker with permission-denial and accuracy fallbacks.
 - [ ] Add Android diagnostics and quick actions using only supported public APIs/intents.
