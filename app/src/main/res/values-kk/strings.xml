@@ -180,4 +180,21 @@
 <string name="quick_action_system_settings">Жүйе баптаулары</string>
 <string name="quick_action_split_hint">Соңғы қолданбалар тізімін ашып, микробағдарламада бар болса «Экранды бөлу» тармағын таңдаңыз.</string>
 <string name="quick_action_split_unsupported">Бұл Android нұсқасында экранды бөлуге қолдау жоқ.</string>
+
+<string name="parking_marker">Тұрақ белгісі</string>
+<string name="parking_marker_hint">Басу арқылы соңғы орынды сақтау</string>
+<string name="parking_save">Тұрақ орнын сақтау</string>
+<string name="parking_show">Сақталған орынды көрсету</string>
+<string name="parking_remove">Белгіні жою</string>
+<string name="parking_saved">Тұрақ орны сақталды</string>
+<string name="parking_saved_details">%1$s · дәлдігі ±%2$d м</string>
+<string name="parking_saved_time">%1$s</string>
+<string name="parking_saved_toast">Тұрақ орны сақталды</string>
+<string name="parking_not_saved">Тұрақ орны әлі сақталмаған</string>
+<string name="parking_removed">Тұрақ белгісі жойылды</string>
+<string name="parking_waiting">Орналасқан жер анықталуда…</string>
+<string name="parking_timeout">Координаттарды алу мүмкін болмады. Ашық жерде қайталап көріңіз.</string>
+<string name="parking_provider_disabled">Геолокация қызметі өшірулі</string>
+<string name="parking_location_disabled">Android геолокациясын қосыңыз</string>
+<string name="parking_permission_denied">Орналасқан жерге қол жеткізуге рұқсат жоқ</string>
 </resources>
