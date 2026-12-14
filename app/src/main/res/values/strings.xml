@@ -218,4 +218,6 @@
     <string name="voice_recognition_error">Не удалось запустить распознавание. Проверьте микрофон.</string>
     <string name="voice_unknown_command">Команда не распознана. Попробуйте ещё раз.</string>
     <string name="voice_command_received">Команда: %1$s</string>
+    <string name="media_control_unavailable">Текущий плеер не поддерживает эту команду</string>
+    <string name="voice_memory_insufficient">Свободно только %1$s. Для офлайн-распознавания памяти недостаточно. Закройте другие приложения и повторите.</string>
 </resources>
