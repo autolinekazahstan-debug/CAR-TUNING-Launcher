@@ -48,8 +48,8 @@ Audit findings (source inspection):
 ### Stage 2 — Visual foundation
 - [x] Add an original vector Almaty night background asset (`app/src/main/assets/almaty-night-background.svg`). It is project-authored artwork, not a photograph or licensed city photo.
 - [x] Connect the vector artwork as the home dashboard background with a dark-gradient fallback if SVG loading fails.
-- [ ] Refine the dashboard into a fully layered composition that keeps background, selected vehicle, and controls independent.
-- [ ] Preserve legibility and avoid expensive full-screen redraws.
+- [x] Refine the dashboard into a layered FrameLayout composition with an independent, initially hidden vehicle foreground ImageView and separate dashboard controls.
+- [x] Preserve legibility with translucent graphite panels; the vehicle layer is non-interactive and remains hidden until a verified asset is available.
 - [ ] Add dimension/ratio handling for common 9-inch 16:9 and 16:10 landscape displays.
 
 ### Stage 3 — 2D vehicle selector
