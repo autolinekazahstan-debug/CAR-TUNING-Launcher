@@ -19,12 +19,13 @@ Primary goals:
 
 ## 2. Approved visual direction
 
-- Graphite / near-black surfaces with restrained warm red accents and subtle metallic gold details.
-- Premium, restrained automotive look; legible contrast and generous touch targets.
-- Original design. Do not copy AGAMA assets or screen layouts pixel-for-pixel.
-- Do not add generated cars, planets, space scenes, game-like 3D environments, excessive glow, or decorative clutter.
-- Any real vehicle photography or brand logos must be optimized, reviewed, and used with appropriate rights/attribution. Brand marks are identifiers, not claims of affiliation.
-- Prefer subtle transitions; respect Android animation scale and avoid blocking or perpetual animation.
+- Primary home-screen art direction: a cyberpunk-inspired nighttime Almaty cityscape, with the mountain silhouette and Kok-Tobe TV tower recognizable in the background; restrained cyan/teal neon, graphite-black surfaces, and warm metallic-gold highlights. Keep the city image atmospheric and subordinate to readable controls.
+- A separately layered, lightweight 2D vehicle image (transparent PNG/WebP) is the approved default vehicle presentation. The user can select make, model, year/trim where assets exist, and color/variant where a matching asset exists. The selected vehicle is composited in front of the city background and persists after restart. Background and vehicle selection remain independently changeable.
+- Do not use a 3D vehicle as the default. 3D is out of scope for the first implementation; a later optional experiment must not compromise the 2D fallback or low-end head-unit performance.
+- Vehicle imagery must genuinely match the selected model/variant. Never label a merely similar generic car as an exact model. If a licensed/usable exact asset is unavailable, disclose the gap and offer only a clearly labeled generic placeholder or leave the vehicle unselected.
+- Premium automotive dashboard, landscape-first for 9-inch head units, legible contrast, generous touch targets, and no visual clutter. Do not copy AGAMA assets or screen layouts pixel-for-pixel.
+- Any real vehicle photography, 2D renders, city artwork, or brand logos must be optimized, reviewed, and used with appropriate rights/attribution. Brand marks are identifiers, not claims of affiliation.
+- Use separate background and foreground layers, image downsampling, caching, and a static fallback. Prefer subtle optional transitions; respect Android animation scale and avoid blocking or perpetual animation.
 
 ## 3. Current implementation baseline
 
@@ -94,9 +95,16 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [ ] Verify notification access and HUD refresh on Android 8–15 head units. This first phase uses the launcher home screen, not an always-on overlay over other apps.
 
 ### Phase D — Vehicle-oriented widgets and integrations
+- [ ] Add the Almaty nighttime city background as an independently replaceable, optimized 2D layer; verify crop/scale behavior on 16:9 and 16:10 landscape screens.
+- [ ] Add the selected vehicle as a separate transparent 2D foreground layer. Persist the selected catalog entry and supported variant; provide an honest unavailable-asset fallback rather than substituting a different model.
+- [ ] Add a “Мой автомобиль” selector with make/model/year/variant filtering based only on the available asset catalog; retain the existing brand picker without conflating brand-logo selection with exact vehicle selection.
+- [ ] Add a home-screen media widget that reads Android media sessions and displays current track, artist, artwork, playback state, and progress when the active app exposes them.
+- [ ] Support previous, play/pause, and next actions through MediaController/MediaSession; gracefully handle apps that omit artwork, metadata, progress, or a particular transport action.
+- [ ] Offer automatic active-player detection and a manual preferred-player setting (e.g. Yandex Music, Spotify, YouTube Music, or another compatible installed player). Manual selection filters/opens the chosen app; it must not falsely claim that an inactive app is currently playing.
+- [ ] Use NotificationListenerService only where Android media-session visibility requires it, explain special notification access clearly, and store only the minimum needed state. Prefer supported media-session APIs over scraping app UI or private APIs.
+- [ ] Keep music controls tappable and usable from the home screen without launching the music app; tapping artwork/title may open the active or preferred music app.
 - [ ] Add GPS status, speed, heading, and location only through Android location APIs with clear runtime permission and privacy handling.
 - [ ] Add weather only through a free/no-key source if one is available and its terms permit the use; otherwise omit it rather than introduce a paid-key dependency.
-- [ ] Add media-session controls using supported Android APIs and explicit notification-listener permission only if required.
 - [ ] Show Wi-Fi and Bluetooth status using APIs supported by the target Android version; where Android restricts access, link to system settings instead of pretending to control it.
 - [ ] Treat CAN bus, tire pressure, climate control, radio tuner, steering-wheel keys, and OEM-specific controls as optional integrations requiring documented head-unit/vendor APIs or hardware adapters. Never promise universal support.
 
@@ -136,7 +144,10 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
 3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are handled in source. The compact-landscape sizing, readable quick-access grid, and searchable app/panel pickers are now implemented in source; validate them on actual 16:9 and 16:10 head units before marking device layout complete.
 4. Run the newly added pure Kotlin tile-rule regression tests during the single release-gate run; then add Android-backed persistence/restart tests if the test harness can exercise the actual SharedPreferences behavior.
-5. Validate the 2GIS notification bridge on a real head unit. If the installed 2GIS version does not expose maneuver text in its notifications, do not guess or scrape its UI; evaluate a supported official navigation integration before proceeding. Then implement GPS status and speed using standard Android APIs and explicit permission handling.
-6. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
+5. Validate the 2GIS notification bridge on a real head unit. If the installed 2GIS version does not expose maneuver text in its notifications, do not guess or scrape its UI; evaluate a supported official navigation integration before proceeding.
+6. Implement the visual foundation in order: independently layered Almaty night background, 2D selected-vehicle catalog/persistence, then responsive home-screen composition and performance fallback.
+7. Implement the media widget in order: inspect current AndroidX/media dependencies and min-SDK constraints, build a media-session repository/controller, add metadata and artwork rendering, add transport controls, then automatic/manual player selection and permission onboarding. Add tests for state mapping and unavailable actions.
+8. Add GPS status and speed using standard Android APIs and explicit permission handling.
+9. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
 
 Update this document whenever implementation status changes. Mark an item complete only after source inspection or test evidence; distinguish CI success from real-device validation.
