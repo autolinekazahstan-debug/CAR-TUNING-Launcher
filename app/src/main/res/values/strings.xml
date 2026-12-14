@@ -99,4 +99,5 @@
 <string name="nav_hud_permission_message">Разрешите CAR TUNING KZ доступ к уведомлениям, чтобы читать подсказки 2ГИС. Сохраняются только направление и расстояние. Если 2ГИС не передаёт манёвр в уведомлении, стрелка не появится.</string>
 <string name="nav_hud_enabled_message">Доступ уже включён. Начните маршрут в 2ГИС и вернитесь на главный экран. Подсказка появится, если 2ГИС передаёт манёвр в уведомлении.</string>
 <string name="nav_hud_open_settings">Открыть настройки доступа</string>
+    <string name="vehicle_layer_description">Слой изображения выбранного автомобиля</string>
 </resources>
