@@ -148,4 +148,36 @@
 <string name="theme_day">День</string>
 <string name="theme_night">Ночь</string>
 <string name="theme_mode_saved">Режим оформления сохранён</string>
+
+<string name="diagnostics">Диагностика Android</string>
+<string name="diagnostics_hint">Память, хранилище и системные состояния</string>
+<string name="diag_storage">Внутренняя память</string>
+<string name="diag_memory">Оперативная память</string>
+<string name="diag_battery">Батарея</string>
+<string name="diag_wifi">Wi-Fi</string>
+<string name="diag_bluetooth">Bluetooth</string>
+<string name="diag_location">Геолокация</string>
+<string name="diag_notification_access">Доступ к уведомлениям</string>
+<string name="diag_free">свободно</string>
+<string name="diag_charging">заряжается</string>
+<string name="diag_not_charging">не заряжается</string>
+<string name="diag_enabled">Включено</string>
+<string name="diag_disabled">Выключено</string>
+<string name="diag_restricted">Статус ограничен Android</string>
+<string name="diag_permission_missing">Не разрешён</string>
+<string name="diag_no_adapter">Адаптер не найден</string>
+<string name="diag_unavailable">Недоступно</string>
+<string name="diag_refresh">Обновить</string>
+<string name="quick_actions">Быстрые действия</string>
+<string name="quick_actions_hint">Навигация, связь, экран и настройки</string>
+<string name="quick_action_navigation">Открыть навигатор</string>
+<string name="quick_action_music">Открыть музыкальный плеер</string>
+<string name="quick_action_phone">Телефон</string>
+<string name="quick_action_wifi">Настройки Wi-Fi</string>
+<string name="quick_action_bluetooth">Настройки Bluetooth</string>
+<string name="quick_action_display">Экран и яркость</string>
+<string name="quick_action_split_screen">Разделение экрана</string>
+<string name="quick_action_system_settings">Системные настройки</string>
+<string name="quick_action_split_hint">Откройте список последних приложений и выберите «Разделить экран», если пункт доступен в прошивке.</string>
+<string name="quick_action_split_unsupported">Разделение экрана не поддерживается этой версией Android.</string>
 </resources>
