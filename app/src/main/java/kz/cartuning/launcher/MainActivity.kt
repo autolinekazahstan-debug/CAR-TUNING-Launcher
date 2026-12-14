@@ -606,8 +606,20 @@ class MainActivity : Activity() {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
+        mediaPreferredPlayerView = label("", 8f, gold, true).apply {
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, 0)
+            minHeight = dp(22)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            isClickable = true
+            isFocusable = true
+            contentDescription = getString(R.string.media_choose_player)
+            setOnClickListener { choosePreferredMusicPlayer() }
+        }
         details.addView(mediaTitleView)
         details.addView(mediaArtistView)
+        details.addView(mediaPreferredPlayerView)
         row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
         mediaPreviousView = actionText("⏮", muted) { mediaObserver?.skipPrevious() }.apply {
             contentDescription = getString(R.string.media_previous)
@@ -630,16 +642,6 @@ class MainActivity : Activity() {
         card.addView(mediaProgressView, LinearLayout.LayoutParams(-1, dp(3)).apply {
             setMargins(dp(50), dp(3), dp(2), 0)
         })
-        mediaPreferredPlayerView = label("", 9f, gold, true).apply {
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(4), dp(8), dp(4))
-            minHeight = dp(32)
-            isClickable = true
-            isFocusable = true
-            contentDescription = getString(R.string.media_choose_player)
-            setOnClickListener { choosePreferredMusicPlayer() }
-        }
-        card.addView(mediaPreferredPlayerView, LinearLayout.LayoutParams(-1, dp(34)))
         updateMediaWidget(null, null)
         return card
     }
