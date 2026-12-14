@@ -771,9 +771,10 @@ class MainActivity : Activity() {
         mediaNextView = actionText("⏭", muted) { mediaObserver?.skipNext() }.apply {
             contentDescription = getString(R.string.media_next)
         }
-        row.addView(mediaPreviousView, LinearLayout.LayoutParams(dp(34), dp(42)))
-        row.addView(mediaPlayPauseView, LinearLayout.LayoutParams(dp(36), dp(42)))
-        row.addView(mediaNextView, LinearLayout.LayoutParams(dp(34), dp(42)))
+        // Keep transport controls comfortably tappable on a moving vehicle display.
+        row.addView(mediaPreviousView, LinearLayout.LayoutParams(dp(48), dp(48)))
+        row.addView(mediaPlayPauseView, LinearLayout.LayoutParams(dp(48), dp(48)))
+        row.addView(mediaNextView, LinearLayout.LayoutParams(dp(48), dp(48)))
         card.addView(row, LinearLayout.LayoutParams(-1, -2))
         mediaProgressView = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
             max = 100
@@ -784,6 +785,7 @@ class MainActivity : Activity() {
             setMargins(dp(50), dp(3), dp(2), 0)
         })
         updateMediaWidget(null, null)
+        updatePreferredPlayerLabel()
         return card
     }
 
