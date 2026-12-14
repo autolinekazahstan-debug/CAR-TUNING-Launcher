@@ -550,11 +550,32 @@ class MainActivity : Activity() {
         applyImmersive()
     }
 
+    private fun hasNotificationListenerAccess(): Boolean {
+        val enabled = android.provider.Settings.Secure.getString(
+            contentResolver, "enabled_notification_listeners"
+        ).orEmpty()
+        return enabled.split(':').any { it.contains(packageName) }
+    }
+
+    private fun openMediaAccessSettings() {
+        try {
+            startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+        } catch (_: Exception) {
+            toast(getString(R.string.media_permission_prompt))
+        }
+    }
+
     private fun createMediaWidget(compact: Boolean): View {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = rounded(Color.argb(218, 12, 15, 19), 14, Color.rgb(65, 91, 93))
             setPadding(dp(8), dp(6), dp(8), dp(5))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                if (hasNotificationListenerAccess()) mediaObserver?.openPlayer()
+                else openMediaAccessSettings()
+            }
         }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -611,7 +632,8 @@ class MainActivity : Activity() {
     private fun updateMediaWidget(snapshot: MediaSessionSnapshot?, artwork: Bitmap?) {
         mediaTitleView?.text = snapshot?.title?.takeIf { it.isNotBlank() } ?: getString(R.string.media_no_track)
         mediaArtistView?.text = if (snapshot == null) {
-            getString(R.string.media_launch_prompt)
+            if (hasNotificationListenerAccess()) getString(R.string.media_launch_prompt)
+            else getString(R.string.media_permission_prompt)
         } else {
             listOfNotNull(
                 snapshot.artist?.takeIf { it.isNotBlank() },
