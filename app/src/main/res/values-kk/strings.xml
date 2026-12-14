@@ -40,7 +40,7 @@
     <string name="move_tile_down">Оңға / төмен жылжыту</string>
     <string name="remove_tile">Плитканы жою</string>
     <string name="new_tile">Жаңа батырма</string>
-    <string name="tile_limit">Бұл орналасуда ең көбі 8 плитка қосуға болады.</string>
+    <string name="tile_limit">Бұл орналасуда 24 жылдам батырмаға дейін қосуға болады.</string>
     <string name="reset_tiles">Басты экранды қалпына келтіру</string>
     <string name="reset_tiles_confirm">Әдепкі төрт плитканы қалпына келтіресіз бе?</string>
     <string name="keep_one_tile">Кемінде бір плитка қалуы керек.</string>
