@@ -25,4 +25,23 @@
     <string name="logo_picker_unavailable">Не удалось открыть выбор изображения</string>
     <string name="app_not_found">Подходящее приложение не найдено</string>
     <string name="no_apps_found">Нет доступных приложений</string>
+    <string name="add_tile">Add tile</string>
+    <string name="edit_home">Customize</string>
+    <string name="home_customization">Home screen</string>
+    <string name="edit_hint">Long-press a tile to edit it</string>
+    <string name="long_press_tile_hint">Long-press any tile to edit its app, name or icon.</string>
+    <string name="tap_to_assign">Tap to assign an app</string>
+    <string name="assign_application">Choose application</string>
+    <string name="choose_application">Choose application</string>
+    <string name="rename_tile">Rename tile</string>
+    <string name="change_tile_icon">Change tile icon</string>
+    <string name="upload_icon">Upload your icon</string>
+    <string name="move_tile_up">Move left / up</string>
+    <string name="move_tile_down">Move right / down</string>
+    <string name="remove_tile">Remove tile</string>
+    <string name="new_tile">New shortcut</string>
+    <string name="tile_limit">You can add up to 8 tiles in this layout.</string>
+    <string name="reset_tiles">Reset home screen</string>
+    <string name="reset_tiles_confirm">Restore the default four shortcuts?</string>
+    <string name="keep_one_tile">At least one tile must remain.</string>
 </resources>
