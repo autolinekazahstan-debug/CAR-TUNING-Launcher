@@ -25,6 +25,11 @@ class DashboardProfilesTest {
     }
 
     @Test
+    fun mediaWidgetIsVisibleByDefaultForEveryProfile() {
+        assertTrue(DashboardProfiles.ALL.all { DashboardProfiles.defaultMediaWidgetVisible() })
+    }
+
+    @Test
     fun approvedProfileIdsAreStable() {
         assertEquals(listOf("city", "highway", "media"), DashboardProfiles.ALL)
         assertTrue(DashboardProfiles.ALL.contains(DashboardProfiles.normalize("media")))
