@@ -32,6 +32,16 @@ class ParkingMarkerRulesTest {
     }
 
     @Test
+    fun coordinateValidationRejectsOutOfRangeAndNonFiniteValues() {
+        assertTrue(ParkingMarkerRules.validCoordinates(43.2389, 76.8897))
+        assertTrue(ParkingMarkerRules.validCoordinates(-90.0, 180.0))
+        assertFalse(ParkingMarkerRules.validCoordinates(90.01, 0.0))
+        assertFalse(ParkingMarkerRules.validCoordinates(0.0, -180.01))
+        assertFalse(ParkingMarkerRules.validCoordinates(Double.NaN, 0.0))
+        assertFalse(ParkingMarkerRules.validCoordinates(0.0, Double.POSITIVE_INFINITY))
+    }
+
+    @Test
     fun accuracyIsRoundedUpAndInvalidValuesAreHidden() {
         assertEquals(13, ParkingMarkerRules.accuracyMeters(12.2f))
         assertNull(ParkingMarkerRules.accuracyMeters(-1f))
