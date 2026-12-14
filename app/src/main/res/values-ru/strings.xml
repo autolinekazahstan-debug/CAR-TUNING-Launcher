@@ -48,4 +48,6 @@
     <string name="panel_saved">Панель приложений сохранена</string>
     <string name="panel_empty_hint">Сначала настройте панель. Затем проведите по плитке в сторону, чтобы открыть её.</string>
     <string name="additional_apps">Дополнительные приложения</string>
+    <string name="drag_tile">Перетащить плитку</string>
+    <string name="edit_tile">Настроить плитку</string>
 </resources>
