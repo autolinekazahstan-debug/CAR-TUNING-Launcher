@@ -60,16 +60,6 @@ class MainActivity : Activity() {
     private var editingTileId: String? = null
     private val tilePanels = mutableMapOf<String, MutableList<String>>()
 
-    private data class HomeTile(
-        val id: String,
-        var title: String,
-        var packageName: String = "",
-        var className: String = "",
-        var appLabel: String = "",
-        var icon: String = "▦",
-        var customIconUri: String = ""
-    )
-
     private val iconChoices = arrayOf("⌖", "♫", "☎", "▦", "⚙", "▶", "◉", "★", "✉", "⌂", "☀", "⚡", "◎", "◈", "◆", "＋")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,44 +116,29 @@ class MainActivity : Activity() {
         if (raw.isNullOrBlank()) return defaultTiles()
         return try {
             val array = JSONArray(raw)
-            val result = mutableListOf<HomeTile>()
-            val usedIds = mutableSetOf<String>()
+            val parsed = mutableListOf<HomeTile>()
             for (index in 0 until array.length()) {
-                if (result.size >= 24) break
                 val item = array.optJSONObject(index) ?: continue
-                var id = item.optString("id", "tile_$index").trim()
-                if (id.isBlank() || id in usedIds) {
-                    id = "tile_$index"
-                    var suffix = 1
-                    while (id in usedIds) {
-                        id = "tile_${index}_${suffix++}"
-                    }
-                }
-                usedIds.add(id)
-                val title = item.optString("title", getString(R.string.applications))
-                    .trim().ifBlank { getString(R.string.applications) }
-                val packageName = item.optString("packageName").trim()
-                val className = item.optString("className").trim()
-                val appLabel = if (packageName.isBlank()) "" else item.optString("appLabel").trim()
-                result.add(HomeTile(
-                    id,
-                    title,
-                    packageName,
-                    if (packageName.isBlank()) "" else className,
-                    appLabel,
-                    item.optString("icon", "▦").ifBlank { "▦" },
-                    item.optString("customIconUri").trim()
+                parsed.add(HomeTile(
+                    item.optString("id", "tile_$index"),
+                    item.optString("title", getString(R.string.applications)),
+                    item.optString("packageName"),
+                    item.optString("className"),
+                    item.optString("appLabel"),
+                    item.optString("icon", "▦"),
+                    item.optString("customIconUri")
                 ))
             }
-            if (result.isEmpty()) defaultTiles() else result
+            HomeTileRules.normalize(parsed, defaultTiles())
         } catch (_: Exception) {
             defaultTiles()
         }
     }
 
     private fun saveTiles(tiles: List<HomeTile>) {
+        val safeTiles = HomeTileRules.normalize(tiles, defaultTiles())
         val array = JSONArray()
-        tiles.forEach { tile ->
+        safeTiles.forEach { tile ->
             array.put(JSONObject().apply {
                 put("id", tile.id)
                 put("title", tile.title)
@@ -788,12 +763,11 @@ class MainActivity : Activity() {
 
     private fun addTile() {
         val tiles = loadTiles()
-        if (tiles.size >= 24) {
+        if (tiles.size >= HomeTileRules.MAX_TILES) {
             toast(getString(R.string.tile_limit))
             return
         }
-        var id = "custom_" + System.currentTimeMillis().toString()
-        while (tiles.any { it.id == id }) id += "_"
+        val id = HomeTileRules.nextCustomId(tiles.map { it.id }.toSet(), System.currentTimeMillis())
         tiles.add(HomeTile(id, getString(R.string.new_tile)))
         saveTiles(tiles)
         rebuildTileGrid()
@@ -1012,12 +986,9 @@ class MainActivity : Activity() {
 
     private fun moveTile(id: String, delta: Int) {
         val tiles = loadTiles()
-        val index = tiles.indexOfFirst { it.id == id }
-        val target = index + delta
-        if (index < 0 || target !in tiles.indices) return
-        val item = tiles.removeAt(index)
-        tiles.add(target, item)
-        saveTiles(tiles)
+        val moved = HomeTileRules.move(tiles, id, delta)
+        if (moved == tiles) return
+        saveTiles(moved)
         rebuildTileGrid()
     }
 
