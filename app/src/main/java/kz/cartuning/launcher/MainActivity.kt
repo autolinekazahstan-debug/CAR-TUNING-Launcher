@@ -1688,11 +1688,11 @@ class MainActivity : Activity() {
             try {
                 @Suppress("DEPRECATION")
                 val adapter = BluetoothAdapter.getDefaultAdapter()
-                when {
-                    adapter == null -> getString(R.string.diag_no_adapter)
+                if (adapter == null) getString(R.string.diag_no_adapter)
+                else {
                     @Suppress("DEPRECATION")
-                    adapter.isEnabled -> getString(R.string.diag_enabled)
-                    else -> getString(R.string.diag_disabled)
+                    val enabled = adapter.isEnabled
+                    getString(if (enabled) R.string.diag_enabled else R.string.diag_disabled)
                 }
             } catch (_: SecurityException) { getString(R.string.diag_restricted) }
             catch (_: Exception) { getString(R.string.diag_unavailable) }
