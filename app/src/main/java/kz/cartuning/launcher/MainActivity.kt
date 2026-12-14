@@ -513,9 +513,12 @@ class MainActivity : Activity() {
         val checked = BooleanArray(apps.size) { apps[it].activityInfo.packageName in selected }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.configure_tile_panel))
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+            .setMultiChoiceItems(labels, checked) { dialog, which, isChecked ->
                 val pkg = apps[which].activityInfo.packageName
-                if (isChecked) selected.add(pkg) else selected.remove(pkg)
+                if (isChecked && selected.size >= 23) {
+                    (dialog as AlertDialog).listView.setItemChecked(which, false)
+                    toast(getString(R.string.panel_limit))
+                } else if (isChecked) selected.add(pkg) else selected.remove(pkg)
             }
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 tilePanels[id] = selected.toMutableList()
