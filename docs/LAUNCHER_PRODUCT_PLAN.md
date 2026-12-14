@@ -58,6 +58,7 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Rename tiles and choose built-in/custom icons.
 - [x] Add, remove, reorder, and persist tiles, with a 24-tile limit.
 - [x] Preserve the built-in tile icon when a previously selected custom image is no longer readable.
+- [x] Downsample custom tile images before display to avoid decoding full-resolution phone photos into memory on low-RAM head units.
 - [x] Remove uninstalled applications from saved shortcut panels and show a clear fallback if a panel app cannot be launched.
 - [x] Discard a newly created, still-unconfigured tile when the editor is cancelled or dismissed.
 - [x] Resolve assigned apps by package launch intent so stale activity class names do not block launch after an app update.
