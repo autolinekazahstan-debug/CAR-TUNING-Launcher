@@ -685,7 +685,7 @@ class MainActivity : Activity() {
         iconFrame.addView(iconText, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
         if (tile.customIconUri.isNotBlank()) {
             val customBitmap = try {
-                contentResolver.openInputStream(Uri.parse(tile.customIconUri))?.use { BitmapFactory.decodeStream(it) }
+                decodeTileIcon(Uri.parse(tile.customIconUri))
             } catch (_: Exception) {
                 null
             }
@@ -743,6 +743,23 @@ class MainActivity : Activity() {
             setMargins(dp(7), dp(7), dp(7), dp(7))
         }
         return card
+    }
+
+    private fun decodeTileIcon(uri: Uri): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return null
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        val targetPixels = dp(96).coerceAtLeast(96)
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > targetPixels * 2 ||
+            bounds.outHeight / sampleSize > targetPixels * 2) {
+            sampleSize *= 2
+        }
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSize
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        return contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
     }
 
     private fun launchTile(tile: HomeTile) {
