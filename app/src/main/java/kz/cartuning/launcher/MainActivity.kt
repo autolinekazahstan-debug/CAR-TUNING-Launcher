@@ -792,7 +792,6 @@ class MainActivity : Activity() {
         if (artwork != null) mediaArtworkView?.setImageBitmap(artwork)
         else mediaArtworkView?.setImageResource(android.R.drawable.ic_media_play)
         mediaProgressView?.progress = MediaSessionPresentation.progressPercent(snapshot)
-        updatePreferredPlayerLabel()
         mediaPreviousView?.isEnabled = snapshot?.canSkipPrevious == true
         mediaNextView?.isEnabled = snapshot?.canSkipNext == true
         mediaPlayPauseView?.isEnabled = snapshot?.canPlayPause == true
