@@ -699,9 +699,13 @@ class MainActivity : Activity() {
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     setImageURI(Uri.parse(tile.customIconUri))
                 }
-                iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
-                iconText.visibility = View.GONE
-            } catch (_: Exception) { }
+                if (iconImage.drawable != null) {
+                    iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                    iconText.visibility = View.GONE
+                }
+            } catch (_: Exception) {
+                // Keep the built-in icon visible if the selected image is no longer readable.
+            }
         } else if (tile.packageName.isNotBlank()) {
             try {
                 val appIcon = packageManager.getApplicationIcon(tile.packageName)
