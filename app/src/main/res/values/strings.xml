@@ -141,4 +141,11 @@
     <string name="background_choose_image">Выбрать изображение</string>
     <string name="background_restore_default">Вернуть фон ночного Алматы</string>
     <string name="background_load_failed">Не удалось загрузить изображение фона</string>
+
+    <string name="theme_mode">Режим оформления</string>
+    <string name="theme_mode_hint">Авто, день или ночь</string>
+    <string name="theme_auto">Автоматически</string>
+    <string name="theme_day">День</string>
+    <string name="theme_night">Ночь</string>
+    <string name="theme_mode_saved">Режим оформления сохранён</string>
 </resources>
