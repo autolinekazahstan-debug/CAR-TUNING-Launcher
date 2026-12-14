@@ -2,6 +2,8 @@ package kz.cartuning.launcher
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.ActivityManager
+import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -18,9 +20,13 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.net.wifi.WifiManager
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Build
+import android.os.BatteryManager
+import android.os.Environment
+import android.os.StatFs
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
@@ -545,10 +551,8 @@ class MainActivity : Activity() {
                         ) { toggleMediaWidgetVisibility() }
                     )
                     addModeRow(
-                        dashboardActionCard("⚙", "Android", getString(R.string.android_system_settings)) {
-                            try { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
-                            catch (_: Exception) { toast(getString(R.string.app_not_found)) }
-                        }
+                        dashboardActionCard("⚡", getString(R.string.quick_actions), getString(R.string.quick_actions_hint)) { showQuickActions() },
+                        dashboardActionCard("◉", getString(R.string.diagnostics), getString(R.string.diagnostics_hint)) { showDiagnostics() }
                     )
                     addModeRow(
                         dashboardActionCard("▧", getString(R.string.dashboard_background), getString(R.string.dashboard_background_hint)) { showBackgroundOptions() },
@@ -1607,6 +1611,167 @@ class MainActivity : Activity() {
 
 
 
+
+
+    private fun showDiagnostics() {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+        }
+        buildDiagnosticsRows().forEach { (name, value) ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, dp(8), 0, dp(8))
+            }
+            row.addView(label(name, 11f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(label(value, 11f, Color.WHITE, true).apply {
+                gravity = Gravity.END
+                maxLines = 2
+            }, LinearLayout.LayoutParams(dp(180), -2))
+            content.addView(row, LinearLayout.LayoutParams(-1, -2))
+            content.addView(View(this).apply { setBackgroundColor(Color.argb(55, 180, 190, 195)) },
+                LinearLayout.LayoutParams(-1, dp(1)))
+        }
+        val scroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(content, ScrollView.LayoutParams(-1, -2))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.diagnostics))
+            .setView(scroll)
+            .setPositiveButton(getString(R.string.diag_refresh)) { _, _ -> showDiagnostics() }
+            .setNegativeButton(android.R.string.ok, null)
+            .show()
+    }
+
+    private fun buildDiagnosticsRows(): List<Pair<String, String>> {
+        val memory = ActivityManager.MemoryInfo()
+        (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
+        val usedMemory = (memory.totalMem - memory.availMem).coerceAtLeast(0L)
+        val memoryValue = "${DiagnosticFormatting.formatBytes(usedMemory)} / ${DiagnosticFormatting.formatBytes(memory.totalMem)}"
+
+        val storageValue = try {
+            val stat = StatFs(Environment.getDataDirectory().absolutePath)
+            val total = stat.totalBytes
+            val free = stat.availableBytes
+            "${DiagnosticFormatting.formatBytes(total - free)} / ${DiagnosticFormatting.formatBytes(total)} · ${getString(R.string.diag_free)} ${DiagnosticFormatting.formatBytes(free)}"
+        } catch (_: Exception) { getString(R.string.diag_unavailable) }
+
+        val batteryValue = try {
+            val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+            val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+            if (level < 0 || scale <= 0) getString(R.string.diag_unavailable)
+            else {
+                val percent = DiagnosticFormatting.percent(level.toLong(), scale.toLong())
+                val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                    status == BatteryManager.BATTERY_STATUS_FULL
+                "$percent% · ${getString(if (charging) R.string.diag_charging else R.string.diag_not_charging)}"
+            }
+        } catch (_: Exception) { getString(R.string.diag_unavailable) }
+
+        val wifiValue = try {
+            val wifi = getSystemService(WIFI_SERVICE) as? WifiManager
+            when {
+                wifi == null -> getString(R.string.diag_no_adapter)
+                wifi.isWifiEnabled -> getString(R.string.diag_enabled)
+                else -> getString(R.string.diag_disabled)
+            }
+        } catch (_: SecurityException) { getString(R.string.diag_restricted) }
+        catch (_: Exception) { getString(R.string.diag_unavailable) }
+
+        val bluetoothValue = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getString(R.string.diag_restricted)
+        } else {
+            try {
+                @Suppress("DEPRECATION")
+                val adapter = BluetoothAdapter.getDefaultAdapter()
+                when {
+                    adapter == null -> getString(R.string.diag_no_adapter)
+                    @Suppress("DEPRECATION")
+                    adapter.isEnabled -> getString(R.string.diag_enabled)
+                    else -> getString(R.string.diag_disabled)
+                }
+            } catch (_: SecurityException) { getString(R.string.diag_restricted) }
+            catch (_: Exception) { getString(R.string.diag_unavailable) }
+        }
+
+        val locationValue = try {
+            val mode = android.provider.Settings.Secure.getInt(
+                contentResolver,
+                android.provider.Settings.Secure.LOCATION_MODE,
+                android.provider.Settings.Secure.LOCATION_MODE_OFF
+            )
+            getString(if (mode == android.provider.Settings.Secure.LOCATION_MODE_OFF)
+                R.string.diag_disabled else R.string.diag_enabled)
+        } catch (_: Exception) { getString(R.string.diag_unavailable) }
+
+        val notificationValue = getString(
+            if (hasNotificationListenerAccess()) R.string.diag_enabled else R.string.diag_permission_missing
+        )
+        return listOf(
+            getString(R.string.diag_storage) to storageValue,
+            getString(R.string.diag_memory) to memoryValue,
+            getString(R.string.diag_battery) to batteryValue,
+            getString(R.string.diag_wifi) to wifiValue,
+            getString(R.string.diag_bluetooth) to bluetoothValue,
+            getString(R.string.diag_location) to locationValue,
+            getString(R.string.diag_notification_access) to notificationValue
+        )
+    }
+
+    private fun showQuickActions() {
+        val actions = arrayOf(
+            getString(R.string.quick_action_navigation),
+            getString(R.string.quick_action_music),
+            getString(R.string.quick_action_phone),
+            getString(R.string.quick_action_wifi),
+            getString(R.string.quick_action_bluetooth),
+            getString(R.string.quick_action_display),
+            getString(R.string.quick_action_split_screen),
+            getString(R.string.quick_action_system_settings)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.quick_actions))
+            .setItems(actions) { _, which ->
+                when (which) {
+                    0 -> launchMatchingApp(
+                        listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"),
+                        getString(R.string.open_navigation)
+                    )
+                    1 -> launchMatchingApp(
+                        listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"),
+                        getString(R.string.choose_music_app)
+                    )
+                    2 -> openPhone()
+                    3 -> openSystemSettings(android.provider.Settings.ACTION_WIFI_SETTINGS)
+                    4 -> openBluetoothSettings()
+                    5 -> openSystemSettings(android.provider.Settings.ACTION_DISPLAY_SETTINGS)
+                    6 -> showSplitScreenHelp()
+                    7 -> openSystemSettings(android.provider.Settings.ACTION_SETTINGS)
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openSystemSettings(action: String) {
+        try {
+            startActivity(Intent(action))
+        } catch (_: Exception) {
+            toast(getString(R.string.app_not_found))
+        }
+    }
+
+    private fun showSplitScreenHelp() {
+        toast(getString(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N)
+                R.string.quick_action_split_hint
+            else R.string.quick_action_split_unsupported
+        ))
+    }
 
     private fun isDayAppearance(): Boolean = ThemeModeRules.isDay(
         prefs.getString("theme_mode", ThemeModeRules.AUTO),
