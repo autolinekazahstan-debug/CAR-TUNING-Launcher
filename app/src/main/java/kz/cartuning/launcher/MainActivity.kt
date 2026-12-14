@@ -1681,7 +1681,8 @@ class MainActivity : Activity() {
 
 
     private fun openPreferredMusicPlayer() {
-        val preferredPackage = prefs.getString("preferred_music_package", null)
+        // Use the active profile's player preference, not the legacy City-only key.
+        val preferredPackage = preferredMusicPackage()
         if (!preferredPackage.isNullOrBlank()) {
             val launchIntent = try {
                 packageManager.getLaunchIntentForPackage(preferredPackage)
