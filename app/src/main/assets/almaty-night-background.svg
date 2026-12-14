@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#071321"/><stop offset=".62" stop-color="#101b2b"/><stop offset="1" stop-color="#090d13"/></linearGradient>
+ <linearGradient id="road" x2="0" y2="1"><stop stop-color="#182332"/><stop offset="1" stop-color="#05080d"/></linearGradient>
+ <linearGradient id="neon" x2="1"><stop stop-color="#00b9c7" stop-opacity="0"/><stop offset=".5" stop-color="#00d8e8" stop-opacity=".65"/><stop offset="1" stop-color="#00b9c7" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1270" cy="160" r="105" fill="#0c4353" opacity=".2"/>
+<path d="M0 540 110 430 205 477 330 328 470 480 595 355 735 498 870 360 1000 478 1130 315 1270 462 1410 355 1600 500V690H0Z" fill="#101e30"/>
+<path d="M0 590 170 490 310 550 480 415 620 550 790 430 930 565 1110 410 1260 540 1420 440 1600 560V720H0Z" fill="#172b40" opacity=".85"/>
+<path d="M0 650 200 590 380 630 560 560 730 635 900 560 1080 630 1260 555 1450 620 1600 570V760H0Z" fill="#0b1725"/>
+<!-- Kok-Tobe communications tower -->
+<g stroke="#7ce7ed" stroke-width="7" fill="none" opacity=".78">
+ <path d="M1300 505 1300 205 M1270 505 1330 505 M1280 390 1320 390 M1287 300 1313 300 M1290 205 1310 205"/>
+ <path d="M1300 230 1250 505 M1300 230 1350 505 M1267 420 1333 420 M1283 320 1317 320"/>
+ <path d="M1300 205 1300 125 M1270 185 1330 185"/>
+</g>
+<path d="M0 690 240 650 430 675 640 630 840 670 1050 625 1280 670 1460 630 1600 655V900H0Z" fill="url(#road)"/>
+<g opacity=".8">
+ <path d="M0 710H1600" stroke="#00c7d8" stroke-width="3" opacity=".35"/>
+ <path d="M0 750H1600" stroke="#d3a85b" stroke-width="2" opacity=".25"/>
+ <path d="M0 800H1600" stroke="#00c7d8" stroke-width="2" opacity=".2"/>
+</g>
+<!-- distant city lights -->
+<g fill="#e6b96a" opacity=".7">
+ <path d="M80 610h18v62H80z M115 590h22v82h-22z M155 620h15v52h-15z M220 600h26v72h-26z M280 615h18v57h-18z M370 580h25v92h-25z M430 615h20v57h-20z M520 590h24v82h-24z M610 620h20v52h-20z M720 590h22v82h-22z M820 615h18v57h-18z M930 580h26v92h-26z M1030 615h18v57h-18z M1120 590h25v82h-25z M1400 600h20v72h-20z M1480 615h24v57h-24z"/>
+</g>
+<path d="M0 700H1600" stroke="url(#neon)" stroke-width="5"/>
+<text x="80" y="110" fill="#b8d6df" font-family="sans-serif" font-size="24" letter-spacing="8" opacity=".5">ALMATY · KAZAKHSTAN</text>
+</svg>
