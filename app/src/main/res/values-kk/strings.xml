@@ -197,4 +197,5 @@
 <string name="parking_provider_disabled">Геолокация қызметі өшірулі</string>
 <string name="parking_location_disabled">Android геолокациясын қосыңыз</string>
 <string name="parking_permission_denied">Орналасқан жерге қол жеткізуге рұқсат жоқ</string>
+<string name="voice_model_offline_note">Модель бір рет жүктеледі. Одан кейін командаларды тану бұлтсыз және ақылы кілттерсіз құрылғыда орындалады.</string>
 </resources>
