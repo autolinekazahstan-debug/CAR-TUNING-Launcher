@@ -86,6 +86,13 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [ ] Final visual pass against the approved graphite / restrained red / metallic gold direction.
 - [ ] Check contrast, font sizes, clipping, scrolling, and landscape/portrait behavior.
 
+### Navigation HUD — 2GIS notification bridge
+- [x] Add an opt-in Android notification listener that only inspects notifications from 2GIS package identifiers and stores normalized maneuver + distance, not full notification content.
+- [x] Add a compact graphite / gold turn-indicator card to the launcher home dashboard and a user-facing notification-access setup entry.
+- [x] Add pure Kotlin parser tests for left/right/straight/U-turn/keep-left/keep-right instructions and metric distances.
+- [ ] Confirm the real 2GIS package identifier and actual notification text format on a target head unit. The bridge deliberately shows nothing when no recognized maneuver is present.
+- [ ] Verify notification access and HUD refresh on Android 8–15 head units. This first phase uses the launcher home screen, not an always-on overlay over other apps.
+
 ### Phase D — Vehicle-oriented widgets and integrations
 - [ ] Add GPS status, speed, heading, and location only through Android location APIs with clear runtime permission and privacy handling.
 - [ ] Add weather only through a free/no-key source if one is available and its terms permit the use; otherwise omit it rather than introduce a paid-key dependency.
@@ -129,7 +136,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
 3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are handled in source. The compact-landscape sizing, readable quick-access grid, and searchable app/panel pickers are now implemented in source; validate them on actual 16:9 and 16:10 head units before marking device layout complete.
 4. Run the newly added pure Kotlin tile-rule regression tests during the single release-gate run; then add Android-backed persistence/restart tests if the test harness can exercise the actual SharedPreferences behavior.
-5. Implement one vehicle widget at a time, starting with GPS status and speed using standard Android APIs and explicit permission handling.
+5. Validate the 2GIS notification bridge on a real head unit. If the installed 2GIS version does not expose maneuver text in its notifications, do not guess or scrape its UI; evaluate a supported official navigation integration before proceeding. Then implement GPS status and speed using standard Android APIs and explicit permission handling.
 6. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
 
 Update this document whenever implementation status changes. Mark an item complete only after source inspection or test evidence; distinguish CI success from real-device validation.
