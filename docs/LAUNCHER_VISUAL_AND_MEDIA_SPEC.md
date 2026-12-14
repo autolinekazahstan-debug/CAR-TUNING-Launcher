@@ -100,7 +100,7 @@ Audit findings (source inspection):
 ### Stage 7 — Profiles, themes, diagnostics, and voice
 - [x] Implement saved driving profiles with isolated tile layouts, additional panels, player preferences, and media-widget visibility. Unit tests and CI build pass; persistence still needs real-device verification.
 - [x] Add user-selected local backgrounds, graphite contrast overlay, daytime Almaty vector artwork, and Auto / Day / Night override based on device local time. CI tests/build/signature passed; real-head-unit appearance check remains pending.
-- [ ] Add an explicit-action parking marker with permission-denial and accuracy fallbacks.
+- [x] Add an explicit-action parking marker with fine/coarse permission handling, GPS/network provider fallback, accuracy rounding, timeout, and no background tracking. CI tests/build/signature pass; validate actual location fix quality on a head unit.
 - [x] Add Android diagnostics and quick actions using public APIs and settings intents. Unit tests/build/package/signature pass; verify actual status values and OEM settings intents on real head units.
 - [ ] Add a minimal offline voice-command flow with visible listening and cancellation.
 - [ ] Add unit tests and real-device checks for each capability before marking it complete.
