@@ -1,0 +1,111 @@
+# CAR TUNING KZ Launcher — Product Plan
+
+Status: active development plan. This document is the source of truth for scope, priorities, and release gates.
+Working branch: `feature/customizable-home-tiles`.
+Baseline commit reviewed: `3cb8119a4d0153e95095177a344f40f1853cf396`.
+
+## 1. Product definition
+
+Build a standalone Android launcher for car head units, inspired by the usability principles of automotive launchers such as AGAMA, but with original CAR TUNING KZ visual identity and implementation. It is not a replacement for the head unit's firmware, OEM settings application, or native vehicle interface.
+
+Primary goals:
+- Landscape-first interface for 9-inch head units, while remaining usable on phones and other screen sizes.
+- Android 8.0 (API 26) through Android 15+ as the intended compatibility range; each release must be validated against actual devices/emulators before claiming support.
+- Clear, large, touch-friendly controls and readable typography.
+- Full Russian and Kazakh localization; no accidental English in user-facing strings.
+- User-configurable home screen: choose an installed app for each tile, rename it, select a built-in or custom icon, reorder, add, and remove shortcuts.
+- Free/open-source-first dependencies; no mandatory paid API keys, subscriptions, or account registration for core launcher functions.
+- Reliable offline operation for core launcher UI and settings.
+
+## 2. Approved visual direction
+
+- Graphite / near-black surfaces with restrained warm red accents and subtle metallic gold details.
+- Premium, restrained automotive look; legible contrast and generous touch targets.
+- Original design. Do not copy AGAMA assets or screen layouts pixel-for-pixel.
+- Do not add generated cars, planets, space scenes, game-like 3D environments, excessive glow, or decorative clutter.
+- Any real vehicle photography or brand logos must be optimized, reviewed, and used with appropriate rights/attribution. Brand marks are identifiers, not claims of affiliation.
+- Prefer subtle transitions; respect Android animation scale and avoid blocking or perpetual animation.
+
+## 3. Current implementation baseline
+
+Confirmed in the reviewed `feature/customizable-home-tiles` source:
+- Kotlin Android application using native Android Views.
+- Android HOME intent filter is declared alongside the regular launcher intent filter; user still needs to select it as the default Home app on a device.
+- Landscape activity, immersive system UI flags, Russian/Kazakh language selection and persistence.
+- Main dashboard with navigation, music, phone, applications, and settings sections.
+- Launching installed apps and opening relevant Android settings screens.
+- Configurable shortcut tiles with app assignment, rename, icon selection/custom image, ordering, add/remove, and persisted preferences.
+- App panels and quick-access sections are present in source; their real-device behavior still needs verification.
+- A separate `feature/car-brand-logo-picker` branch exists; it is not yet integrated into the active working branch.
+- GitHub Actions run `49251079810` completed successfully for commit `3cb8119a4d0153e95095177a344f40f1853cf396` and produced artifact `car-tuning-kz-debug-apk` (about 968 KB). This confirms CI build and artifact upload, not on-device quality.
+
+## 4. Roadmap and acceptance criteria
+
+### Phase A — Product baseline and build reliability
+- [x] Kotlin/native Android foundation and reproducible GitHub Actions debug build.
+- [x] Android 8+ minimum SDK configuration (`minSdk 26`), JDK 17 and Gradle 8.9 workflow.
+- [x] Declare Android HOME intent filter.
+- [ ] Verify APK installs and launches on Android 8, 10, 12, 13 and 15 devices/emulators where available.
+- [ ] Verify the system Home-app chooser and default-launcher persistence after reboot.
+- [ ] Add automated tests for tile serialization, editing limits, and app-selection/filtering logic where practical.
+
+### Phase B — Home screen and customization
+- [x] Main dashboard and primary navigation sections.
+- [x] Assign installed apps to shortcut tiles.
+- [x] Rename tiles and choose built-in/custom icons.
+- [x] Add, remove, reorder, and persist tiles, with a 24-tile limit.
+- [ ] Review every editor path for empty states, cancellation, invalid/unavailable app targets, and persistence after process restart.
+- [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
+- [ ] Ensure all visible strings and accessibility labels are localized in Russian and Kazakh.
+
+### Phase C — Brand identity and visual polish
+- [ ] Review and selectively integrate `feature/car-brand-logo-picker` into the active branch without overwriting newer home-tile work.
+- [ ] Confirm logo catalog attribution, licensing notes, image loading failures, caching, and offline fallback.
+- [ ] Final visual pass against the approved graphite / restrained red / metallic gold direction.
+- [ ] Check contrast, font sizes, clipping, scrolling, and landscape/portrait behavior.
+
+### Phase D — Vehicle-oriented widgets and integrations
+- [ ] Add GPS status, speed, heading, and location only through Android location APIs with clear runtime permission and privacy handling.
+- [ ] Add weather only through a free/no-key source if one is available and its terms permit the use; otherwise omit it rather than introduce a paid-key dependency.
+- [ ] Add media-session controls using supported Android APIs and explicit notification-listener permission only if required.
+- [ ] Show Wi-Fi and Bluetooth status using APIs supported by the target Android version; where Android restricts access, link to system settings instead of pretending to control it.
+- [ ] Treat CAN bus, tire pressure, climate control, radio tuner, steering-wheel keys, and OEM-specific controls as optional integrations requiring documented head-unit/vendor APIs or hardware adapters. Never promise universal support.
+
+### Phase E — Permissions and system integration
+
+Use least privilege. Request runtime permissions only at the point a user invokes the feature, explain why they are needed, and provide a graceful fallback.
+
+Potential permissions/capabilities, subject to feature implementation:
+- Location: GPS/location widget; foreground use only unless a justified background feature is added.
+- Microphone: only for an implemented voice feature, with clear user activation and privacy indication.
+- Notifications / notification listener: only if notification display or media-control behavior requires it; user must enable the special access in Android Settings.
+- Read media: use Android Photo Picker or Storage Access Framework for custom icons where possible; avoid broad storage access.
+- Internet: only for optional online features such as weather or logo catalog updates; core dashboard must remain usable offline.
+- Boot completed: only if a specific supported startup behavior requires it; do not use it to bypass user control.
+
+Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SECURE_SETTINGS`, privileged permissions, signature permissions, root, CAN access, or OEM APIs. These require user-granted special access, device-owner/system-image integration, root, or vendor support as applicable. Never silently attempt to bypass Android security.
+
+### Phase F — Release quality and APK
+- [ ] Run unit tests, lint/static checks where configured, build, APK signature verification, and package/SDK metadata checks.
+- [ ] Inspect artifact existence, size, checksum, and expiry before sharing a download link.
+- [ ] Install and manually test on at least one real target head unit before calling a build stable.
+- [ ] Publish a release only after explicit approval; do not merge to `main`, change repository visibility, or publish publicly without authorization.
+
+## 5. Non-goals and safety boundaries
+
+- The launcher is not a replacement for the vehicle's safety-critical controls or OEM firmware.
+- No hidden microphone recording, silent location tracking, credential collection, or broad storage scraping.
+- No claims of root/system privileges merely because the app is selected as the Home launcher.
+- No destructive device operations, automatic disabling of OEM apps, or changing secure settings without explicit supported authorization.
+- Do not bundle copyrighted third-party launcher assets or brand artwork without permission.
+
+## 6. Next engineering sequence
+
+1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
+2. Integrate the logo-picker branch carefully by comparing diffs and resolving conflicts without losing tile customization.
+3. Audit and complete localization and the tile editor's edge cases.
+4. Add focused automated tests for data persistence and tile constraints.
+5. Implement one vehicle widget at a time, starting with GPS status and speed using standard Android APIs and explicit permission handling.
+6. Build, verify the APK artifact, then request real-device testing before marking a phase complete.
+
+Update this document whenever implementation status changes. Mark an item complete only after source inspection or test evidence; distinguish CI success from real-device validation.
