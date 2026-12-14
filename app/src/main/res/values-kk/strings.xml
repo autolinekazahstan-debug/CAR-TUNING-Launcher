@@ -113,4 +113,17 @@
     <string name="media_auto_player">Автоматты түрде</string>
     <string name="media_player_choice">Ойнатқыш: %1$s ▾</string>
     <string name="media_no_compatible_players">Үйлесімді музыка қолданбалары табылмады</string>
+
+<string name="my_vehicle">Менің көлігім</string>
+<string name="vehicle_garage_hint">Маркасы, моделі және өз суретіңіз</string>
+<string name="vehicle_make_hint">Көлік маркасы</string>
+<string name="vehicle_model_hint">Көлік моделі</string>
+<string name="vehicle_year_hint">Шығарылған жылы</string>
+<string name="vehicle_trim_hint">Жинақтамасы немесе түсі</string>
+<string name="vehicle_asset_note">Көліктің мөлдір PNG/WebP суретін бөлек алдыңғы қабат ретінде жүктеңіз. Нақты модельге сәйкес келмейтін кездейсоқ сурет қолданылмайды.</string>
+<string name="vehicle_save">Сақтау</string>
+<string name="vehicle_choose_image">Суретті таңдау</string>
+<string name="vehicle_remove_image">Көлік суретін алып тастау</string>
+<string name="vehicle_image_removed">Көлік суреті жойылды</string>
+<string name="vehicle_image_load_failed">Көлік суретін жүктеу мүмкін болмады</string>
 </resources>
