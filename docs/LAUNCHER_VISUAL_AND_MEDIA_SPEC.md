@@ -99,12 +99,13 @@ Audit findings (source inspection):
 - [ ] Do not merge the draft PR, modify `main`, or publish a release without explicit user approval.
 
 ### Stage 7 — Profiles, themes, diagnostics, and voice
+- [x] Add adaptive compact breakpoints for 16:9/16:10 car displays and a scroll fallback for center-panel overflow. Layout-rule tests pass; verify touch behavior and low-memory performance on real head units.
 - [x] Implement saved driving profiles with isolated tile layouts, additional panels, player preferences, and media-widget visibility. Unit tests and CI build pass; persistence still needs real-device verification.
 - [x] Add user-selected local backgrounds, graphite contrast overlay, daytime Almaty vector artwork, and Auto / Day / Night override based on device local time. CI tests/build/signature passed; real-head-unit appearance check remains pending.
 - [x] Add an explicit-action parking marker with fine/coarse permission handling, GPS/network provider fallback, accuracy rounding, timeout, and no background tracking. CI tests/build/signature pass; validate actual location fix quality on a head unit.
 - [x] Add Android diagnostics and quick actions using public APIs and settings intents. Unit tests/build/package/signature pass; verify actual status values and OEM settings intents on real head units.
 - [x] Add a minimal offline voice-command flow with visible listening and cancellation. Vosk RU/KK models download on demand; fixed command parser prevents arbitrary speech from triggering actions. Real-device recognition accuracy remains pending.
-- [ ] Add unit tests and real-device checks for each capability before marking it complete.
+- [ ] Complete real-device verification for profile persistence, theme appearance, parking GPS accuracy/permission denial, diagnostics status accuracy, OEM quick-action intents, and voice recognition quality/memory use.
 
 ## Non-negotiable constraints
 
