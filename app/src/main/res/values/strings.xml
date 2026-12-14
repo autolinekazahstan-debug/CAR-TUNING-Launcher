@@ -135,4 +135,10 @@
     <string name="profile_media_widget">Музыкальный виджет</string>
     <string name="profile_widget_visible">Виджет отображается на главном экране</string>
     <string name="profile_widget_hidden">Виджет скрыт на главном экране</string>
+
+    <string name="dashboard_background">Фон панели</string>
+    <string name="dashboard_background_hint">Выбрать своё изображение или вернуть Алматы</string>
+    <string name="background_choose_image">Выбрать изображение</string>
+    <string name="background_restore_default">Вернуть фон ночного Алматы</string>
+    <string name="background_load_failed">Не удалось загрузить изображение фона</string>
 </resources>
