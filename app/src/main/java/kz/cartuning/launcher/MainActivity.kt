@@ -1660,7 +1660,7 @@ class MainActivity : Activity() {
             )
             return
         }
-        requestSingleParkingLocation(fineGranted)
+        requestSingleParkingLocation(fineGranted, coarseGranted)
     }
 
     @Deprecated("Legacy permission callback retained for Android 8 compatibility")
@@ -1680,17 +1680,16 @@ class MainActivity : Activity() {
     }
 
     @Suppress("MissingPermission")
-    private fun requestSingleParkingLocation(fineGranted: Boolean) {
+    private fun requestSingleParkingLocation(fineGranted: Boolean, coarseGranted: Boolean) {
         cancelParkingLocationRequest()
         val manager = getSystemService(LOCATION_SERVICE) as LocationManager
         val provider = try {
-            when {
-                fineGranted && manager.isProviderEnabled(LocationManager.GPS_PROVIDER) ->
-                    LocationManager.GPS_PROVIDER
-                manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER) ->
-                    LocationManager.NETWORK_PROVIDER
-                else -> null
-            }
+            ParkingMarkerRules.selectProvider(
+                fineGranted,
+                coarseGranted,
+                manager.isProviderEnabled(LocationManager.GPS_PROVIDER),
+                manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+            )
         } catch (_: SecurityException) { null }
         if (provider == null) {
             toast(getString(R.string.parking_location_disabled))
@@ -1701,11 +1700,13 @@ class MainActivity : Activity() {
         val listener = object : LocationListener {
             override fun onLocationChanged(location: Location) {
                 cancelParkingLocationRequest()
-                val accuracy = if (location.hasAccuracy()) location.accuracy else -1f
+                val accuracyMeters = ParkingMarkerRules.accuracyMeters(
+                    if (location.hasAccuracy()) location.accuracy else null
+                )
                 prefs.edit()
                     .putString("parking_lat", location.latitude.toString())
                     .putString("parking_lon", location.longitude.toString())
-                    .putFloat("parking_accuracy", accuracy)
+                    .putFloat("parking_accuracy", accuracyMeters?.toFloat() ?: -1f)
                     .putLong("parking_saved_at", location.time.takeIf { it > 0L } ?: System.currentTimeMillis())
                     .putString("parking_provider", provider)
                     .apply()
@@ -1759,9 +1760,9 @@ class MainActivity : Activity() {
         val longitude = prefs.getString("parking_lon", null)?.toDoubleOrNull() ?: return null
         val savedAt = prefs.getLong("parking_saved_at", 0L)
         val time = SimpleDateFormat("HH:mm · dd.MM", Locale.getDefault()).format(Date(savedAt))
-        val accuracy = prefs.getFloat("parking_accuracy", -1f)
-        val details = if (accuracy > 0f) {
-            getString(R.string.parking_saved_details, time, accuracy.toInt())
+        val accuracy = ParkingMarkerRules.accuracyMeters(prefs.getFloat("parking_accuracy", -1f))
+        val details = if (accuracy != null) {
+            getString(R.string.parking_saved_details, time, accuracy)
         } else {
             getString(R.string.parking_saved_time, time)
         }
