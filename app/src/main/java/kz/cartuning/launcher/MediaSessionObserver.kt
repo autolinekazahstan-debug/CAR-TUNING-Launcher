@@ -1,0 +1,136 @@
+package kz.cartuning.launcher
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.media.MediaMetadata
+import android.media.session.MediaController
+import android.media.session.MediaSessionManager
+import android.media.session.PlaybackState
+import android.os.Handler
+import android.os.Looper
+
+class MediaSessionObserver(
+    context: Context,
+    private val onChanged: (MediaSessionSnapshot?, android.graphics.Bitmap?) -> Unit
+) {
+    private val appContext = context.applicationContext
+    private val manager = appContext.getSystemService(Context.MEDIA_SESSION_SERVICE) as MediaSessionManager
+    private val handler = Handler(Looper.getMainLooper())
+    private var controller: MediaController? = null
+    private var snapshot: MediaSessionSnapshot? = null
+
+    private val callback = object : MediaController.Callback() {
+        override fun onMetadataChanged(metadata: MediaMetadata?) = publish()
+        override fun onPlaybackStateChanged(state: PlaybackState?) = publish()
+        override fun onSessionDestroyed() {
+            handler.post {
+                bind(null)
+                refresh()
+            }
+        }
+    }
+
+    fun refresh() {
+        val sessions = try {
+            manager.getActiveSessions(ComponentName(appContext, NavigationNotificationListener::class.java))
+        } catch (_: SecurityException) {
+            bind(null)
+            return
+        } catch (_: RuntimeException) {
+            bind(null)
+            return
+        }
+
+        val selected = sessions.firstOrNull {
+            it.playbackState?.state == PlaybackState.STATE_PLAYING
+        } ?: sessions.firstOrNull {
+            it.metadata != null || it.playbackState != null
+        }
+        bind(selected)
+    }
+
+    private fun bind(next: MediaController?) {
+        if (controller?.sessionToken == next?.sessionToken) {
+            publish()
+            return
+        }
+        controller?.unregisterCallback(callback)
+        controller = next
+        snapshot = null
+        controller?.registerCallback(callback, handler)
+        publish()
+    }
+
+    private fun publish() {
+        val active = controller
+        val metadata = active?.metadata
+        val playback = active?.playbackState
+        if (active == null) {
+            snapshot = null
+            onChanged(null, null)
+            return
+        }
+
+        val actions = playback?.actions ?: 0L
+        val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val nextSnapshot = MediaSessionSnapshot(
+            packageName = active.packageName,
+            title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
+            artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)
+                ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST),
+            album = metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM),
+            status = when (playback?.state) {
+                PlaybackState.STATE_PLAYING -> MediaPlaybackStatus.PLAYING
+                PlaybackState.STATE_PAUSED -> MediaPlaybackStatus.PAUSED
+                PlaybackState.STATE_BUFFERING,
+                PlaybackState.STATE_CONNECTING -> MediaPlaybackStatus.BUFFERING
+                PlaybackState.STATE_STOPPED,
+                PlaybackState.STATE_NONE,
+                PlaybackState.STATE_ERROR -> MediaPlaybackStatus.STOPPED
+                else -> MediaPlaybackStatus.UNKNOWN
+            },
+            positionMs = playback?.position ?: 0L,
+            durationMs = duration,
+            canPlayPause = actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
+                PlaybackState.ACTION_PLAY_PAUSE) != 0L,
+            canSkipPrevious = actions and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L,
+            canSkipNext = actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L
+        )
+        snapshot = nextSnapshot
+        val artwork = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+            ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+        onChanged(nextSnapshot, artwork)
+    }
+
+    fun skipPrevious() {
+        if (snapshot?.canSkipPrevious == true) controller?.transportControls?.skipToPrevious()
+    }
+
+    fun togglePlayback() {
+        val active = controller ?: return
+        if (snapshot?.canPlayPause != true) return
+        when (snapshot?.status) {
+            MediaPlaybackStatus.PLAYING, MediaPlaybackStatus.BUFFERING ->
+                active.transportControls.pause()
+            else -> active.transportControls.play()
+        }
+    }
+
+    fun skipNext() {
+        if (snapshot?.canSkipNext == true) controller?.transportControls?.skipToNext()
+    }
+
+    fun openPlayer() {
+        val packageName = snapshot?.packageName ?: return
+        val launchIntent: Intent = appContext.packageManager.getLaunchIntentForPackage(packageName) ?: return
+        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        appContext.startActivity(launchIntent)
+    }
+
+    fun release() {
+        controller?.unregisterCallback(callback)
+        controller = null
+        snapshot = null
+    }
+}
