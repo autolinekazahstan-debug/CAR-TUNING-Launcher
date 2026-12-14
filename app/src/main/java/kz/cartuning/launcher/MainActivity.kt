@@ -29,6 +29,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
@@ -257,7 +258,12 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, dp(3))
         })
         rebuildTileGrid()
-        right.addView(tileGrid)
+        val tileScroll = ScrollView(this).apply {
+            isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(tileGrid, LinearLayout.LayoutParams(-1, -2))
+        }
+        right.addView(tileScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
