@@ -292,9 +292,7 @@ class MainActivity : Activity() {
             setOnClickListener { launchTile(tile) }
             tag = tile.id
             setOnLongClickListener {
-                val clip = ClipData.newPlainText("home_tile", tile.id)
-                @Suppress("DEPRECATION")
-                startDragAndDrop(clip, View.DragShadowBuilder(this), tile.id, 0)
+                showTileEditor(tile.id)
                 true
             }
             setOnDragListener { target, event ->
@@ -374,9 +372,23 @@ class MainActivity : Activity() {
             } catch (_: Exception) { }
         }
         card.addView(iconFrame)
+        val dragHandle = label("↕", 19f, muted, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(7), 0, dp(5), 0)
+            contentDescription = getString(R.string.drag_tile)
+            isLongClickable = true
+            setOnLongClickListener {
+                val clip = ClipData.newPlainText("home_tile", tile.id)
+                @Suppress("DEPRECATION")
+                startDragAndDrop(clip, View.DragShadowBuilder(card), tile.id, 0)
+                true
+            }
+        }
+        card.addView(dragHandle)
         val panelButton = label("⋯", 23f, gold, true).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(8), 0, dp(4), 0)
+            setPadding(dp(6), 0, dp(4), 0)
+            contentDescription = getString(R.string.edit_tile)
             isClickable = true
             setOnClickListener { showTileEditor(tile.id) }
         }
