@@ -803,7 +803,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(6), 0, dp(4), 0)
             contentDescription = getString(R.string.edit_tile)
-            minWidth = dp(40)
+            minWidth = dp(44)
             minHeight = dp(44)
             isClickable = true
             setOnClickListener { showTileEditor(tile.id) }
