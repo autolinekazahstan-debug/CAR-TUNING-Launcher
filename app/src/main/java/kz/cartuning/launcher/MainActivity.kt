@@ -700,12 +700,17 @@ class MainActivity : Activity() {
             isFocusable = true
             setOnClickListener {
                 val preferredPackage = preferredMusicPackage()
-                if (hasNotificationListenerAccess() && mediaObserver != null) {
-                    mediaObserver?.openPlayer(preferredPackage)
-                } else if (preferredPackage != null) {
-                    openPreferredMusicPlayer()
-                } else {
-                    openMediaAccessSettings()
+                when {
+                    mediaObserver?.hasActiveSession() == true ->
+                        mediaObserver?.openPlayer(preferredPackage)
+                    preferredPackage != null ->
+                        openPreferredMusicPlayer()
+                    hasNotificationListenerAccess() ->
+                        launchMatchingApp(
+                            listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"),
+                            getString(R.string.choose_music_app)
+                        )
+                    else -> openMediaAccessSettings()
                 }
             }
         }
