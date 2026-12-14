@@ -610,7 +610,7 @@ class MainActivity : Activity() {
 
     private fun addTile() {
         val tiles = loadTiles()
-        if (tiles.size >= 8) {
+        if (tiles.size >= 24) {
             toast(getString(R.string.tile_limit))
             return
         }
