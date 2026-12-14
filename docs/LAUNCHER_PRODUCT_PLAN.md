@@ -2,7 +2,7 @@
 
 Status: active development plan. This document is the source of truth for scope, priorities, and release gates.
 Working branch: `feature/customizable-home-tiles`.
-Baseline commit reviewed: `3cb8119a4d0153e95095177a344f40f1853cf396`.
+Baseline reviewed: `3cb8119a4d0153e95095177a344f40f1853cf396`; product-plan and localization work is recorded in subsequent commits on the same feature branch.
 
 ## 1. Product definition
 
@@ -36,7 +36,7 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - Launching installed apps and opening relevant Android settings screens.
 - Configurable shortcut tiles with app assignment, rename, icon selection/custom image, ordering, add/remove, and persisted preferences.
 - App panels and quick-access sections are present in source; their real-device behavior still needs verification.
-- A separate `feature/car-brand-logo-picker` branch exists; it is not yet integrated into the active working branch.
+- The active working branch already contains the car-brand logo picker and `app/src/main/assets/brands.json`; it is not necessary to merge the older `feature/car-brand-logo-picker` branch separately. Licensing, offline behavior, and failure handling still need review.
 - GitHub Actions run `49251079810` completed successfully for commit `3cb8119a4d0153e95095177a344f40f1853cf396` and produced artifact `car-tuning-kz-debug-apk` (about 968 KB). This confirms CI build and artifact upload, not on-device quality.
 
 ## 4. Roadmap and acceptance criteria
@@ -56,10 +56,13 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Add, remove, reorder, and persist tiles, with a 24-tile limit.
 - [ ] Review every editor path for empty states, cancellation, invalid/unavailable app targets, and persistence after process restart.
 - [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
-- [ ] Ensure all visible strings and accessibility labels are localized in Russian and Kazakh.
+- [x] Match the default, Russian, and Kazakh string-resource key sets and replace the reviewed hard-coded section labels with localized resources.
+- [x] Add a CI validation script that rejects missing or duplicate string keys in Russian/Kazakh resources.
+- [ ] Audit all remaining user-visible text and accessibility labels on-device for natural language and clipping.
 
 ### Phase C — Brand identity and visual polish
-- [ ] Review and selectively integrate `feature/car-brand-logo-picker` into the active branch without overwriting newer home-tile work.
+- [x] Confirm the brand-picker code and `brands.json` catalog are already present in the active branch; no risky branch merge is required.
+- [ ] Review catalog attribution, image loading failures, caching, and offline fallback.
 - [ ] Confirm logo catalog attribution, licensing notes, image loading failures, caching, and offline fallback.
 - [ ] Final visual pass against the approved graphite / restrained red / metallic gold direction.
 - [ ] Check contrast, font sizes, clipping, scrolling, and landscape/portrait behavior.
