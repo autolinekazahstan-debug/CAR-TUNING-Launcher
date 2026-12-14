@@ -534,8 +534,7 @@ class MainActivity : Activity() {
                         dashboardActionCard("⚙", "Android", getString(R.string.android_system_settings)) {
                             try { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
                             catch (_: Exception) { toast(getString(R.string.app_not_found)) }
-                        },
-                        dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() }
+                        }
                     )
                     addModeRow(
                         dashboardActionCard("▧", getString(R.string.dashboard_background), getString(R.string.dashboard_background_hint)) { showBackgroundOptions() },
