@@ -3,12 +3,14 @@ package kz.cartuning.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.ResolveInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -28,6 +30,7 @@ import android.widget.TextClock
 import android.widget.TextView
 import android.widget.Toast
 import com.caverock.androidsvg.SVG
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.net.HttpURLConnection
@@ -46,16 +49,35 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var logoView: ImageView? = null
     private var logoFallback: TextView? = null
+    private var tileContainer: LinearLayout? = null
     private val chooseLogoRequest = 4102
+    private val chooseTileIconRequest = 4103
+    private var editingTileId: String? = null
+
+    private data class HomeTile(
+        val id: String,
+        var title: String,
+        var packageName: String = "",
+        var className: String = "",
+        var appLabel: String = "",
+        var icon: String = "▦",
+        var customIconUri: String = ""
+    )
+
+    private val iconChoices = arrayOf("⌖", "♫", "☎", "▦", "⚙", "▶", "◉", "★", "✉", "⌂", "☀", "⚡", "◎", "◈", "◆", "＋")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyImmersive()
         if (prefs.contains("language")) {
             applySavedLocale()
             renderHome()
         } else {
             showFirstLaunchLanguagePicker()
         }
+    }
+
+    private fun applyImmersive() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN
             or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -84,6 +106,56 @@ class MainActivity : Activity() {
         config.setLocale(locale)
         @Suppress("DEPRECATION")
         resources.updateConfiguration(config, resources.displayMetrics)
+    }
+
+    private fun loadTiles(): MutableList<HomeTile> {
+        val raw = prefs.getString("home_tiles", null)
+        if (raw.isNullOrBlank()) {
+            return mutableListOf(
+                HomeTile("nav", getString(R.string.navigation), icon = "⌖"),
+                HomeTile("music", getString(R.string.music), icon = "♫"),
+                HomeTile("phone", getString(R.string.phone), icon = "☎"),
+                HomeTile("apps", getString(R.string.applications), icon = "▦")
+            )
+        }
+        return try {
+            val array = JSONArray(raw)
+            MutableList(array.length()) { i ->
+                val item = array.getJSONObject(i)
+                HomeTile(
+                    item.optString("id", "tile_$i"),
+                    item.optString("title", getString(R.string.applications)),
+                    item.optString("packageName"),
+                    item.optString("className"),
+                    item.optString("appLabel"),
+                    item.optString("icon", "▦"),
+                    item.optString("customIconUri")
+                )
+            }
+        } catch (_: Exception) {
+            mutableListOf(
+                HomeTile("nav", getString(R.string.navigation), icon = "⌖"),
+                HomeTile("music", getString(R.string.music), icon = "♫"),
+                HomeTile("phone", getString(R.string.phone), icon = "☎"),
+                HomeTile("apps", getString(R.string.applications), icon = "▦")
+            )
+        }
+    }
+
+    private fun saveTiles(tiles: List<HomeTile>) {
+        val array = JSONArray()
+        tiles.forEach { tile ->
+            array.put(JSONObject().apply {
+                put("id", tile.id)
+                put("title", tile.title)
+                put("packageName", tile.packageName)
+                put("className", tile.className)
+                put("appLabel", tile.appLabel)
+                put("icon", tile.icon)
+                put("customIconUri", tile.customIconUri)
+            })
+        }
+        prefs.edit().putString("home_tiles", array.toString()).apply()
     }
 
     private fun renderHome() {
@@ -157,8 +229,7 @@ class MainActivity : Activity() {
             setPadding(dp(11), dp(7), dp(11), dp(7))
         }
         ready.addView(label("●", 9f, Color.rgb(91, 190, 128), true))
-        ready.addView(label("  " + getString(R.string.system_ready), 10f,
-            Color.rgb(178, 211, 190), true))
+        ready.addView(label("  " + getString(R.string.system_ready), 10f, Color.rgb(178, 211, 190), true))
         left.addView(ready)
         root.addView(left, LinearLayout.LayoutParams(0, -1, 1.02f))
 
@@ -166,42 +237,270 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
-        val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row1.addView(tile("⌖", getString(R.string.navigation), getString(R.string.navigation_hint)) {
-            launchCategory(Intent.CATEGORY_APP_MAPS)
-        })
-        row1.addView(tile("♫", getString(R.string.music), getString(R.string.music_hint)) {
-            launchCategory(Intent.CATEGORY_APP_MUSIC)
-        })
-        right.addView(row1)
-        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER }
-        row2.addView(tile("☎", getString(R.string.phone), getString(R.string.phone_hint)) {
-            try { startActivity(Intent(Intent.ACTION_DIAL)) }
-            catch (_: Exception) { showToast(getString(R.string.phone)) }
-        })
-        row2.addView(tile("▦", getString(R.string.applications), getString(R.string.apps_hint)) {
-            showApps()
-        })
-        right.addView(row2)
-        val bottom = LinearLayout(this).apply {
+        val tileGrid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        tileContainer = tileGrid
+        rebuildTileGrid()
+        right.addView(tileGrid)
+        val controls = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setPadding(0, dp(12), dp(4), 0)
+            setPadding(0, dp(10), dp(4), 0)
         }
-        bottom.addView(label(getString(R.string.language) + "  ", 11f, muted, false))
-        bottom.addView(languageButton("ҚАЗ", "kk"))
-        bottom.addView(languageButton("РУС", "ru"))
-        right.addView(bottom)
+        controls.addView(actionText(getString(R.string.add_tile), gold) { addTile() })
+        controls.addView(actionText(getString(R.string.edit_home), Color.WHITE) { showHomeEditor() })
+        controls.addView(label(getString(R.string.language) + "  ", 11f, muted, false))
+        controls.addView(languageButton("ҚАЗ", "kk"))
+        controls.addView(languageButton("РУС", "ru"))
+        right.addView(controls)
         root.addView(right, LinearLayout.LayoutParams(0, -1, 1.35f))
         setContentView(root)
         loadSelectedLogo()
+        applyImmersive()
+    }
+
+    private fun rebuildTileGrid() {
+        val container = tileContainer ?: return
+        container.removeAllViews()
+        val tiles = loadTiles()
+        tiles.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            pair.forEach { tile -> row.addView(createTileView(tile)) }
+            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            container.addView(row)
+        }
+    }
+
+    private fun createTileView(tile: HomeTile): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(panel, 15, Color.rgb(55, 60, 68))
+            setPadding(dp(15), dp(12), dp(12), dp(12))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { launchTile(tile) }
+            setOnLongClickListener {
+                showTileEditor(tile.id)
+                true
+            }
+        }
+        val iconFrame = FrameLayout(this).apply {
+            background = rounded(Color.rgb(37, 35, 29), 11, Color.rgb(93, 76, 45))
+        }
+        val iconText = label(tile.icon, 25f, gold, true).apply { gravity = Gravity.CENTER }
+        iconFrame.addView(iconText, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+        if (tile.customIconUri.isNotBlank()) {
+            try {
+                val iconImage = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    setImageURI(Uri.parse(tile.customIconUri))
+                }
+                iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                iconText.visibility = View.GONE
+            } catch (_: Exception) { }
+        } else if (tile.packageName.isNotBlank()) {
+            try {
+                val appIcon = packageManager.getApplicationIcon(tile.packageName)
+                val iconImage = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    setImageDrawable(appIcon)
+                }
+                iconFrame.removeAllViews()
+                iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+            } catch (_: Exception) { }
+        }
+        card.addView(iconFrame)
+        val textColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), 0, 0, 0)
+            addView(label(tile.title, 15f, Color.WHITE, true))
+            addView(label(if (tile.appLabel.isBlank()) getString(R.string.tap_to_assign) else tile.appLabel,
+                9f, muted, false).apply { setPadding(0, dp(4), 0, 0) })
+        }
+        card.addView(textColumn, LinearLayout.LayoutParams(0, -2, 1f))
+        card.layoutParams = LinearLayout.LayoutParams(0, dp(104), 1f).apply {
+            setMargins(dp(7), dp(7), dp(7), dp(7))
+        }
+        return card
+    }
+
+    private fun launchTile(tile: HomeTile) {
+        if (tile.packageName.isBlank() || tile.className.isBlank()) {
+            showTileEditor(tile.id)
+            return
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                .setClassName(tile.packageName, tile.className))
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.app_not_found), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun addTile() {
+        val tiles = loadTiles()
+        if (tiles.size >= 8) {
+            toast(getString(R.string.tile_limit))
+            return
+        }
+        val id = "custom_" + System.currentTimeMillis().toString()
+        tiles.add(HomeTile(id, getString(R.string.new_tile)))
+        saveTiles(tiles)
+        rebuildTileGrid()
+        showTileEditor(id)
+    }
+
+    private fun showHomeEditor() {
+        val options = arrayOf(
+            getString(R.string.add_tile),
+            getString(R.string.reset_tiles),
+            getString(R.string.edit_hint)
+        )
+        AlertDialog.Builder(this).setTitle(getString(R.string.home_customization))
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> addTile()
+                    1 -> AlertDialog.Builder(this).setMessage(getString(R.string.reset_tiles_confirm))
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            prefs.edit().remove("home_tiles").apply()
+                            rebuildTileGrid()
+                        }.show()
+                    else -> toast(getString(R.string.long_press_tile_hint))
+                }
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun showTileEditor(id: String) {
+        editingTileId = id
+        val tile = loadTiles().firstOrNull { it.id == id } ?: return
+        val options = arrayOf(
+            getString(R.string.assign_application),
+            getString(R.string.rename_tile),
+            getString(R.string.change_tile_icon),
+            getString(R.string.move_tile_up),
+            getString(R.string.move_tile_down),
+            getString(R.string.remove_tile)
+        )
+        AlertDialog.Builder(this).setTitle(tile.title).setItems(options) { _, which ->
+            when (which) {
+                0 -> chooseApplication(id)
+                1 -> renameTile(id)
+                2 -> chooseTileIcon(id)
+                3 -> moveTile(id, -1)
+                4 -> moveTile(id, 1)
+                5 -> removeTile(id)
+            }
+        }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun chooseApplication(id: String) {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (apps.isEmpty()) {
+            toast(getString(R.string.no_apps_found))
+            return
+        }
+        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
+        AlertDialog.Builder(this).setTitle(getString(R.string.choose_application))
+            .setItems(labels) { _, which ->
+                val info = apps[which].activityInfo
+                val tiles = loadTiles()
+                val tile = tiles.firstOrNull { it.id == id } ?: return@setItems
+                tile.packageName = info.packageName
+                tile.className = info.name
+                tile.appLabel = info.loadLabel(packageManager).toString()
+                if (tile.title == getString(R.string.new_tile) || tile.title == getString(R.string.applications)) {
+                    tile.title = tile.appLabel
+                }
+                tile.customIconUri = ""
+                saveTiles(tiles)
+                rebuildTileGrid()
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun renameTile(id: String) {
+        val tile = loadTiles().firstOrNull { it.id == id } ?: return
+        val input = EditText(this).apply {
+            setSingleLine(true)
+            setText(tile.title)
+            setSelection(text.length)
+        }
+        AlertDialog.Builder(this).setTitle(getString(R.string.rename_tile))
+            .setView(input)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val name = input.text.toString().trim()
+                if (name.isNotEmpty()) {
+                    val tiles = loadTiles()
+                    tiles.firstOrNull { it.id == id }?.title = name
+                    saveTiles(tiles)
+                    rebuildTileGrid()
+                }
+            }.show()
+    }
+
+    private fun chooseTileIcon(id: String) {
+        val labels = iconChoices.toMutableList().apply { add(getString(R.string.upload_icon)) }
+        AlertDialog.Builder(this).setTitle(getString(R.string.change_tile_icon))
+            .setItems(labels.toTypedArray()) { _, which ->
+                if (which == iconChoices.size) {
+                    editingTileId = id
+                    val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "image/*"
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+                    }
+                    try { startActivityForResult(intent, chooseTileIconRequest) }
+                    catch (_: Exception) { toast(getString(R.string.logo_picker_unavailable)) }
+                } else {
+                    val tiles = loadTiles()
+                    tiles.firstOrNull { it.id == id }?.apply {
+                        icon = iconChoices[which]
+                        customIconUri = ""
+                    }
+                    saveTiles(tiles)
+                    rebuildTileGrid()
+                }
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun moveTile(id: String, delta: Int) {
+        val tiles = loadTiles()
+        val index = tiles.indexOfFirst { it.id == id }
+        val target = index + delta
+        if (index < 0 || target !in tiles.indices) return
+        val item = tiles.removeAt(index)
+        tiles.add(target, item)
+        saveTiles(tiles)
+        rebuildTileGrid()
+    }
+
+    private fun removeTile(id: String) {
+        val tiles = loadTiles()
+        if (tiles.size <= 1) {
+            toast(getString(R.string.keep_one_tile))
+            return
+        }
+        tiles.removeAll { it.id == id }
+        saveTiles(tiles)
+        rebuildTileGrid()
     }
 
     private fun showBrandPicker() {
         val catalog = try {
             JSONObject(assets.open("brands.json").bufferedReader().use { it.readText() })
         } catch (_: Exception) {
-            showToast(getString(R.string.logo_catalog_error))
+            toast(getString(R.string.logo_catalog_error))
             return
         }
         val names = catalog.keys().asSequence().toList().sortedWith(String.CASE_INSENSITIVE_ORDER)
@@ -223,27 +522,21 @@ class MainActivity : Activity() {
         content.addView(list, LinearLayout.LayoutParams(-1, dp(330)))
         search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                adapter.filter.filter(s)
-            }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { adapter.filter.filter(s) }
             override fun afterTextChanged(s: Editable?) {}
         })
         lateinit var dialog: AlertDialog
-        dialog = AlertDialog.Builder(this)
-            .setTitle(getString(R.string.choose_car_brand))
+        dialog = AlertDialog.Builder(this).setTitle(getString(R.string.choose_car_brand))
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)
             .setNeutralButton(getString(R.string.custom_logo)) { _, _ -> openCustomLogo() }
             .setPositiveButton(getString(R.string.no_logo)) { _, _ ->
-                prefs.edit().remove("car_brand_name").remove("car_brand_file")
-                    .remove("custom_logo_uri").apply()
+                prefs.edit().remove("car_brand_name").remove("car_brand_file").remove("custom_logo_uri").apply()
                 renderHome()
-            }
-            .create()
+            }.create()
         list.setOnItemClickListener { _, _, position, _ ->
             val brand = adapter.getItem(position) ?: return@setOnItemClickListener
-            prefs.edit().putString("car_brand_name", brand)
-                .putString("car_brand_file", catalog.getString(brand))
+            prefs.edit().putString("car_brand_name", brand).putString("car_brand_file", catalog.getString(brand))
                 .remove("custom_logo_uri").apply()
             dialog.dismiss()
             renderHome()
@@ -258,21 +551,25 @@ class MainActivity : Activity() {
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
         }
         try { startActivityForResult(intent, chooseLogoRequest) }
-        catch (_: Exception) { showToast(getString(R.string.logo_picker_unavailable)) }
+        catch (_: Exception) { toast(getString(R.string.logo_picker_unavailable)) }
     }
 
     @Deprecated("Legacy document picker callback retained for Android 8 compatibility")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == chooseLogoRequest && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            try {
-                contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            } catch (_: Exception) {}
+        if (resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
+        if (requestCode == chooseLogoRequest) {
             prefs.edit().putString("custom_logo_uri", uri.toString())
-                .putString("car_brand_name", getString(R.string.custom_logo))
-                .remove("car_brand_file").apply()
+                .putString("car_brand_name", getString(R.string.custom_logo)).remove("car_brand_file").apply()
             renderHome()
+        } else if (requestCode == chooseTileIconRequest) {
+            val id = editingTileId ?: return
+            val tiles = loadTiles()
+            tiles.firstOrNull { it.id == id }?.customIconUri = uri.toString()
+            saveTiles(tiles)
+            rebuildTileGrid()
         }
     }
 
@@ -284,42 +581,26 @@ class MainActivity : Activity() {
         val brandName = prefs.getString("car_brand_name", null).orEmpty()
         image.setImageDrawable(null)
         fallback.visibility = View.VISIBLE
-        fallback.text = if (brandName.isBlank()) getString(R.string.tap_to_choose_brand)
-            else brandName.uppercase(Locale.getDefault())
+        fallback.text = if (brandName.isBlank()) getString(R.string.tap_to_choose_brand) else brandName.uppercase(Locale.getDefault())
         if (customUri.isNullOrBlank() && filename.isNullOrBlank()) return
-
         io.execute {
             try {
                 val bitmap = if (!customUri.isNullOrBlank()) {
-                    contentResolver.openInputStream(Uri.parse(customUri)).use { input ->
-                        BitmapFactory.decodeStream(input)
-                    }
+                    contentResolver.openInputStream(Uri.parse(customUri)).use { input -> BitmapFactory.decodeStream(input) }
                 } else {
                     val cache = File(cacheDir, "brand_" + filename!!.replace(Regex("[^A-Za-z0-9]"), "_") + ".png")
-                    if (cache.exists()) {
-                        BitmapFactory.decodeFile(cache.absolutePath)
-                    } else {
+                    if (cache.exists()) BitmapFactory.decodeFile(cache.absolutePath) else {
                         val connection = (URL("https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/" + filename)
-                            .openConnection() as HttpURLConnection).apply {
-                            connectTimeout = 9000
-                            readTimeout = 12000
-                            requestMethod = "GET"
-                        }
+                            .openConnection() as HttpURLConnection).apply { connectTimeout = 9000; readTimeout = 12000 }
                         try {
                             connection.inputStream.use { stream ->
                                 val bytes = stream.readBytes()
                                 val decoded = if (filename.endsWith(".svg", true)) {
                                     val svg = SVG.getFromString(String(bytes, Charsets.UTF_8))
                                     val picture = svg.renderToPicture(256, 256)
-                                    Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).also { bmp ->
-                                        Canvas(bmp).drawPicture(picture)
-                                    }
-                                } else {
-                                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                                }
-                                decoded?.let { bmp ->
-                                    cache.outputStream().use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 100, out) }
-                                }
+                                    Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).also { bmp -> Canvas(bmp).drawPicture(picture) }
+                                } else BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                decoded?.let { bmp -> cache.outputStream().use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 100, out) } }
                                 decoded
                             }
                         } finally { connection.disconnect() }
@@ -329,58 +610,12 @@ class MainActivity : Activity() {
                     if (!isFinishing && bitmap != null) {
                         image.setImageBitmap(bitmap)
                         fallback.visibility = View.GONE
-                    } else if (bitmap == null) {
-                        fallback.text = brandName.uppercase(Locale.getDefault())
-                    }
+                    } else if (bitmap == null) fallback.text = brandName.uppercase(Locale.getDefault())
                 }
             } catch (_: Exception) {
                 mainHandler.post { fallback.text = brandName.uppercase(Locale.getDefault()) }
             }
         }
-    }
-
-    private fun launchCategory(category: String) {
-        try { startActivity(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, category)) }
-        catch (_: Exception) { showToast(getString(R.string.app_not_found)) }
-    }
-
-    private fun showApps() {
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = packageManager.queryIntentActivities(intent, 0)
-            .filter { it.activityInfo.packageName != packageName }
-            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
-        if (apps.isEmpty()) {
-            showToast(getString(R.string.no_apps_found))
-            return
-        }
-        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
-        AlertDialog.Builder(this).setTitle(getString(R.string.applications))
-            .setItems(labels) { _, which ->
-                val info = apps[which].activityInfo
-                try {
-                    startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                        .setClassName(info.packageName, info.name))
-                } catch (_: Exception) { showToast(getString(R.string.app_not_found)) }
-            }.setNegativeButton(android.R.string.cancel, null).show()
-    }
-
-    private fun tile(symbol: String, title: String, subtitle: String, action: () -> Unit): LinearLayout {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = rounded(panel, 15, Color.rgb(55, 60, 68))
-            setPadding(dp(18), dp(13), dp(14), dp(11))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { action() }
-            addView(label(symbol, 24f, gold, true))
-            addView(label(title, 16f, Color.WHITE, true).apply { setPadding(0, dp(6), 0, dp(3)) })
-            addView(label(subtitle, 10f, muted, false))
-        }
-        card.layoutParams = LinearLayout.LayoutParams(0, dp(112), 1f).apply {
-            setMargins(dp(7), dp(7), dp(7), dp(7))
-        }
-        return card
     }
 
     private fun languageButton(title: String, code: String) = TextView(this).apply {
@@ -404,17 +639,25 @@ class MainActivity : Activity() {
                 renderHome()
             }
         }
-        layoutParams = LinearLayout.LayoutParams(-2, dp(38)).apply {
-            setMargins(dp(3), 0, dp(3), 0)
-        }
+        layoutParams = LinearLayout.LayoutParams(-2, dp(38)).apply { setMargins(dp(3), 0, dp(3), 0) }
+    }
+
+    private fun actionText(value: String, color: Int, action: () -> Unit) = TextView(this).apply {
+        text = value
+        textSize = 11f
+        setTextColor(color)
+        typeface = Typeface.DEFAULT_BOLD
+        gravity = Gravity.CENTER
+        setPadding(dp(9), dp(9), dp(9), dp(9))
+        isClickable = true
+        setOnClickListener { action() }
     }
 
     private fun label(value: String, size: Float, color: Int, bold: Boolean) = TextView(this).apply {
         text = value
         textSize = size
         setTextColor(color)
-        typeface = if (bold) Typeface.create("sans-serif", Typeface.BOLD)
-            else Typeface.create("sans-serif", Typeface.NORMAL)
+        typeface = if (bold) Typeface.create("sans-serif", Typeface.BOLD) else Typeface.create("sans-serif", Typeface.NORMAL)
     }
 
     private fun rounded(color: Int, radius: Int, stroke: Int) = GradientDrawable().apply {
@@ -423,6 +666,6 @@ class MainActivity : Activity() {
         setStroke(dp(1), stroke)
     }
 
-    private fun showToast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
