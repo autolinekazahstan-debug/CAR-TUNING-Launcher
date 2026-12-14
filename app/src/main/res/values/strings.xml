@@ -220,4 +220,5 @@
     <string name="voice_command_received">Команда: %1$s</string>
     <string name="media_control_unavailable">Текущий плеер не поддерживает эту команду</string>
     <string name="voice_memory_insufficient">Свободно только %1$s. Для офлайн-распознавания памяти недостаточно. Закройте другие приложения и повторите.</string>
+<string name="vehicle_image_format_unsupported">Выберите изображение PNG или WebP. Другие форматы не поддерживаются.</string>
 </resources>
