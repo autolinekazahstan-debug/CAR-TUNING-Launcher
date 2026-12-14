@@ -48,4 +48,6 @@
     <string name="panel_saved">Қолданбалар панелі сақталды</string>
     <string name="panel_empty_hint">Алдымен панельді баптаңыз. Оны ашу үшін плитканы жанға қарай сырғытыңыз.</string>
     <string name="additional_apps">Қосымша қолданбалар</string>
+    <string name="drag_tile">Плитканы жылжыту</string>
+    <string name="edit_tile">Плитканы баптау</string>
 </resources>
