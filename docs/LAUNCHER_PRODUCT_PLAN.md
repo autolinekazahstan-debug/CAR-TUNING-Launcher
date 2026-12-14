@@ -9,7 +9,7 @@ Baseline reviewed: `3cb8119a4d0153e95095177a344f40f1853cf396`; product-plan and 
 Build a standalone Android launcher for car head units, inspired by the usability principles of automotive launchers such as AGAMA, but with original CAR TUNING KZ visual identity and implementation. It is not a replacement for the head unit's firmware, OEM settings application, or native vehicle interface.
 
 Primary goals:
-- Landscape-first interface for 9-inch head units, while remaining usable on phones and other screen sizes.
+- Landscape-first interface for 9-inch head units. Adaptation to other screen sizes is intended but must be verified before support is claimed.
 - Android 8.0 (API 26) through Android 15+ as the intended compatibility range; each release must be validated against actual devices/emulators before claiming support.
 - Clear, large, touch-friendly controls and readable typography.
 - Full Russian and Kazakh localization; no accidental English in user-facing strings.
@@ -31,7 +31,7 @@ Primary goals:
 Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - Kotlin Android application using native Android Views.
 - Android HOME intent filter is declared alongside the regular launcher intent filter; user still needs to select it as the default Home app on a device.
-- Landscape activity, immersive system UI flags, Russian/Kazakh language selection and persistence.
+- Landscape activity, immersive system UI flags, Russian/Kazakh language selection and persistence. Portrait phone layout is not implemented or claimed yet.
 - Main dashboard with navigation, music, phone, applications, and settings sections.
 - Launching installed apps and opening relevant Android settings screens.
 - Configurable shortcut tiles with app assignment, rename, icon selection/custom image, ordering, add/remove, and persisted preferences.
