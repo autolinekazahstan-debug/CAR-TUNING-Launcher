@@ -7,10 +7,15 @@ A bilingual, landscape-first Android home launcher for automotive head units.
 - Full Kazakh (Қазақша) and Russian (Русский) interface.
 - Target Android 8.0 (API 26) through Android 15+; compatibility is verified per device, not assumed.
 - Landscape-first layout with large, readable touch targets for in-car use.
-- Visual identity: graphite/black surfaces, restrained red accents and warm metallic-gold details.
+- Visual identity: graphite/black surfaces, restrained warm-gold and cyan/teal accents, an original Almaty night/day background, and an independent 2D vehicle foreground layer.
 - Original automotive launcher design. No generated car artwork, planets, space scenes, or copied AGAMA interface.
 - User-configurable app tiles: assign installed apps, rename shortcuts, choose icons/custom images, reorder and manage the home screen.
 - Free/open-source-first dependencies; no mandatory paid API keys for core launcher functions.
+- Android MediaSession music widget with a manual preferred-player choice.
+- Saved City / Highway / Media dashboard profiles, theme/background selection, and day/night appearance.
+- User vehicle profile fields (make/model/year/trim/color) with custom transparent PNG/WebP image import; verified exact-model image catalog remains pending.
+- Android diagnostics, settings-based quick actions, a one-shot parking marker, and optional offline Vosk tap-to-talk commands in Russian and Kazakh.
+- No always-on microphone, background location tracking, or unsupported CAN/OBD/TPMS claims.
 
 ## Technical baseline
 
@@ -30,7 +35,7 @@ Expected output: `app/build/outputs/apk/debug/app-debug.apk`.
 
 This is an actively developed functional prototype, not a production-certified launcher. CI success confirms that the APK builds and passes the configured packaging checks; it does not replace installation and testing on real head units.
 
-See [`docs/LAUNCHER_PRODUCT_PLAN.md`](docs/LAUNCHER_PRODUCT_PLAN.md) for the approved product direction, permission policy, roadmap, and release acceptance criteria.
+See [`docs/LAUNCHER_PRODUCT_PLAN.md`](docs/LAUNCHER_PRODUCT_PLAN.md) for the approved roadmap and release gates; [`docs/LAUNCHER_VISUAL_AND_MEDIA_SPEC.md`](docs/LAUNCHER_VISUAL_AND_MEDIA_SPEC.md) for UI and media behavior; [`docs/VOICE_ASSISTANT.md`](docs/VOICE_ASSISTANT.md) for offline voice commands; [`docs/THIRD_PARTY_NOTICES.md`](docs/THIRD_PARTY_NOTICES.md) for dependency/model attribution; and [`docs/HEAD_UNIT_VALIDATION_CHECKLIST.md`](docs/HEAD_UNIT_VALIDATION_CHECKLIST.md) for real-device testing.
 
 ## Hardware integration limits
 
