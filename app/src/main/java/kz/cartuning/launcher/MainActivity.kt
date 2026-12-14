@@ -53,6 +53,11 @@ import android.widget.Toast
 import com.caverock.androidsvg.SVG
 import org.json.JSONArray
 import org.json.JSONObject
+
+import org.vosk.Model
+import org.vosk.Recognizer
+import org.vosk.android.RecognitionListener
+import org.vosk.android.SpeechService
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
@@ -75,6 +80,16 @@ class MainActivity : Activity() {
     private var backgroundImageLoadToken = 0
     private var renderedDayAppearance: Boolean? = null
     private val parkingPermissionRequestCode = 4106
+    private val voicePermissionRequestCode = 4107
+    private var voiceModelManager: VoiceModelManager? = null
+    private var voiceSpeechService: SpeechService? = null
+    private var voiceRecognizer: Recognizer? = null
+    private var voiceDialog: AlertDialog? = null
+    private var voiceDownloadDialog: AlertDialog? = null
+    private var voiceStatusLabel: TextView? = null
+    private var voiceTranscriptLabel: TextView? = null
+    private var pendingVoiceLanguage: VoiceLanguage? = null
+    private var voiceCommandHandled = false
     private var parkingLocationListener: LocationListener? = null
     private var parkingLocationTimeout: Runnable? = null
     private var mediaObserver: MediaSessionObserver? = null
@@ -124,6 +139,13 @@ class MainActivity : Activity() {
     override fun onStop() {
         unregisterReceiver(navigationHudReceiver)
         cancelParkingLocationRequest()
+        voiceModelManager?.cancelDownload()
+        voiceDownloadDialog?.dismiss()
+        voiceDownloadDialog = null
+        voiceDialog?.dismiss()
+        stopVoiceRecognition()
+        voiceModelManager?.close()
+        voiceModelManager = null
         mediaObserver?.release()
         mediaObserver = null
         super.onStop()
@@ -361,6 +383,11 @@ class MainActivity : Activity() {
             maxWidth = dp(150)
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        header.addView(actionText("🎙", gold) { showVoiceLanguagePicker() }.apply {
+            contentDescription = getString(R.string.voice_assistant)
+            minWidth = dp(42)
+            gravity = Gravity.CENTER
         })
         center.addView(header, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, 0, 0, dp(if (compactDashboard) 6 else 10))
@@ -1629,6 +1656,254 @@ class MainActivity : Activity() {
 
 
 
+
+    private fun showVoiceLanguagePicker() {
+        val languages = arrayOf(VoiceLanguage.RU, VoiceLanguage.KK)
+        val labels = arrayOf(
+            getString(R.string.voice_language_ru, VoiceModelCatalog.info(VoiceLanguage.RU).estimatedDownloadMb),
+            getString(R.string.voice_language_kk, VoiceModelCatalog.info(VoiceLanguage.KK).estimatedDownloadMb)
+        )
+        val saved = if (prefs.getString("voice_language", "ru") == "kk") VoiceLanguage.KK else VoiceLanguage.RU
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.voice_choose_language))
+            .setSingleChoiceItems(labels, languages.indexOf(saved)) { dialog, which ->
+                val language = languages.getOrNull(which) ?: return@setSingleChoiceItems
+                prefs.edit().putString("voice_language", if (language == VoiceLanguage.KK) "kk" else "ru").apply()
+                dialog.dismiss()
+                prepareVoiceModel(language)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun prepareVoiceModel(language: VoiceLanguage) {
+        val memory = ActivityManager.MemoryInfo()
+        (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
+        val warningThreshold = 420L * 1024L * 1024L
+        if (memory.availMem < warningThreshold) {
+            AlertDialog.Builder(this)
+                .setTitle(getString(R.string.voice_memory_warning_title))
+                .setMessage(getString(R.string.voice_memory_warning, DiagnosticFormatting.formatBytes(memory.availMem)))
+                .setPositiveButton(getString(R.string.voice_continue)) { _, _ -> ensureVoiceModel(language) }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        } else {
+            ensureVoiceModel(language)
+        }
+    }
+
+    private fun voiceModels(): VoiceModelManager {
+        val existing = voiceModelManager
+        if (existing != null) return existing
+        return VoiceModelManager(this, io, mainHandler).also { voiceModelManager = it }
+    }
+
+    private fun ensureVoiceModel(language: VoiceLanguage) {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            isIndeterminate = false
+        }
+        val status = label(getString(R.string.voice_model_preparing), 11f, muted, false)
+        content.addView(progress, LinearLayout.LayoutParams(-1, dp(8)))
+        content.addView(status, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(8), 0, 0) })
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.voice_model_title))
+            .setView(content)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        voiceDownloadDialog = dialog
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnCancelListener { voiceModelManager?.cancelDownload() }
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener {
+                voiceModelManager?.cancelDownload()
+                dialog.dismiss()
+                voiceDownloadDialog = null
+            }
+        }
+        dialog.show()
+
+        voiceModels().ensureModel(
+            language,
+            onProgress = { percent ->
+                progress.progress = percent
+                status.text = getString(R.string.voice_model_progress, percent)
+            },
+            onReady = {
+                if (isFinishing || !dialog.isShowing) return@ensureModel
+                dialog.dismiss()
+                voiceDownloadDialog = null
+                showVoiceListeningDialog(language)
+            },
+            onError = {
+                if (!dialog.isShowing) return@ensureModel
+                dialog.dismiss()
+                voiceDownloadDialog = null
+                voiceModelManager?.close()
+                voiceModelManager = null
+                toast(getString(R.string.voice_model_failed))
+            }
+        )
+    }
+
+    private fun showVoiceListeningDialog(language: VoiceLanguage) {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        voiceStatusLabel = label(getString(R.string.voice_status_ready), 12f, gold, true)
+        voiceTranscriptLabel = label("", 14f, Color.WHITE, true).apply {
+            minHeight = dp(44)
+            setPadding(0, dp(10), 0, dp(4))
+        }
+        content.addView(voiceStatusLabel)
+        content.addView(voiceTranscriptLabel)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.voice_assistant))
+            .setView(content)
+            .setPositiveButton(getString(R.string.voice_listen), null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        voiceDialog = dialog
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                if (voiceSpeechService != null) {
+                    stopVoiceRecognition()
+                } else {
+                    requestVoicePermission(language)
+                }
+            }
+        }
+        dialog.setOnDismissListener {
+            stopVoiceRecognition()
+            voiceStatusLabel = null
+            voiceTranscriptLabel = null
+            voiceDialog = null
+            voiceModelManager?.close()
+            voiceModelManager = null
+        }
+        dialog.show()
+    }
+
+    private fun requestVoicePermission(language: VoiceLanguage) {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            startVoiceRecognition(language)
+        } else {
+            pendingVoiceLanguage = language
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), voicePermissionRequestCode)
+        }
+    }
+
+    private fun startVoiceRecognition(language: VoiceLanguage) {
+        val model = voiceModelManager?.getLoadedModel(language)
+        if (model == null) {
+            toast(getString(R.string.voice_model_failed))
+            return
+        }
+        try {
+            val recognizer = Recognizer(model, 16_000f)
+            val service = SpeechService(recognizer, 16_000f)
+            voiceRecognizer = recognizer
+            voiceSpeechService = service
+            voiceCommandHandled = false
+            voiceStatusLabel?.text = getString(R.string.voice_status_listening)
+            voiceDialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.text = getString(R.string.voice_stop_listening)
+            val started = service.startListening(object : RecognitionListener {
+                override fun onPartialResult(hypothesis: String) {
+                    val partial = try { JSONObject(hypothesis).optString("partial") } catch (_: Exception) { "" }
+                    if (partial.isNotBlank()) voiceTranscriptLabel?.text = partial
+                }
+
+                override fun onResult(hypothesis: String) {
+                    handleVoiceRecognitionResult(hypothesis, language)
+                }
+
+                override fun onFinalResult(hypothesis: String) {
+                    handleVoiceRecognitionResult(hypothesis, language)
+                }
+
+                override fun onError(exception: Exception) {
+                    stopVoiceRecognition()
+                    voiceStatusLabel?.text = getString(R.string.voice_recognition_error)
+                }
+
+                override fun onTimeout() {
+                    stopVoiceRecognition()
+                    voiceStatusLabel?.text = getString(R.string.voice_status_timeout)
+                }
+            }, 15_000)
+            if (!started) throw IllegalStateException("Voice recognition is already active")
+        } catch (_: Exception) {
+            stopVoiceRecognition()
+            voiceStatusLabel?.text = getString(R.string.voice_recognition_error)
+        }
+    }
+
+    private fun handleVoiceRecognitionResult(hypothesis: String, language: VoiceLanguage) {
+        if (voiceCommandHandled) return
+        val transcript = try { JSONObject(hypothesis).optString("text").trim() } catch (_: Exception) { "" }
+        if (transcript.isBlank()) return
+        voiceTranscriptLabel?.text = transcript
+        val command = VoiceCommandParser.parse(transcript, language)
+        if (command == VoiceCommand.UNKNOWN) {
+            voiceStatusLabel?.text = getString(R.string.voice_unknown_command)
+            return
+        }
+        voiceCommandHandled = true
+        voiceStatusLabel?.text = getString(R.string.voice_command_received, transcript)
+        stopVoiceRecognition()
+        voiceDialog?.dismiss()
+        runVoiceCommand(command)
+    }
+
+    private fun stopVoiceRecognition() {
+        voiceCommandHandled = true
+        val service = voiceSpeechService
+        voiceSpeechService = null
+        if (service != null) {
+            try {
+                service.stop()
+                service.shutdown()
+            } catch (_: Exception) { }
+        }
+        val recognizer = voiceRecognizer
+        voiceRecognizer = null
+        try { recognizer?.close() } catch (_: Exception) { }
+        if (voiceDialog?.isShowing == true) {
+            voiceDialog?.getButton(AlertDialog.BUTTON_POSITIVE)?.text = getString(R.string.voice_listen)
+        }
+    }
+
+    private fun runVoiceCommand(command: VoiceCommand) {
+        when (command) {
+            VoiceCommand.HOME -> setDashboardMode("home")
+            VoiceCommand.NAVIGATION -> launchMatchingApp(
+                listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"),
+                getString(R.string.open_navigation)
+            )
+            VoiceCommand.MUSIC -> launchMatchingApp(
+                listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"),
+                getString(R.string.choose_music_app)
+            )
+            VoiceCommand.NEXT_TRACK -> mediaObserver?.skipNext()
+            VoiceCommand.PREVIOUS_TRACK -> mediaObserver?.skipPrevious()
+            VoiceCommand.PLAY_PAUSE -> mediaObserver?.togglePlayback()
+            VoiceCommand.PHONE -> openPhone()
+            VoiceCommand.SETTINGS -> setDashboardMode("settings")
+            VoiceCommand.SAVE_PARKING -> saveParkingLocation()
+            VoiceCommand.SHOW_PARKING -> openSavedParkingLocation()
+            VoiceCommand.SPLIT_SCREEN -> showSplitScreenHelp()
+            VoiceCommand.CANCEL, VoiceCommand.UNKNOWN -> Unit
+        }
+    }
+
     private fun showParkingOptions() {
         val options = arrayOf(
             getString(R.string.parking_save),
@@ -1670,6 +1945,18 @@ class MainActivity : Activity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == voicePermissionRequestCode) {
+            val language = pendingVoiceLanguage
+            pendingVoiceLanguage = null
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED && language != null
+            ) {
+                startVoiceRecognition(language)
+            } else {
+                toast(getString(R.string.voice_permission_denied))
+            }
+            return
+        }
         if (requestCode != parkingPermissionRequestCode) return
         val fineGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
