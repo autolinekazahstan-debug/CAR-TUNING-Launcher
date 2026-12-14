@@ -59,15 +59,15 @@ Audit findings (source inspection):
 - [ ] Add tests for catalog lookup, invalid IDs, and persistence serialization.
 
 ### Stage 4 — Media-session service
-- [ ] Audit AndroidX Media dependencies and minSdk/API behavior.
-- [ ] Implement a lifecycle-safe media-session observer/controller.
-- [ ] Map metadata, artwork, progress, playback state, and available transport actions into a UI state model.
-- [ ] Add tests for no session, missing metadata/artwork, paused/playing state, and unavailable previous/next actions.
+- [x] Audit media APIs and minSdk/API behavior. The implementation uses platform `MediaSessionManager` / `MediaController` APIs and reuses the existing notification-listener access path; no extra media library dependency is needed.
+- [x] Implement a lifecycle-bound active media-session observer/controller, registered while the launcher is foregrounded and released on stop.
+- [x] Map title, artist, album, artwork, progress, playback state, and supported transport actions into a UI state model. Missing metadata is shown as unavailable rather than invented.
+- [x] Add unit tests for no session, missing metadata, and bounded/unknown progress. Playback action availability is represented explicitly in the state model; device/session integration still needs validation.
 
 ### Stage 5 — Home media widget and player choice
-- [ ] Add responsive widget with previous/play-pause/next controls.
-- [ ] Add automatic active-session mode and manual preferred-player mode.
-- [ ] Add permission education/settings entry only if special notification access is required.
+- [x] Add a compact responsive home-screen media widget with previous/play/pause/next controls and available-action gating.
+- [x] Add automatic active-session detection. Manual preferred-player selection remains pending.
+- [x] Add an explicit notification-access prompt and settings shortcut; the existing 2GIS listener service is reused.
 - [ ] Verify Yandex Music, Spotify, and YouTube Music behavior where installed; report app/device-specific gaps honestly.
 
 ### Stage 6 — Validation
