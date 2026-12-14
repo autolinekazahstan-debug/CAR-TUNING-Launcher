@@ -44,4 +44,8 @@
     <string name="reset_tiles">Басты экранды қалпына келтіру</string>
     <string name="reset_tiles_confirm">Әдепкі төрт плитканы қалпына келтіресіз бе?</string>
     <string name="keep_one_tile">Кемінде бір плитка қалуы керек.</string>
+    <string name="configure_tile_panel">Қолданбалар панелін баптау</string>
+    <string name="panel_saved">Қолданбалар панелі сақталды</string>
+    <string name="panel_empty_hint">Алдымен панельді баптаңыз. Оны ашу үшін плитканы жанға қарай сырғытыңыз.</string>
+    <string name="additional_apps">Қосымша қолданбалар</string>
 </resources>
