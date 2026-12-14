@@ -61,6 +61,7 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Downsample custom tile images before display to avoid decoding full-resolution phone photos into memory on low-RAM head units.
 - [x] Remove uninstalled applications from saved shortcut panels and show a clear fallback if a panel app cannot be launched.
 - [x] Discard a newly created, still-unconfigured tile when the editor is cancelled or dismissed.
+- [x] Keep a newly created tile pending while nested app, rename, icon, and panel dialogs are open; only successful app assignment completes the new tile, and reset/removal clears pending state.
 - [x] Resolve assigned apps by package launch intent so stale activity class names do not block launch after an app update.
 - [x] Use one guarded package-launch helper across shortcut tiles, app panels, and app selection; count unique installed packages rather than launcher activities.
 - [x] Prune removed-tile entries, blank package values, duplicate packages, and uninstalled apps from persisted shortcut panels.
