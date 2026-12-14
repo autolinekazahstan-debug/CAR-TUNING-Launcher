@@ -52,4 +52,10 @@
     <string name="edit_tile">Edit tile</string>
     <string name="panel_limit">Maximum 23 apps can be added to one panel.</string>
     <string name="quick_access_title">QUICK ACCESS</string>
+    <string name="home">Home</string>
+    <string name="settings">Settings</string>
+    <string name="open_navigation">Open navigation</string>
+    <string name="choose_music_app">Choose music app</string>
+    <string name="open_phone">Open phone</string>
+    <string name="voice_assistant">Voice assistant</string>
 </resources>
