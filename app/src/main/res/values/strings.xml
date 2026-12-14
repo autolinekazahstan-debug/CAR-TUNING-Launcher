@@ -48,4 +48,6 @@
     <string name="panel_saved">App panel saved</string>
     <string name="panel_empty_hint">Swipe a tile to open its app panel. Configure the panel first.</string>
     <string name="additional_apps">Additional applications</string>
+    <string name="drag_tile">Drag tile</string>
+    <string name="edit_tile">Edit tile</string>
 </resources>
