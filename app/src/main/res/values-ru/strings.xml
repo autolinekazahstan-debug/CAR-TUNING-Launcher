@@ -25,4 +25,23 @@
     <string name="logo_picker_unavailable">Не удалось открыть выбор изображения</string>
     <string name="app_not_found">Подходящее приложение не найдено</string>
     <string name="no_apps_found">Нет доступных приложений</string>
+    <string name="add_tile">Добавить плитку</string>
+    <string name="edit_home">Настроить</string>
+    <string name="home_customization">Главный экран</string>
+    <string name="edit_hint">Удерживайте плитку для настройки</string>
+    <string name="long_press_tile_hint">Долгое нажатие на плитку позволяет изменить приложение, название или значок.</string>
+    <string name="tap_to_assign">Нажмите, чтобы назначить приложение</string>
+    <string name="assign_application">Выбрать приложение</string>
+    <string name="choose_application">Выберите приложение</string>
+    <string name="rename_tile">Переименовать плитку</string>
+    <string name="change_tile_icon">Изменить значок плитки</string>
+    <string name="upload_icon">Загрузить свой значок</string>
+    <string name="move_tile_up">Переместить влево / вверх</string>
+    <string name="move_tile_down">Переместить вправо / вниз</string>
+    <string name="remove_tile">Удалить плитку</string>
+    <string name="new_tile">Новая кнопка</string>
+    <string name="tile_limit">В этой раскладке можно добавить не более 8 плиток.</string>
+    <string name="reset_tiles">Сбросить главный экран</string>
+    <string name="reset_tiles_confirm">Вернуть исходные четыре плитки?</string>
+    <string name="keep_one_tile">Нужно оставить хотя бы одну плитку.</string>
 </resources>
