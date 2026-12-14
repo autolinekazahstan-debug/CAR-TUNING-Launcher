@@ -91,8 +91,8 @@ Audit findings (source inspection):
 - [x] Add a compact responsive home-screen media widget with previous/play/pause/next controls and available-action gating.
 - [x] Add the same live transport widget to the dedicated Music screen, independent of the home-widget visibility preference.
 - [x] Add automatic active-session detection and preferred-player session selection.
-- [x] Add an explicit notification-access prompt and settings shortcut; the existing 2GIS listener service is reused.
-- [ ] Verify Yandex Music, Spotify, and YouTube Music behavior where installed; report app/device-specific gaps honestly.
+- [x] Add an explicit notification-access prompt and settings shortcut; the existing 2GIS listener service is reused and exported for Android system binding under `BIND_NOTIFICATION_LISTENER_SERVICE`.
+- [ ] Verify Yandex Music, Spotify, and YouTube Music behavior where installed; report app/device-specific gaps honestly. CI build/signature validation alone does not prove device-level session access.
 
 ### Stage 6 — Validation
 - [ ] Run resource parity, unit tests, lint/static checks, debug build, APK metadata/signature verification, and artifact inspection once the stage is ready. (Not run for this incremental asset/code commit.)
