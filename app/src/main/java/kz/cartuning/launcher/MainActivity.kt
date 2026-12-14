@@ -540,6 +540,12 @@ class MainActivity : Activity() {
                     )
                 }
                 "music" -> {
+                    // The dedicated Music screen always exposes transport controls,
+                    // even when the compact home-screen widget is hidden by profile settings.
+                    modeRows.addView(createMediaWidget(compactDashboard),
+                        LinearLayout.LayoutParams(-1, -2).apply {
+                            setMargins(dp(5), dp(6), dp(5), dp(10))
+                        })
                     addModeRow(
                         dashboardActionCard("♫", "Poweramp", getString(R.string.poweramp_hint)) {
                             launchMatchingApp(listOf("poweramp"), getString(R.string.choose_player_app))
@@ -673,6 +679,9 @@ class MainActivity : Activity() {
         loadSelectedLogo()
         loadSelectedBackgroundImage()
         loadSelectedVehicleImage()
+        // Re-publish the active session after the new screen has created its views.
+        // This keeps metadata and button enabled states in sync when switching tabs.
+        mediaObserver?.refresh()
         applyImmersive()
     }
 
