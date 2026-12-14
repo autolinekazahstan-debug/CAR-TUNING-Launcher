@@ -50,4 +50,5 @@
     <string name="additional_apps">Қосымша қолданбалар</string>
     <string name="drag_tile">Плитканы жылжыту</string>
     <string name="edit_tile">Плитканы баптау</string>
+    <string name="panel_limit">Бір қосымша панельге ең көбі 23 қолданба қосуға болады.</string>
 </resources>
