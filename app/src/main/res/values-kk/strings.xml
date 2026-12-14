@@ -58,4 +58,27 @@
     <string name="choose_music_app">Музыка қолданбасын таңдау</string>
     <string name="open_phone">Телефонды ашу</string>
     <string name="voice_assistant">Дауыстық көмекші</string>
+    <string name="nav_yandex">Яндекс Навигатор</string>
+    <string name="nav_yandex_hint">Бағыттар мен кептелістер</string>
+    <string name="maps_2gis">2ГИС</string>
+    <string name="maps_2gis_hint">Карталар мен ұйымдар</string>
+    <string name="google_maps">Google Maps</string>
+    <string name="google_maps_hint">Google карталары</string>
+    <string name="choose_other_nav">Басқа қолданбаны таңдау</string>
+    <string name="poweramp_hint">Музыкалық ойнатқыш</string>
+    <string name="spotify_hint">Онлайн музыка</string>
+    <string name="local_music_hint">Жергілікті музыка</string>
+    <string name="choose_other_music">Басқа ойнатқыш</string>
+    <string name="phone_dialer_hint">Нөмір теру</string>
+    <string name="bluetooth_connect_hint">Телефонды қосу</string>
+    <string name="voice_control_hint">Дауыспен басқару</string>
+    <string name="communication_apps_hint">Байланыс қолданбалары</string>
+    <string name="installed_apps_count">%1$d · ОРНАТЫЛҒАН ҚОЛДАНБАЛАР</string>
+    <string name="open_full_app_list">Толық тізімді ашу</string>
+    <string name="car_logo_home_hint">Басты экрандағы логотип</string>
+    <string name="language_ru_kk">Русский / Қазақша</string>
+    <string name="tile_apps_hint">Плиткалар мен қолданбалар</string>
+    <string name="android_system_settings">Жүйе баптаулары</string>
+    <string name="return_home">Басты панельге оралу</string>
+    <string name="bluetooth">Bluetooth</string>
 </resources>
