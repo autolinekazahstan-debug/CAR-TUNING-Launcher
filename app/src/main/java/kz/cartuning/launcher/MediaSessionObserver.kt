@@ -7,8 +7,10 @@ import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
+import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 
 class MediaSessionObserver(
     context: Context,
@@ -19,6 +21,18 @@ class MediaSessionObserver(
     private val handler = Handler(Looper.getMainLooper())
     private var controller: MediaController? = null
     private var snapshot: MediaSessionSnapshot? = null
+    private var cachedMetadata: MediaMetadata? = null
+    private var cachedArtwork: Bitmap? = null
+
+    private val progressTicker = object : Runnable {
+        override fun run() {
+            if (controller?.playbackState?.state == PlaybackState.STATE_PLAYING) {
+                publish()
+            } else {
+                handler.removeCallbacks(this)
+            }
+        }
+    }
 
     private val callback = object : MediaController.Callback() {
         override fun onMetadataChanged(metadata: MediaMetadata?) = publish()
@@ -55,9 +69,12 @@ class MediaSessionObserver(
             publish()
             return
         }
+        handler.removeCallbacks(progressTicker)
         controller?.unregisterCallback(callback)
         controller = next
         snapshot = null
+        cachedMetadata = null
+        cachedArtwork = null
         controller?.registerCallback(callback, handler)
         publish()
     }
@@ -67,13 +84,34 @@ class MediaSessionObserver(
         val metadata = active?.metadata
         val playback = active?.playbackState
         if (active == null) {
+            handler.removeCallbacks(progressTicker)
             snapshot = null
+            cachedMetadata = null
+            cachedArtwork = null
             onChanged(null, null)
             return
+        }
+        if (metadata !== cachedMetadata) {
+            cachedMetadata = metadata
+            cachedArtwork = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
         }
 
         val actions = playback?.actions ?: 0L
         val duration = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+        val isPlaying = playback?.state == PlaybackState.STATE_PLAYING
+        val elapsedSinceUpdate = if (isPlaying && (playback?.lastPositionUpdateTime ?: 0L) > 0L) {
+            (SystemClock.elapsedRealtime() - (playback?.lastPositionUpdateTime ?: 0L)).coerceAtLeast(0L)
+        } else {
+            0L
+        }
+        val estimatedPosition = MediaProgressRules.estimatePosition(
+            positionMs = estimatedPosition,
+            durationMs = duration,
+            playbackSpeed = playback?.playbackSpeed ?: 0f,
+            elapsedSinceUpdateMs = elapsedSinceUpdate,
+            isPlaying = isPlaying
+        )
         val nextSnapshot = MediaSessionSnapshot(
             packageName = active.packageName,
             title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE),
@@ -98,9 +136,9 @@ class MediaSessionObserver(
             canSkipNext = actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L
         )
         snapshot = nextSnapshot
-        val artwork = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-            ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-        onChanged(nextSnapshot, artwork)
+        onChanged(nextSnapshot, cachedArtwork)
+        handler.removeCallbacks(progressTicker)
+        if (isPlaying) handler.postDelayed(progressTicker, 1_000L)
     }
 
     fun hasActiveSession(): Boolean = snapshot != null
@@ -137,8 +175,11 @@ class MediaSessionObserver(
     }
 
     fun release() {
+        handler.removeCallbacks(progressTicker)
         controller?.unregisterCallback(callback)
         controller = null
         snapshot = null
+        cachedMetadata = null
+        cachedArtwork = null
     }
 }
