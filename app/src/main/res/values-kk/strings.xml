@@ -141,4 +141,11 @@
 <string name="background_choose_image">Суретті таңдау</string>
 <string name="background_restore_default">Алматының түнгі фонын қайтару</string>
 <string name="background_load_failed">Фон суретін жүктеу мүмкін болмады</string>
+
+<string name="theme_mode">Безендіру режимі</string>
+<string name="theme_mode_hint">Авто, күн немесе түн</string>
+<string name="theme_auto">Автоматты</string>
+<string name="theme_day">Күн</string>
+<string name="theme_night">Түн</string>
+<string name="theme_mode_saved">Безендіру режимі сақталды</string>
 </resources>
