@@ -15,5 +15,5 @@ internal object DashboardProfiles {
     fun playerKey(profileId: String): String = "preferred_music_package_${normalize(profileId)}"
     fun mediaWidgetKey(profileId: String): String = "show_media_widget_${normalize(profileId)}"
 
-    fun defaultMediaWidgetVisible(profileId: String): Boolean = true
+    fun defaultMediaWidgetVisible(): Boolean = true
 }
