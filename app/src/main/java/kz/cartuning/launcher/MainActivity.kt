@@ -169,7 +169,7 @@ class MainActivity : Activity() {
                 runOnUiThread { updateMediaWidget(snapshot, artwork) }
             }
         }
-        mediaObserver?.refresh()
+        mediaObserver?.refresh(preferredMusicPackage())
     }
 
     private fun applyImmersive() {
@@ -681,7 +681,7 @@ class MainActivity : Activity() {
         loadSelectedVehicleImage()
         // Re-publish the active session after the new screen has created its views.
         // This keeps metadata and button enabled states in sync when switching tabs.
-        mediaObserver?.refresh()
+        mediaObserver?.refresh(preferredMusicPackage())
         applyImmersive()
     }
 
@@ -836,7 +836,7 @@ class MainActivity : Activity() {
                     savePreferredMusicPackage(candidates[which - 1].packageName)
                 }
                 updatePreferredPlayerLabel()
-                mediaObserver?.refresh()
+                mediaObserver?.refresh(preferredMusicPackage())
             }
             .show()
     }
@@ -972,7 +972,7 @@ class MainActivity : Activity() {
         prefs.edit().putBoolean(DashboardProfiles.mediaWidgetKey(activeDashboardProfileId()), visible).apply()
         toast(getString(if (visible) R.string.profile_widget_visible else R.string.profile_widget_hidden))
         renderHome()
-        mediaObserver?.refresh()
+        mediaObserver?.refresh(preferredMusicPackage())
     }
 
     private fun chooseDashboardProfile() {
@@ -986,7 +986,7 @@ class MainActivity : Activity() {
                 prefs.edit().putString("dashboard_profile", profileId).apply()
                 dialog.dismiss()
                 renderHome()
-                mediaObserver?.refresh()
+                mediaObserver?.refresh(preferredMusicPackage())
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
