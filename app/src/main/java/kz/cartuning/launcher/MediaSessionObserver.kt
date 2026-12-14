@@ -103,6 +103,14 @@ class MediaSessionObserver(
         onChanged(nextSnapshot, artwork)
     }
 
+    fun hasActiveSession(): Boolean = snapshot != null
+
+    fun canSkipPrevious(): Boolean = snapshot?.canSkipPrevious == true
+
+    fun canSkipNext(): Boolean = snapshot?.canSkipNext == true
+
+    fun canTogglePlayback(): Boolean = snapshot?.canPlayPause == true
+
     fun skipPrevious() {
         if (snapshot?.canSkipPrevious == true) controller?.transportControls?.skipToPrevious()
     }
