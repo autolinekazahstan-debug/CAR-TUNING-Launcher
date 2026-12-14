@@ -889,6 +889,7 @@ class MainActivity : Activity() {
                     1 -> AlertDialog.Builder(this).setMessage(getString(R.string.reset_tiles_confirm))
                         .setNegativeButton(android.R.string.cancel, null)
                         .setPositiveButton(android.R.string.ok) { _, _ ->
+                            pendingNewTileId = null
                             prefs.edit().remove("home_tiles").remove("tile_panels").apply()
                             rebuildTileGrid()
                         }.show()
