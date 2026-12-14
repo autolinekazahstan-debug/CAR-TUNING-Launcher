@@ -20,6 +20,10 @@ internal object ParkingMarkerRules {
         else -> null
     }
 
+    fun validCoordinates(latitude: Double, longitude: Double): Boolean =
+        latitude.isFinite() && longitude.isFinite() &&
+            latitude in -90.0..90.0 && longitude in -180.0..180.0
+
     fun accuracyMeters(accuracy: Float?): Int? {
         if (accuracy == null || !accuracy.isFinite() || accuracy <= 0f) return null
         return ceil(accuracy.toDouble()).toInt().coerceAtLeast(1)
