@@ -106,7 +106,7 @@ class MediaSessionObserver(
             0L
         }
         val estimatedPosition = MediaProgressRules.estimatePosition(
-            positionMs = estimatedPosition,
+            positionMs = playback?.position ?: 0L,
             durationMs = duration,
             playbackSpeed = playback?.playbackSpeed ?: 0f,
             elapsedSinceUpdateMs = elapsedSinceUpdate,
@@ -128,7 +128,7 @@ class MediaSessionObserver(
                 PlaybackState.STATE_ERROR -> MediaPlaybackStatus.STOPPED
                 else -> MediaPlaybackStatus.UNKNOWN
             },
-            positionMs = playback?.position ?: 0L,
+            positionMs = estimatedPosition,
             durationMs = duration,
             canPlayPause = actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
                 PlaybackState.ACTION_PLAY_PAUSE) != 0L,
