@@ -1817,7 +1817,12 @@ class MainActivity : Activity() {
             return
         }
         try {
-            val recognizer = Recognizer(model, 16_000f)
+            val grammar = JSONArray(VoiceCommandParser.grammarPhrases(language)).toString()
+            val recognizer = try {
+                Recognizer(model, 16_000f, grammar)
+            } catch (_: Exception) {
+                Recognizer(model, 16_000f)
+            }
             voiceRecognizer = recognizer
             val service = SpeechService(recognizer, 16_000f)
             voiceSpeechService = service
