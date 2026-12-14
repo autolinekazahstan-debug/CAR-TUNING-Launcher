@@ -141,9 +141,13 @@ internal class VoiceModelManager(
         loadedLanguage = null
     }
 
-    private fun isValidModel(directory: File): Boolean =
-        File(directory, "am/final.mdl").isFile &&
-            File(directory, "conf/model.conf").isFile
+    private fun isValidModel(directory: File): Boolean {
+        val acousticModel = File(directory, "am/final.mdl").isFile
+        val decodingConfig = File(directory, "conf/model.conf").isFile
+        val graph = File(directory, "graph/HCLG.fst").isFile ||
+            (File(directory, "graph/Gr.fst").isFile && File(directory, "graph/HCLr.fst").isFile)
+        return acousticModel && decodingConfig && graph
+    }
 
     private fun downloadAndExtract(
         info: VoiceModelInfo,
