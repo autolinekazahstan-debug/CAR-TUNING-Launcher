@@ -1693,7 +1693,7 @@ class MainActivity : Activity() {
                     return
                 } catch (_: Exception) { }
             }
-            prefs.edit().remove("preferred_music_package").apply()
+            savePreferredMusicPackage(null)
             updatePreferredPlayerLabel()
         }
         val observer = mediaObserver
