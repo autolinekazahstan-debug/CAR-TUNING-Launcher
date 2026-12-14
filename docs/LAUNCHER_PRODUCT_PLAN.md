@@ -136,7 +136,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [x] Add a theme/background library with user-selected local images, safe downsampling, and a readable graphite overlay. Keep the Almaty night artwork as the default; allow restoring it at any time.
 - [x] Add automatic day/night styling using the device's local hour (day 07:00–18:59) with manual Auto / Day / Night override. Re-evaluates on activity resume.
 - [x] Add an optional compact parking marker using a user-initiated single location fix. Supports fine/GPS and approximate/network fallback, shows save time and accuracy when available, opens the location in a maps app, and stores only the latest marker. No background location permission or trip tracking. Unit tests and CI build pass; real-head-unit GPS/permission behavior remains to be checked.
-- [ ] Keep the clock, media widget, 2GIS HUD, and editable tiles responsive across 16:9/16:10 displays and low-memory devices.
+- [x] Add adaptive compact breakpoints for common 16:9/16:10 car displays plus a scroll fallback for center-panel overflow; keep the clock/media at the top of the scroll area. Real-head-unit low-memory and touch testing remains pending.
 
 ### Phase H — Diagnostics, quick actions, and voice
 
@@ -145,7 +145,7 @@ Voice implementation uses Vosk Android 0.3.75 plus JNA 5.18.1. Official small RU
 - [x] Add a quick-action center for navigation, media, phone, Wi-Fi/Bluetooth settings, display settings, and Android settings. Split-screen provides firmware-dependent guidance rather than claiming an unsupported direct launch; restricted toggles are not represented as successful.
 - [x] Add a first offline voice-command set for a small, explicit list of launcher/navigation/media/parking actions. Implemented with Vosk Android 0.3.75 and JNA 5.18.1: RU/KK models download on demand (about 45/58 MB), one model is loaded at a time, and the small-model runtime budget is about 300 MB. The mic permission is requested only after tapping the microphone; listening is visible, cancellable, and limited to one 15-second session. No always-on capture or paid/cloud recognition. Real head-unit mic accuracy and memory use remain to be validated.
 - [x] Keep vehicle/CAN/TPMS/climate/radio/steering-wheel functions out of the guaranteed feature set unless a documented vendor API or compatible adapter is detected and tested.
-- [ ] Add tests for profile persistence, parking permission denial/accuracy handling, diagnostics unavailable states, quick-action fallbacks, and voice-command parsing before enabling each feature.
+- [ ] Complete remaining integration and real-device tests for profile persistence, parking permission denial, diagnostics unavailable states, and OEM quick-action fallbacks. Pure unit coverage now exists for parking provider/accuracy rules, diagnostics formatting, voice command parsing/model catalog, and adaptive layout breakpoints.
 
 ## 5. Non-goals and safety boundaries
 
