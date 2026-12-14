@@ -167,8 +167,15 @@ class MainActivity : Activity() {
     )
 
     private fun loadTiles(): MutableList<HomeTile> {
-        val raw = prefs.getString("home_tiles", null)
+        val profileId = activeDashboardProfileId()
+        val profileKey = DashboardProfiles.tilesKey(profileId)
+        val profileRaw = prefs.getString(profileKey, null)
+        val legacyRaw = if (profileId == DashboardProfiles.CITY) prefs.getString("home_tiles", null) else null
+        val raw = profileRaw ?: legacyRaw
         if (raw.isNullOrBlank()) return defaultTiles()
+        if (profileRaw == null && profileId == DashboardProfiles.CITY) {
+            prefs.edit().putString(profileKey, raw).apply()
+        }
         return try {
             val array = JSONArray(raw)
             val parsed = mutableListOf<HomeTile>()
@@ -204,10 +211,21 @@ class MainActivity : Activity() {
                 put("customIconUri", tile.customIconUri)
             })
         }
-        prefs.edit().putString("home_tiles", array.toString()).apply()
+        val serialized = array.toString()
+        val editor = prefs.edit().putString(DashboardProfiles.tilesKey(activeDashboardProfileId()), serialized)
+        if (activeDashboardProfileId() == DashboardProfiles.CITY) editor.putString("home_tiles", serialized)
+        editor.apply()
     }
 
     private fun renderHome() {
+        mediaTitleView = null
+        mediaArtistView = null
+        mediaArtworkView = null
+        mediaPlayPauseView = null
+        mediaPreviousView = null
+        mediaNextView = null
+        mediaProgressView = null
+        mediaPreferredPlayerView = null
         dashboardMode = prefs.getString("dashboard_mode", dashboardMode) ?: "home"
         val compactDashboard = dashboardHeightDp <= 500
         val root = FrameLayout(this).apply {
@@ -294,13 +312,18 @@ class MainActivity : Activity() {
             addView(label(getString(R.string.brand_subtitle), 9f, gold, true))
         }
         header.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
-        val vehicleTitle = listOfNotNull(
-            prefs.getString("vehicle_make", null)?.takeIf { it.isNotBlank() },
-            prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() }
-        ).joinToString(" ").ifBlank {
-            prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() } ?: getString(R.string.my_vehicle)
-        }
-        header.addView(actionText(vehicleTitle, gold) { showVehicleGarage() })
+        val profileLabel = dashboardProfileLabel(activeDashboardProfileId())
+        header.addView(actionText("$profileLabel ▾", muted) { chooseDashboardProfile() }.apply {
+            textSize = 9f
+            maxWidth = dp(96)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
+        header.addView(actionText(vehicleSummary(), gold) { showVehicleGarage() }.apply {
+            maxWidth = dp(150)
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        })
         center.addView(header, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, 0, 0, dp(if (compactDashboard) 6 else 10))
         })
@@ -332,14 +355,16 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
             widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
                 13f, muted, false))
-            widget.addView(createMediaWidget(compactDashboard), LinearLayout.LayoutParams(-1, -2).apply {
-                setMargins(dp(4), dp(7), dp(4), dp(3))
-            })
+            if (isMediaWidgetVisible()) {
+                widget.addView(createMediaWidget(compactDashboard), LinearLayout.LayoutParams(-1, -2).apply {
+                    setMargins(dp(4), dp(7), dp(4), dp(3))
+                })
+            }
             widget.addView(label(getString(R.string.system_ready), 10f, Color.rgb(115, 190, 140), true).apply {
                 setPadding(0, dp(7), 0, dp(7))
             })
             widget.addView(label(
-                prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() }?.let { getString(R.string.vehicle_label, it) }
+                vehicleSummary().takeIf { it != getString(R.string.my_vehicle) }?.let { getString(R.string.vehicle_label, it) }
                     ?: getString(R.string.home_hint),
                 10f, muted, true
             ).apply { gravity = Gravity.CENTER })
@@ -490,11 +515,17 @@ class MainActivity : Activity() {
                         dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() }
                     )
                     addModeRow(
-                        dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() },
+                        dashboardActionCard("◈", getString(R.string.dashboard_profile), getString(R.string.dashboard_profile_hint)) { chooseDashboardProfile() },
+                        dashboardActionCard("♫", getString(R.string.profile_media_widget),
+                            if (isMediaWidgetVisible()) getString(R.string.profile_widget_visible) else getString(R.string.profile_widget_hidden)
+                        ) { toggleMediaWidgetVisibility() }
+                    )
+                    addModeRow(
                         dashboardActionCard("⚙", "Android", getString(R.string.android_system_settings)) {
                             try { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
                             catch (_: Exception) { toast(getString(R.string.app_not_found)) }
-                        }
+                        },
+                        dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() }
                     )
                     addModeRow(
                         dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() },
@@ -587,7 +618,7 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                val preferredPackage = prefs.getString("preferred_music_package", null)
+                val preferredPackage = preferredMusicPackage()
                 if (hasNotificationListenerAccess() || preferredPackage != null) {
                     mediaObserver?.openPlayer(preferredPackage)
                 } else {
@@ -704,9 +735,9 @@ class MainActivity : Activity() {
             .setTitle(getString(R.string.media_choose_player))
             .setItems(labels) { _, which ->
                 if (which == 0) {
-                    prefs.edit().remove("preferred_music_package").apply()
+                    savePreferredMusicPackage(null)
                 } else {
-                    prefs.edit().putString("preferred_music_package", candidates[which - 1].packageName).apply()
+                    savePreferredMusicPackage(candidates[which - 1].packageName)
                 }
                 updatePreferredPlayerLabel()
                 mediaObserver?.refresh()
@@ -715,13 +746,13 @@ class MainActivity : Activity() {
     }
 
     private fun updatePreferredPlayerLabel() {
-        val packageName = prefs.getString("preferred_music_package", null)
+        val packageName = preferredMusicPackage()
         val playerName = packageName?.let {
             try {
                 val appInfo = packageManager.getApplicationInfo(it, 0)
                 packageManager.getApplicationLabel(appInfo).toString()
             } catch (_: Exception) {
-                prefs.edit().remove("preferred_music_package").apply()
+                savePreferredMusicPackage(null)
                 null
             }
         } ?: getString(R.string.media_auto_player)
@@ -794,6 +825,73 @@ class MainActivity : Activity() {
         dashboardMode = mode
         prefs.edit().putString("dashboard_mode", mode).apply()
         renderHome()
+    }
+
+    private fun activeDashboardProfileId(): String =
+        DashboardProfiles.normalize(prefs.getString("dashboard_profile", DashboardProfiles.CITY))
+
+    private fun dashboardProfileLabel(profileId: String): String = when (DashboardProfiles.normalize(profileId)) {
+        DashboardProfiles.HIGHWAY -> getString(R.string.profile_highway)
+        DashboardProfiles.MEDIA -> getString(R.string.profile_media)
+        else -> getString(R.string.profile_city)
+    }
+
+    private fun vehicleSummary(): String = listOfNotNull(
+        prefs.getString("vehicle_make", null)?.takeIf { it.isNotBlank() },
+        prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() }
+    ).joinToString(" ").ifBlank {
+        prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() } ?: getString(R.string.my_vehicle)
+    }
+
+    private fun preferredMusicPackage(): String? {
+        val profileId = activeDashboardProfileId()
+        return prefs.getString(DashboardProfiles.playerKey(profileId), null)
+            ?: if (profileId == DashboardProfiles.CITY) prefs.getString("preferred_music_package", null) else null
+    }
+
+    private fun savePreferredMusicPackage(packageName: String?) {
+        val profileId = activeDashboardProfileId()
+        val key = DashboardProfiles.playerKey(profileId)
+        val editor = prefs.edit()
+        if (packageName.isNullOrBlank()) editor.remove(key) else editor.putString(key, packageName)
+        if (profileId == DashboardProfiles.CITY) {
+            if (packageName.isNullOrBlank()) editor.remove("preferred_music_package")
+            else editor.putString("preferred_music_package", packageName)
+        }
+        editor.apply()
+    }
+
+    private fun isMediaWidgetVisible(): Boolean {
+        val profileId = activeDashboardProfileId()
+        return prefs.getBoolean(
+            DashboardProfiles.mediaWidgetKey(profileId),
+            DashboardProfiles.defaultMediaWidgetVisible(profileId)
+        )
+    }
+
+    private fun toggleMediaWidgetVisibility() {
+        val visible = !isMediaWidgetVisible()
+        prefs.edit().putBoolean(DashboardProfiles.mediaWidgetKey(activeDashboardProfileId()), visible).apply()
+        toast(getString(if (visible) R.string.profile_widget_visible else R.string.profile_widget_hidden))
+        renderHome()
+        mediaObserver?.refresh()
+    }
+
+    private fun chooseDashboardProfile() {
+        val ids = DashboardProfiles.ALL
+        val labels = ids.map { dashboardProfileLabel(it) }.toTypedArray()
+        val selected = ids.indexOf(activeDashboardProfileId()).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.dashboard_profile))
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                val profileId = ids.getOrNull(which) ?: return@setSingleChoiceItems
+                prefs.edit().putString("dashboard_profile", profileId).apply()
+                dialog.dismiss()
+                renderHome()
+                mediaObserver?.refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun adjustVolume(direction: Int) {
@@ -1284,7 +1382,12 @@ class MainActivity : Activity() {
                 .map { it.activityInfo.packageName }
                 .toSet()
             val validTileIds = loadTiles().map { it.id }.toSet()
-            val json = JSONObject(prefs.getString("tile_panels", "{}") ?: "{}")
+            val profileId = activeDashboardProfileId()
+            val legacyPanels = if (profileId == DashboardProfiles.CITY) prefs.getString("tile_panels", "{}") else "{}"
+            val json = JSONObject(prefs.getString(DashboardProfiles.panelsKey(profileId), legacyPanels) ?: "{}")
+            if (!prefs.contains(DashboardProfiles.panelsKey(profileId)) && profileId == DashboardProfiles.CITY) {
+                prefs.edit().putString(DashboardProfiles.panelsKey(profileId), json.toString()).apply()
+            }
             val keys = json.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
@@ -1313,7 +1416,11 @@ class MainActivity : Activity() {
         tilePanels.forEach { (id, packages) ->
             json.put(id, JSONArray().apply { packages.forEach { put(it) } })
         }
-        prefs.edit().putString("tile_panels", json.toString()).apply()
+        val serialized = json.toString()
+        val profileId = activeDashboardProfileId()
+        val editor = prefs.edit().putString(DashboardProfiles.panelsKey(profileId), serialized)
+        if (profileId == DashboardProfiles.CITY) editor.putString("tile_panels", serialized)
+        editor.apply()
     }
 
     private fun configureTilePanel(id: String) {
