@@ -44,4 +44,8 @@
     <string name="reset_tiles">Reset home screen</string>
     <string name="reset_tiles_confirm">Restore the default four shortcuts?</string>
     <string name="keep_one_tile">At least one tile must remain.</string>
+    <string name="configure_tile_panel">Configure app panel</string>
+    <string name="panel_saved">App panel saved</string>
+    <string name="panel_empty_hint">Swipe a tile to open its app panel. Configure the panel first.</string>
+    <string name="additional_apps">Additional applications</string>
 </resources>
