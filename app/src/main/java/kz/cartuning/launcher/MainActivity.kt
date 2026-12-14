@@ -324,7 +324,7 @@ class MainActivity : Activity() {
                     else -> true
                 }
             }
-            val swipe = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            val swipe = GestureDetector(this@MainActivity, object : GestureDetector.SimpleOnGestureListener() {
                 override fun onDown(e: MotionEvent): Boolean = true
                 override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
                     if (e1 != null && kotlin.math.abs(e2.x - e1.x) > dp(55) &&
