@@ -108,4 +108,9 @@
     <string name="media_play_pause">Ойнату немесе кідірту</string>
     <string name="media_next">Келесі трек</string>
     <string name="media_permission_prompt">Белсенді ойнатқышты табу үшін хабарландыруларға қол жеткізуге рұқсат беріңіз</string>
+
+    <string name="media_choose_player">Ойнатқышты таңдау</string>
+    <string name="media_auto_player">Автоматты түрде</string>
+    <string name="media_player_choice">Ойнатқыш: %1$s ▾</string>
+    <string name="media_no_compatible_players">Үйлесімді музыка қолданбалары табылмады</string>
 </resources>
