@@ -910,7 +910,6 @@ class MainActivity : Activity() {
             getString(R.string.remove_tile)
         )
         AlertDialog.Builder(this).setTitle(tile.title).setItems(options) { _, which ->
-            if (pendingNewTileId == id) pendingNewTileId = null
             when (which) {
                 0 -> chooseApplication(id)
                 1 -> configureTilePanel(id)
@@ -1043,6 +1042,7 @@ class MainActivity : Activity() {
                 tile.title = tile.appLabel
             }
             tile.customIconUri = ""
+            if (pendingNewTileId == id) pendingNewTileId = null
             saveTiles(tiles)
             rebuildTileGrid()
         }
@@ -1103,6 +1103,7 @@ class MainActivity : Activity() {
     }
 
     private fun removeTile(id: String) {
+        if (pendingNewTileId == id) pendingNewTileId = null
         val tiles = loadTiles()
         if (tiles.size <= 1) {
             toast(getString(R.string.keep_one_tile))
