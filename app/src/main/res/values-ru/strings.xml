@@ -44,4 +44,8 @@
     <string name="reset_tiles">Сбросить главный экран</string>
     <string name="reset_tiles_confirm">Вернуть исходные четыре плитки?</string>
     <string name="keep_one_tile">Нужно оставить хотя бы одну плитку.</string>
+    <string name="configure_tile_panel">Настроить панель приложений</string>
+    <string name="panel_saved">Панель приложений сохранена</string>
+    <string name="panel_empty_hint">Сначала настройте панель. Затем проведите по плитке в сторону, чтобы открыть её.</string>
+    <string name="additional_apps">Дополнительные приложения</string>
 </resources>
