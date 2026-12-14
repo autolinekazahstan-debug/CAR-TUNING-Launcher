@@ -99,4 +99,13 @@
 <string name="nav_hud_permission_message">Разрешите CAR TUNING KZ доступ к уведомлениям, чтобы читать подсказки 2ГИС. Сохраняются только направление и расстояние. Если 2ГИС не передаёт манёвр в уведомлении, стрелка не появится.</string>
 <string name="nav_hud_enabled_message">Доступ уже включён. Начните маршрут в 2ГИС и вернитесь на главный экран. Подсказка появится, если 2ГИС передаёт манёвр в уведомлении.</string>
 <string name="nav_hud_open_settings">Открыть настройки доступа</string>
+<string name="vehicle_layer_description">Слой изображения выбранного автомобиля</string>
+<string name="media_artwork">Обложка текущего трека</string>
+<string name="media_no_track">Нет активного воспроизведения</string>
+<string name="media_launch_prompt">Запустите музыкальное приложение</string>
+<string name="media_metadata_unavailable">Информация о треке недоступна</string>
+<string name="media_previous">Предыдущий трек</string>
+<string name="media_play_pause">Воспроизвести или приостановить</string>
+<string name="media_next">Следующий трек</string>
+<string name="media_permission_prompt">Разрешите доступ к уведомлениям для поиска активного плеера</string>
 </resources>
