@@ -86,4 +86,5 @@
     <string name="choose_maps_app">Карталарды таңдау</string>
     <string name="choose_player_app">Музыка ойнатқышын таңдау</string>
     <string name="bluetooth_devices_hint">Құрылғылар мен қосылымдар</string>
+    <string name="search_apps">Қолданбаларды іздеу</string>
 </resources>
