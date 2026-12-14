@@ -1635,7 +1635,7 @@ class MainActivity : Activity() {
         }
         val scroll = ScrollView(this).apply {
             isFillViewport = true
-            addView(content, ScrollView.LayoutParams(-1, -2))
+            addView(content, FrameLayout.LayoutParams(-1, -2))
         }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.diagnostics))
