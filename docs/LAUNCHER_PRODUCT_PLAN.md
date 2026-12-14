@@ -139,8 +139,8 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [ ] Keep the clock, media widget, 2GIS HUD, and editable tiles responsive across 16:9/16:10 displays and low-memory devices.
 
 ### Phase H — Diagnostics, quick actions, and voice
-- [ ] Add an Android diagnostics panel for information actually exposed by public APIs: storage, memory where permitted, Wi-Fi/Bluetooth state where accessible, GPS/location state, app permissions, and battery status. Label unavailable/restricted values honestly.
-- [ ] Add a quick-action center for supported intents/settings screens (navigation, Bluetooth, Wi-Fi settings, brightness controls only where supported, sound/media, split-screen launch where Android/OEM supports it). Never imply a restricted system toggle succeeded when Android blocks it.
+- [x] Add an Android diagnostics panel using public APIs: internal storage, RAM, Android battery state, Wi-Fi adapter state, Bluetooth where permitted, location mode, and notification-listener access. Restricted/unavailable values are labelled honestly; this does not read vehicle battery or CAN data.
+- [x] Add a quick-action center for navigation, media, phone, Wi-Fi/Bluetooth settings, display settings, and Android settings. Split-screen provides firmware-dependent guidance rather than claiming an unsupported direct launch; restricted toggles are not represented as successful.
 - [ ] Add a first offline voice-command set for a small, explicit list of launcher/navigation/media actions, with visible listening state, clear cancellation, and a manual fallback. Do not add continuous hidden microphone capture or cloud/paid-key dependency.
 - [ ] Keep vehicle/CAN/TPMS/climate/radio/steering-wheel functions out of the guaranteed feature set unless a documented vendor API or compatible adapter is detected and tested.
 - [ ] Add tests for profile persistence, parking permission denial/accuracy handling, diagnostics unavailable states, quick-action fallbacks, and voice-command parsing before enabling each feature.
