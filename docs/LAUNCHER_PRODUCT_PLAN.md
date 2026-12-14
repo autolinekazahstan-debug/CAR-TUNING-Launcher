@@ -131,8 +131,8 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [ ] Publish a release only after explicit approval; do not merge to `main`, change repository visibility, or publish publicly without authorization.
 
 ### Phase G — Personalization and driving profiles
-- [ ] Add a “Мой автомобиль” garage flow backed only by verified vehicle assets: make/model/year/trim filters appear only when matching catalog entries exist; allow a user-imported transparent 2D image as a separate foreground layer.
-- [ ] Add saved dashboard profiles “Город”, “Трасса”, and “Медиа”. Each profile stores its own tile arrangement, selected player preference, and supported widget visibility; switching profiles must not reset user data.
+- [ ] Complete the “Мой автомобиль” garage with a verified make/model/year/trim asset catalog. **Implemented:** editable vehicle profile fields and user-imported image in a separate, sample-decoded foreground layer. Verified catalog matching remains pending.
+- [x] Add saved dashboard profiles “Город”, “Трасса”, and “Медиа”. Each profile stores its own tile arrangement, additional tile panels, selected player preference, and music-widget visibility. Legacy tile/player settings migrate into “Город”; switching profiles preserves the other profiles.
 - [ ] Add a theme/background library with user-selected local images, safe crop/scale handling, and a readable graphite overlay. Keep the Almaty night artwork as the default.
 - [ ] Add automatic day/night styling only when a reliable system signal or local-time calculation is available; always provide a manual override.
 - [ ] Add an optional compact parking marker using a user-initiated GPS save action. Show timestamp and location accuracy when available; do not silently track trips or collect location in the background.
