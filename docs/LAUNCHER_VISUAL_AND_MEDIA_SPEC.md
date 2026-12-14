@@ -35,7 +35,15 @@ Branch: `feature/customizable-home-tiles`.
 ### Stage 1 — Product contract and source audit
 - [x] Record approved art direction and behavior in the product plan.
 - [x] Record this implementation spec.
-- [ ] Inspect current dashboard composition, vehicle brand picker, dependencies, manifest, and test setup before code changes.
+- [x] Inspect current dashboard composition, vehicle brand picker, dependencies, manifest, and test setup before code changes.
+
+Audit findings (source inspection):
+- The launcher uses native Android Views in `MainActivity`, `minSdk 26`, `targetSdk 35`, and currently has only AndroidSVG plus JUnit as declared app dependencies.
+- The existing vehicle UI is a brand/logo picker backed by `brands.json`; it is not a make/model/year vehicle catalog and must remain separate from the new exact-vehicle selector.
+- The home screen currently uses a programmatic dark gradient background and does not yet have independent city/vehicle image layers.
+- The existing notification listener is dedicated to the 2GIS navigation HUD. Media-session observation and transport controls are not implemented yet.
+- The manifest already declares the 2GIS notification listener service; any media-session work must reuse or extend this permission path carefully rather than add broad permissions blindly.
+- The home dashboard is built as a single native View hierarchy, so the new background and vehicle should be layered behind the current controls without replacing existing tile/navigation behavior.
 
 ### Stage 2 — Visual foundation
 - [ ] Add a verified/licensed Almaty background asset and document its source/license.
