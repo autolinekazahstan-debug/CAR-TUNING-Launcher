@@ -266,11 +266,58 @@ class MainActivity : Activity() {
             widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
                 13f, muted, false))
             widget.addView(label(getString(R.string.system_ready), 10f, Color.rgb(115, 190, 140), true).apply {
-                setPadding(0, dp(12), 0, 0)
+                setPadding(0, dp(7), 0, dp(7))
             })
-            widget.addView(label("Выбери режим слева или настрой быстрые кнопки справа", 10f, muted, false).apply {
+            widget.addView(label(
+                prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() }?.let { "ВАШ АВТОМОБИЛЬ · $it" }
+                    ?: getString(R.string.home_hint),
+                10f, muted, true
+            ).apply { gravity = Gravity.CENTER })
+            val actionRows = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, dp(14), 0, 0)
+            }
+            val firstRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                setPadding(0, dp(12), 0, 0)
+            }
+            firstRow.addView(dashboardActionCard("⌖", getString(R.string.navigation),
+                getString(R.string.navigation_hint)) {
+                launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
+            }, LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+            firstRow.addView(dashboardActionCard("♫", getString(R.string.music),
+                getString(R.string.music_hint)) {
+                launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), getString(R.string.choose_music_app))
+            }, LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+            val secondRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            secondRow.addView(dashboardActionCard("☎", getString(R.string.phone),
+                getString(R.string.phone_hint)) { openPhone() },
+                LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+            secondRow.addView(dashboardActionCard("▦", getString(R.string.applications),
+                getString(R.string.apps_hint)) { showAppDrawer() },
+                LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+            actionRows.addView(firstRow)
+            actionRows.addView(secondRow)
+            widget.addView(actionRows, LinearLayout.LayoutParams(-1, -2))
+            val statusStrip = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = rounded(Color.rgb(12, 14, 17), 12, Color.rgb(70, 54, 39))
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+            }
+            val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+            val maxVolume = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+            val currentVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+            statusStrip.addView(label("♫  $currentVolume / $maxVolume", 11f, Color.WHITE, true),
+                LinearLayout.LayoutParams(0, -2, 1f))
+            statusStrip.addView(actionText("−", gold) { adjustVolume(-1) })
+            statusStrip.addView(actionText("＋", gold) { adjustVolume(1) })
+            statusStrip.addView(actionText("⚙", Color.WHITE) { setDashboardMode("settings") })
+            widget.addView(statusStrip, LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(dp(4), dp(10), dp(4), 0)
             })
         } else {
             val description = when (dashboardMode) {
@@ -356,6 +403,40 @@ class MainActivity : Activity() {
         setContentView(root)
         loadSelectedLogo()
         applyImmersive()
+    }
+
+    private fun dashboardActionCard(
+        symbol: String,
+        title: String,
+        subtitle: String,
+        onClick: () -> Unit
+    ): View {
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(38, 35, 31), Color.rgb(18, 20, 23))).apply {
+                cornerRadius = dp(13).toFloat()
+                setStroke(dp(1), Color.rgb(91, 69, 43))
+            }
+            setPadding(dp(10), dp(8), dp(8), dp(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+            addView(label(symbol, 28f, gold, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, 0, dp(10), 0)
+            })
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(label(title, 13f, Color.WHITE, true))
+                addView(label(subtitle, 9f, muted, false).apply {
+                    maxLines = 1
+                    setPadding(0, dp(3), 0, 0)
+                })
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
     }
 
     private var dashboardMode: String = "home"
