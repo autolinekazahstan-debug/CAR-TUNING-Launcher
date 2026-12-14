@@ -30,6 +30,28 @@ Branch: `feature/customizable-home-tiles`.
 - Use Android media-session APIs compatible with the project's minSdk and current dependencies. Add notification-listener onboarding only if needed for the chosen implementation and explain the special access.
 - No private API, UI scraping, paid service API, or account registration is required for the core media widget. App-specific restrictions still apply.
 
+## Approved product expansion
+
+The following capabilities are now part of the approved roadmap, but remain staged work rather than claims about the current build.
+
+### Personalization and driving profiles
+- “Мой автомобиль” garage: choose only verified make/model/year/trim entries with matching transparent 2D assets. A user may import their own vehicle image; it remains a separate foreground layer from the background.
+- Saved profiles: “Город”, “Трасса”, and “Медиа”. Profiles may store tile layout, widget visibility, and preferred-player choice. Switching profiles must preserve all saved configurations.
+- Theme/background library: keep Almaty night as the default, allow local user-selected backgrounds, preserve text contrast with a graphite overlay, and handle image crop/downsampling safely.
+- Day/night appearance: automatic mode only when a dependable system/time signal is available; manual override is mandatory.
+- Parking marker: save the parked location only after an explicit user action. Show save time and location accuracy when available. No silent/background trip tracking.
+
+### Diagnostics and quick actions
+- Diagnostics are limited to data exposed by supported Android public APIs: storage, memory where permitted, battery, location/GPS state, app permissions, and Wi-Fi/Bluetooth status where accessible.
+- Quick actions use documented intents and public APIs. If Android or an OEM blocks direct control, open the relevant system settings instead and explain the limitation.
+- Split-screen is best-effort only on Android versions and head-unit firmware that support the relevant multi-window behavior.
+- CAN, TPMS, climate, tuner, steering-wheel controls, and other vehicle-bus features are not guaranteed without a documented vendor interface or compatible adapter.
+
+### Offline voice commands
+- Start with a small explicit command grammar for launcher, navigation, and media actions.
+- Listening must be visible, cancellable, and user-initiated. No hidden always-on microphone capture.
+- Prefer offline/open-source recognition with no mandatory paid API key or account. If a reliable offline engine cannot be integrated within the device constraints, keep voice optional rather than silently introducing a cloud dependency.
+
 ## Delivery sequence and gates
 
 ### Stage 1 — Product contract and source audit
@@ -74,6 +96,14 @@ Audit findings (source inspection):
 - [ ] Run resource parity, unit tests, lint/static checks, debug build, APK metadata/signature verification, and artifact inspection once the stage is ready. (Not run for this incremental asset/code commit.)
 - [ ] Test on actual head units for rendering performance, touch behavior, media-session integration, restart persistence, and app return behavior.
 - [ ] Do not merge the draft PR, modify `main`, or publish a release without explicit user approval.
+
+### Stage 7 — Profiles, themes, diagnostics, and voice
+- [ ] Implement saved driving profiles and verify persistence across process restarts.
+- [ ] Add user-selected local themes/backgrounds and a manual day/night override.
+- [ ] Add an explicit-action parking marker with permission-denial and accuracy fallbacks.
+- [ ] Add Android diagnostics and quick actions using only supported public APIs/intents.
+- [ ] Add a minimal offline voice-command flow with visible listening and cancellation.
+- [ ] Add unit tests and real-device checks for each capability before marking it complete.
 
 ## Non-negotiable constraints
 
