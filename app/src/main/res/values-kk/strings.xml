@@ -87,4 +87,16 @@
     <string name="choose_player_app">Музыка ойнатқышын таңдау</string>
     <string name="bluetooth_devices_hint">Құрылғылар мен қосылымдар</string>
     <string name="search_apps">Қолданбаларды іздеу</string>
+<string name="nav_hud_title">Навигациялық нұсқаулар</string>
+<string name="nav_hud_setup_hint">2GIS бұрылыс нұсқауларын басты экранда көрсету</string>
+<string name="nav_hud_next_maneuver">КЕЛЕСІ МАНЁВР</string>
+<string name="nav_hud_left">СОЛҒА БҰРЫЛЫҢЫЗ</string>
+<string name="nav_hud_right">ОҢҒА БҰРЫЛЫҢЫЗ</string>
+<string name="nav_hud_straight">ТУРА ЖҮРІҢІЗ</string>
+<string name="nav_hud_uturn">КЕРІ БҰРЫЛЫҢЫЗ</string>
+<string name="nav_hud_keep_left">СОЛ ЖАҚТА ҰСТАҢЫЗ</string>
+<string name="nav_hud_keep_right">ОҢ ЖАҚТА ҰСТАҢЫЗ</string>
+<string name="nav_hud_permission_message">2GIS навигациялық нұсқауларын оқу үшін CAR TUNING KZ қолданбасына хабарландыруларға қол жеткізуге рұқсат беріңіз. Тек бағыт пен қашықтық сақталады. Егер 2GIS манёврді хабарландыруда бермесе, көрсеткі шықпайды.</string>
+<string name="nav_hud_enabled_message">Қол жеткізу қосылған. 2GIS қолданбасында бағытты бастап, басты экранға оралыңыз. Нұсқау 2GIS манёвр туралы хабарландыру жібергенде ғана көрсетіледі.</string>
+<string name="nav_hud_open_settings">Қол жеткізу параметрлерін ашу</string>
 </resources>
