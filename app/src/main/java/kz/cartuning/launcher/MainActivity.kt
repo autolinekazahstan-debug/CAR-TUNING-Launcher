@@ -58,6 +58,7 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var logoView: ImageView? = null
+    private var vehicleLayerView: ImageView? = null
     private var logoFallback: TextView? = null
     private var tileContainer: LinearLayout? = null
     private var navigationHudContainer: LinearLayout? = null
@@ -189,12 +190,27 @@ class MainActivity : Activity() {
     private fun renderHome() {
         dashboardMode = prefs.getString("dashboard_mode", dashboardMode) ?: "home"
         val compactDashboard = dashboardHeightDp <= 500
-        val root = LinearLayout(this).apply {
+        val root = FrameLayout(this).apply {
+            background = createDashboardBackground()
+        }
+        // Keep the vehicle as an independent transparent foreground layer.
+        // It stays hidden until an exact, verified vehicle asset is selected.
+        vehicleLayerView = ImageView(this).apply {
+            contentDescription = getString(R.string.vehicle_layer_description)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            isClickable = false
+            isFocusable = false
+            visibility = View.GONE
+        }
+        root.addView(vehicleLayerView, FrameLayout.LayoutParams(-1, -1, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+
+        val dashboardContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(if (compactDashboard) 10 else 14), dp(if (compactDashboard) 6 else 10),
                 dp(if (compactDashboard) 10 else 14), dp(if (compactDashboard) 6 else 8))
-            background = createDashboardBackground()
         }
+        root.addView(dashboardContent, FrameLayout.LayoutParams(-1, -1))
         val main = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -202,7 +218,7 @@ class MainActivity : Activity() {
         val rail = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(17, 19, 23), 18, Color.rgb(83, 49, 43))
+            background = rounded(Color.argb(224, 17, 19, 23), 18, Color.rgb(83, 49, 43))
             setPadding(dp(4), dp(8), dp(4), dp(8))
         }
         val modes = listOf(
@@ -265,7 +281,7 @@ class MainActivity : Activity() {
         val widget = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(18, 21, 25), 22, Color.rgb(112, 67, 47))
+            background = rounded(Color.argb(224, 18, 21, 25), 22, Color.rgb(112, 67, 47))
             setPadding(dp(14), dp(if (compactDashboard) 10 else 16),
                 dp(14), dp(if (compactDashboard) 10 else 16))
         }
@@ -464,7 +480,7 @@ class MainActivity : Activity() {
         val right = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            background = rounded(Color.rgb(15, 17, 21), 18, Color.rgb(76, 52, 43))
+            background = rounded(Color.argb(226, 15, 17, 21), 18, Color.rgb(76, 52, 43))
             setPadding(dp(8), dp(9), dp(8), dp(7))
         }
         right.addView(label(getString(R.string.quick_access_title), 10f, gold, true).apply {
@@ -487,12 +503,12 @@ class MainActivity : Activity() {
         main.addView(right, LinearLayout.LayoutParams(0, -1, 1.02f).apply {
             setMargins(dp(10), 0, 0, 0)
         })
-        root.addView(main, LinearLayout.LayoutParams(-1, 0, 1f))
+        dashboardContent.addView(main, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.rgb(17, 19, 23), 15, Color.rgb(91, 53, 43))
+            background = rounded(Color.argb(232, 17, 19, 23), 15, Color.rgb(91, 53, 43))
             setPadding(dp(8), dp(if (compactDashboard) 0 else 2),
                 dp(8), dp(if (compactDashboard) 0 else 2))
         }
@@ -506,7 +522,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, -1, 1.35f))
         dock.addView(actionText("ᛒ  " + getString(R.string.bluetooth), Color.WHITE) { openBluetoothSettings() },
             LinearLayout.LayoutParams(0, -1, 1.2f))
-        root.addView(dock, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 44 else 48)).apply {
+        dashboardContent.addView(dock, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 44 else 48)).apply {
             setMargins(0, dp(if (compactDashboard) 6 else 8), 0, 0)
         })
         setContentView(root)
