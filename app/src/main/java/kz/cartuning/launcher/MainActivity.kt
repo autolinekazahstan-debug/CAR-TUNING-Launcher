@@ -915,7 +915,8 @@ class MainActivity : Activity() {
 
     private fun vehicleSummary(): String = listOfNotNull(
         prefs.getString("vehicle_make", null)?.takeIf { it.isNotBlank() },
-        prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() }
+        prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() },
+        prefs.getString("vehicle_year", null)?.takeIf { it.isNotBlank() }
     ).joinToString(" ").ifBlank {
         prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() } ?: getString(R.string.my_vehicle)
     }
@@ -2379,8 +2380,9 @@ class MainActivity : Activity() {
         val make = field(getString(R.string.vehicle_make_hint), prefs.getString("vehicle_make", null))
         val model = field(getString(R.string.vehicle_model_hint), prefs.getString("vehicle_model", null))
         val year = field(getString(R.string.vehicle_year_hint), prefs.getString("vehicle_year", null), true)
-        val trimColor = field(getString(R.string.vehicle_trim_hint), prefs.getString("vehicle_trim", null))
-        listOf(make, model, year, trimColor).forEach { input ->
+        val trim = field(getString(R.string.vehicle_trim_hint), prefs.getString("vehicle_trim", null))
+        val color = field(getString(R.string.vehicle_color_hint), prefs.getString("vehicle_color", null))
+        listOf(make, model, year, trim, color).forEach { input ->
             content.addView(input, LinearLayout.LayoutParams(-1, dp(48)).apply {
                 setMargins(0, dp(2), 0, dp(2))
             })
@@ -2407,13 +2409,13 @@ class MainActivity : Activity() {
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 saveVehicleProfile(make.text.toString(), model.text.toString(),
-                    year.text.toString(), trimColor.text.toString())
+                    year.text.toString(), trim.text.toString(), color.text.toString())
                 dialog.dismiss()
                 renderHome()
             }
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
                 saveVehicleProfile(make.text.toString(), model.text.toString(),
-                    year.text.toString(), trimColor.text.toString())
+                    year.text.toString(), trim.text.toString(), color.text.toString())
                 dialog.dismiss()
                 openVehicleImagePicker()
             }
@@ -2421,12 +2423,13 @@ class MainActivity : Activity() {
         dialog.show()
     }
 
-    private fun saveVehicleProfile(make: String, model: String, year: String, trimColor: String) {
+    private fun saveVehicleProfile(make: String, model: String, year: String, trim: String, color: String) {
         prefs.edit()
             .putString("vehicle_make", make.trim())
             .putString("vehicle_model", model.trim())
             .putString("vehicle_year", year.trim())
-            .putString("vehicle_trim", trimColor.trim())
+            .putString("vehicle_trim", trim.trim())
+            .putString("vehicle_color", color.trim())
             .apply()
     }
 
@@ -2453,7 +2456,8 @@ class MainActivity : Activity() {
             prefs.getString("vehicle_make", null)?.takeIf { it.isNotBlank() },
             prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() },
             prefs.getString("vehicle_year", null)?.takeIf { it.isNotBlank() },
-            prefs.getString("vehicle_trim", null)?.takeIf { it.isNotBlank() }
+            prefs.getString("vehicle_trim", null)?.takeIf { it.isNotBlank() },
+            prefs.getString("vehicle_color", null)?.takeIf { it.isNotBlank() }
         ).joinToString(" ").ifBlank { getString(R.string.my_vehicle) }
         io.execute {
             val bitmap = try {
