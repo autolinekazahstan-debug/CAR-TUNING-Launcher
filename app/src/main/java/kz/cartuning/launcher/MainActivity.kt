@@ -155,9 +155,11 @@ class MainActivity : Activity() {
 
     private fun renderHome() {
         dashboardMode = prefs.getString("dashboard_mode", dashboardMode) ?: "home"
+        val compactDashboard = dashboardHeightDp <= 500
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(10), dp(14), dp(8))
+            setPadding(dp(if (compactDashboard) 10 else 14), dp(if (compactDashboard) 6 else 10),
+                dp(if (compactDashboard) 10 else 14), dp(if (compactDashboard) 6 else 8))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 9, 12), Color.rgb(22, 24, 28), Color.rgb(8, 10, 13)))
         }
@@ -208,7 +210,8 @@ class MainActivity : Activity() {
         val center = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setPadding(dp(18), dp(4), dp(18), dp(4))
+            setPadding(dp(if (compactDashboard) 12 else 18), dp(4),
+                dp(if (compactDashboard) 12 else 18), dp(4))
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -225,13 +228,14 @@ class MainActivity : Activity() {
             gold
         ) { showBrandPicker() })
         center.addView(header, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(0, 0, 0, dp(10))
+            setMargins(0, 0, 0, dp(if (compactDashboard) 6 else 10))
         })
         val widget = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = rounded(Color.rgb(18, 21, 25), 22, Color.rgb(112, 67, 47))
-            setPadding(dp(18), dp(16), dp(18), dp(16))
+            setPadding(dp(14), dp(if (compactDashboard) 10 else 16),
+                dp(14), dp(if (compactDashboard) 10 else 16))
         }
         val modeTitle = when (dashboardMode) {
             "nav" -> getString(R.string.navigation)
@@ -246,7 +250,7 @@ class MainActivity : Activity() {
             widget.addView(TextClock(this).apply {
                 format12Hour = "HH:mm"
                 format24Hour = "HH:mm"
-                textSize = 58f
+                textSize = if (compactDashboard) 48f else 58f
                 setTextColor(Color.WHITE)
                 typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
                 gravity = Gravity.CENTER
@@ -264,7 +268,7 @@ class MainActivity : Activity() {
             ).apply { gravity = Gravity.CENTER })
             val actionRows = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, dp(14), 0, 0)
+                setPadding(0, dp(if (compactDashboard) 8 else 14), 0, 0)
             }
             val firstRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -273,21 +277,21 @@ class MainActivity : Activity() {
             firstRow.addView(dashboardActionCard("⌖", getString(R.string.navigation),
                 getString(R.string.navigation_hint)) {
                 launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
-            }, LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+            }, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
             firstRow.addView(dashboardActionCard("♫", getString(R.string.music),
                 getString(R.string.music_hint)) {
                 launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), getString(R.string.choose_music_app))
-            }, LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+            }, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
             val secondRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
             secondRow.addView(dashboardActionCard("☎", getString(R.string.phone),
                 getString(R.string.phone_hint)) { openPhone() },
-                LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+                LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
             secondRow.addView(dashboardActionCard("▦", getString(R.string.applications),
                 getString(R.string.apps_hint)) { showAppDrawer() },
-                LinearLayout.LayoutParams(0, dp(82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
+                LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
             actionRows.addView(firstRow)
             actionRows.addView(secondRow)
             widget.addView(actionRows, LinearLayout.LayoutParams(-1, -2))
@@ -295,7 +299,8 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 background = rounded(Color.rgb(12, 14, 17), 12, Color.rgb(70, 54, 39))
-                setPadding(dp(10), dp(8), dp(10), dp(8))
+                setPadding(dp(10), dp(if (compactDashboard) 6 else 8),
+                    dp(10), dp(if (compactDashboard) 6 else 8))
             }
             val audio = getSystemService(AUDIO_SERVICE) as AudioManager
             val maxVolume = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
@@ -329,11 +334,11 @@ class MainActivity : Activity() {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
                 }
-                row.addView(left, LinearLayout.LayoutParams(0, dp(92), 1f).apply {
+                row.addView(left, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 80 else 92), 1f).apply {
                     setMargins(dp(5), dp(5), dp(5), dp(5))
                 })
                 if (right != null) {
-                    row.addView(right, LinearLayout.LayoutParams(0, dp(92), 1f).apply {
+                    row.addView(right, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 80 else 92), 1f).apply {
                         setMargins(dp(5), dp(5), dp(5), dp(5))
                     })
                 }
@@ -462,7 +467,9 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams(0, -1, 1.35f))
         dock.addView(actionText("ᛒ  " + getString(R.string.bluetooth), Color.WHITE) { openBluetoothSettings() },
             LinearLayout.LayoutParams(0, -1, 1.2f))
-        root.addView(dock, LinearLayout.LayoutParams(-1, dp(48)).apply { setMargins(0, dp(8), 0, 0) })
+        root.addView(dock, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 44 else 48)).apply {
+            setMargins(0, dp(if (compactDashboard) 6 else 8), 0, 0)
+        })
         setContentView(root)
         loadSelectedLogo()
         applyImmersive()
@@ -501,6 +508,15 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
     }
+
+    private val dashboardWidthDp: Int
+        get() = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+
+    private val dashboardHeightDp: Int
+        get() = (resources.displayMetrics.heightPixels / resources.displayMetrics.density).toInt()
+
+    private val quickTileColumns: Int
+        get() = if (dashboardWidthDp >= 1100) 2 else 1
 
     private var dashboardMode: String = "home"
 
@@ -591,18 +607,27 @@ class MainActivity : Activity() {
         val container = tileContainer ?: return
         container.removeAllViews()
         val tiles = loadTiles()
-        tiles.chunked(2).forEach { pair ->
+        tiles.chunked(quickTileColumns).forEach { pair ->
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
             pair.forEach { tile -> row.addView(createTileView(tile)) }
-            if (pair.size == 1) row.addView(View(this), LinearLayout.LayoutParams(0, dp(112), 1f))
+            if (quickTileColumns == 2 && pair.size == 1) {
+                row.addView(View(this), LinearLayout.LayoutParams(0, dp(quickTileCardHeightDp + 8), 1f))
+            }
             container.addView(row)
         }
     }
 
+    private val quickTileCardHeightDp: Int
+        get() = if (dashboardHeightDp <= 500) 88 else 100
+
+    private val quickTileIconSizeDp: Int
+        get() = if (dashboardHeightDp <= 500) 42 else 48
+
     private fun createTileView(tile: HomeTile): View {
+        val iconSize = dp(quickTileIconSizeDp)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -612,7 +637,8 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(91, 74, 48))
             }
             elevation = dp(4).toFloat()
-            setPadding(dp(15), dp(12), dp(12), dp(12))
+            setPadding(dp(if (quickTileColumns == 1) 12 else 8), dp(8),
+                dp(if (quickTileColumns == 1) 10 else 8), dp(8))
             isClickable = true
             isFocusable = true
             setOnClickListener { launchTile(tile) }
@@ -676,7 +702,7 @@ class MainActivity : Activity() {
             background = rounded(Color.rgb(37, 35, 29), 11, Color.rgb(93, 76, 45))
         }
         val iconText = label(tile.icon, 25f, gold, true).apply { gravity = Gravity.CENTER }
-        iconFrame.addView(iconText, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+        iconFrame.addView(iconText, FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER))
         if (tile.customIconUri.isNotBlank()) {
             val customBitmap = try {
                 decodeTileIcon(Uri.parse(tile.customIconUri))
@@ -688,7 +714,7 @@ class MainActivity : Activity() {
                     scaleType = ImageView.ScaleType.CENTER_CROP
                     setImageBitmap(customBitmap)
                 }
-                iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                iconFrame.addView(iconImage, FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER))
                 iconText.visibility = View.GONE
             }
         } else if (tile.packageName.isNotBlank()) {
@@ -699,7 +725,7 @@ class MainActivity : Activity() {
                     setImageDrawable(appIcon)
                 }
                 iconFrame.removeAllViews()
-                iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                iconFrame.addView(iconImage, FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER))
             } catch (_: Exception) { }
         }
         card.addView(iconFrame)
@@ -720,6 +746,8 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(dp(6), 0, dp(4), 0)
             contentDescription = getString(R.string.edit_tile)
+            minWidth = dp(40)
+            minHeight = dp(44)
             isClickable = true
             setOnClickListener { showTileEditor(tile.id) }
         }
@@ -728,12 +756,15 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), 0, 0, 0)
-            addView(label(tile.title, 15f, Color.WHITE, true))
+            addView(label(tile.title, 15f, Color.WHITE, true).apply {
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+            })
             addView(label(if (tile.appLabel.isBlank()) getString(R.string.tap_to_assign) else tile.appLabel,
                 9f, muted, false).apply { setPadding(0, dp(4), 0, 0) })
         }
         card.addView(textColumn, LinearLayout.LayoutParams(0, -2, 1f))
-        card.layoutParams = LinearLayout.LayoutParams(0, dp(104), 1f).apply {
+        card.layoutParams = LinearLayout.LayoutParams(0, dp(quickTileCardHeightDp), 1f).apply {
             setMargins(dp(7), dp(7), dp(7), dp(7))
         }
         return card
@@ -1192,6 +1223,9 @@ class MainActivity : Activity() {
         typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER
         setPadding(dp(9), dp(9), dp(9), dp(9))
+        minWidth = dp(44)
+        minHeight = dp(44)
+        isFocusable = true
         isClickable = true
         setOnClickListener { action() }
     }
