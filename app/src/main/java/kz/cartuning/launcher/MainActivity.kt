@@ -828,15 +828,27 @@ class MainActivity : Activity() {
 
     private fun readTilePanels() {
         tilePanels.clear()
+        var removedUnavailableApps = false
         try {
+            val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val installedPackages = packageManager.queryIntentActivities(query, 0)
+                .filter { it.activityInfo.packageName != packageName }
+                .map { it.activityInfo.packageName }
+                .toSet()
             val json = JSONObject(prefs.getString("tile_panels", "{}") ?: "{}")
             val keys = json.keys()
             while (keys.hasNext()) {
                 val key = keys.next()
                 val array = json.optJSONArray(key) ?: JSONArray()
-                tilePanels[key] = MutableList(array.length()) { i -> array.getString(i) }
+                val savedPackages = MutableList(array.length()) { i -> array.getString(i) }
+                val availablePackages = savedPackages.filter { it in installedPackages }.distinct()
+                if (availablePackages.size != savedPackages.size) removedUnavailableApps = true
+                if (availablePackages.isNotEmpty()) tilePanels[key] = availablePackages.toMutableList()
             }
-        } catch (_: Exception) { tilePanels.clear() }
+            if (removedUnavailableApps) saveTilePanels()
+        } catch (_: Exception) {
+            tilePanels.clear()
+        }
     }
 
     private fun saveTilePanels() {
@@ -891,7 +903,13 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.additional_apps))
             .setItems(entries.map { it.first }.toTypedArray()) { _, which ->
-                packageManager.getLaunchIntentForPackage(entries[which].second)?.let { startActivity(it) }
+                val launchIntent = packageManager.getLaunchIntentForPackage(entries[which].second)
+                if (launchIntent != null) {
+                    try { startActivity(launchIntent) }
+                    catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+                } else {
+                    toast(getString(R.string.app_not_found))
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -989,6 +1007,9 @@ class MainActivity : Activity() {
         }
         tiles.removeAll { it.id == id }
         saveTiles(tiles)
+        readTilePanels()
+        tilePanels.remove(id)
+        saveTilePanels()
         rebuildTileGrid()
     }
 
