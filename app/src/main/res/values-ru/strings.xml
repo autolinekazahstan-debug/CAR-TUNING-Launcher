@@ -108,4 +108,9 @@
 <string name="media_play_pause">Воспроизвести или приостановить</string>
 <string name="media_next">Следующий трек</string>
 <string name="media_permission_prompt">Разрешите доступ к уведомлениям для поиска активного плеера</string>
+
+<string name="media_choose_player">Выбрать плеер</string>
+<string name="media_auto_player">Автоматически</string>
+<string name="media_player_choice">Плеер: %1$s ▾</string>
+<string name="media_no_compatible_players">Не найдено совместимых музыкальных приложений</string>
 </resources>
