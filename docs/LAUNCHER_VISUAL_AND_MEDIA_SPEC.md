@@ -46,8 +46,9 @@ Audit findings (source inspection):
 - The home dashboard is built as a single native View hierarchy, so the new background and vehicle should be layered behind the current controls without replacing existing tile/navigation behavior.
 
 ### Stage 2 — Visual foundation
-- [ ] Add a verified/licensed Almaty background asset and document its source/license.
-- [ ] Build a layered home-screen container that keeps background, selected vehicle, and controls independent.
+- [x] Add an original vector Almaty night background asset (`app/src/main/assets/almaty-night-background.svg`). It is project-authored artwork, not a photograph or licensed city photo.
+- [x] Connect the vector artwork as the home dashboard background with a dark-gradient fallback if SVG loading fails.
+- [ ] Refine the dashboard into a fully layered composition that keeps background, selected vehicle, and controls independent.
 - [ ] Preserve legibility and avoid expensive full-screen redraws.
 - [ ] Add dimension/ratio handling for common 9-inch 16:9 and 16:10 landscape displays.
 
@@ -70,7 +71,7 @@ Audit findings (source inspection):
 - [ ] Verify Yandex Music, Spotify, and YouTube Music behavior where installed; report app/device-specific gaps honestly.
 
 ### Stage 6 — Validation
-- [ ] Run resource parity, unit tests, lint/static checks, debug build, APK metadata/signature verification, and artifact inspection once the stage is ready.
+- [ ] Run resource parity, unit tests, lint/static checks, debug build, APK metadata/signature verification, and artifact inspection once the stage is ready. (Not run for this incremental asset/code commit.)
 - [ ] Test on actual head units for rendering performance, touch behavior, media-session integration, restart persistence, and app return behavior.
 - [ ] Do not merge the draft PR, modify `main`, or publish a release without explicit user approval.
 
