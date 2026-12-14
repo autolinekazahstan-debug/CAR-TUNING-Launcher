@@ -38,7 +38,7 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - App panels and quick-access sections are present in source; their real-device behavior still needs verification.
 - The active working branch already contains the car-brand logo picker and `app/src/main/assets/brands.json`; it is not necessary to merge the older `feature/car-brand-logo-picker` branch separately. Licensing, offline behavior, and failure handling still need review.
 - GitHub Actions run `49251079810` completed successfully for commit `3cb8119a4d0153e95095177a344f40f1853cf396` and produced artifact `car-tuning-kz-debug-apk` (about 968 KB). A later validation run `49356133497` also passed for commit `9a3f043b88727a39d3a890ada6ab1b0e8193b8a9`, including localization parity, APK build, signature verification, and artifact upload. These confirm CI build and artifact upload, not on-device quality.
-- Current default/Russian/Kazakh resource files each contain 87 unique string keys; a source-level parity check found no missing or extra keys.
+- Current default/Russian/Kazakh resource files each contain 88 unique string keys; a source-level parity check found no missing, extra, or duplicate keys.
 
 ## 4. Roadmap and acceptance criteria
 
