@@ -272,7 +272,7 @@ class MainActivity : Activity() {
         mediaProgressView = null
         mediaPreferredPlayerView = null
         dashboardMode = prefs.getString("dashboard_mode", dashboardMode) ?: "home"
-        val compactDashboard = dashboardHeightDp <= 500
+        val compactDashboard = DashboardLayoutRules.isCompact(dashboardWidthDp, dashboardHeightDp)
         val root = FrameLayout(this).apply {
             background = createDashboardBackground()
         }
@@ -611,9 +611,14 @@ class MainActivity : Activity() {
 
                 }
             }
-            widget.addView(modeRows, LinearLayout.LayoutParams(-1, 0, 1f))
+            widget.addView(modeRows, LinearLayout.LayoutParams(-1, -2))
         }
-        center.addView(widget, LinearLayout.LayoutParams(-1, 0, 1f))
+        val widgetScroll = ScrollView(this).apply {
+            isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            addView(widget, FrameLayout.LayoutParams(-1, -2))
+        }
+        center.addView(widgetScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         main.addView(center, LinearLayout.LayoutParams(0, -1, 1.42f))
 
         val right = LinearLayout(this).apply {
