@@ -1116,7 +1116,9 @@ class MainActivity : Activity() {
                     contentResolver.openInputStream(Uri.parse(customUri)).use { input -> BitmapFactory.decodeStream(input) }
                 } else {
                     val cache = File(cacheDir, "brand_" + filename!!.replace(Regex("[^A-Za-z0-9]"), "_") + ".png")
-                    if (cache.exists()) BitmapFactory.decodeFile(cache.absolutePath) else {
+                    val cachedBitmap = if (cache.exists()) BitmapFactory.decodeFile(cache.absolutePath) else null
+                    if (cachedBitmap != null) cachedBitmap else {
+                        if (cache.exists()) cache.delete()
                         val connection = (URL("https://cdn.jsdelivr.net/gh/vehiclespecs/brand-logos@main/" + filename)
                             .openConnection() as HttpURLConnection).apply { connectTimeout = 9000; readTimeout = 12000 }
                         try {
@@ -1127,7 +1129,11 @@ class MainActivity : Activity() {
                                     val picture = svg.renderToPicture(256, 256)
                                     Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).also { bmp -> Canvas(bmp).drawPicture(picture) }
                                 } else BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                                decoded?.let { bmp -> cache.outputStream().use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 100, out) } }
+                                try {
+                                    decoded?.let { bmp -> cache.outputStream().use { out -> bmp.compress(Bitmap.CompressFormat.PNG, 100, out) } }
+                                } catch (_: Exception) {
+                                    // A cache write failure must not hide a successfully decoded logo.
+                                }
                                 decoded
                             }
                         } finally { connection.disconnect() }
