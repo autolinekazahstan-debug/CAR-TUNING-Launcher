@@ -65,6 +65,7 @@ internal class VoiceModelManager(
             loadedModel?.takeIf { loadedLanguage == language }
         }
         if (existing != null) {
+            synchronized(this) { activeCancellation?.set(true); activeCancellation = null }
             mainHandler.post {
                 onProgress(100)
                 onReady(existing)
@@ -78,7 +79,6 @@ internal class VoiceModelManager(
             activeCancellation = cancellation
         }
         executor.execute {
-            var model: Model? = null
             try {
                 val info = VoiceModelCatalog.info(language)
                 val modelDirectory = File(modelsRoot, info.modelDirectoryName)
@@ -117,7 +117,6 @@ internal class VoiceModelManager(
                 }
             } catch (error: Exception) {
                 if (!cancellation.get()) mainHandler.post { onError(error) }
-                model?.close()
             } finally {
                 synchronized(this) {
                     if (activeCancellation === cancellation) activeCancellation = null
