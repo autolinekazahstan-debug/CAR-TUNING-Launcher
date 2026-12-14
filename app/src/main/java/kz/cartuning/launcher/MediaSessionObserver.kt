@@ -121,8 +121,8 @@ class MediaSessionObserver(
         if (snapshot?.canSkipNext == true) controller?.transportControls?.skipToNext()
     }
 
-    fun openPlayer() {
-        val packageName = snapshot?.packageName ?: return
+    fun openPlayer(preferredPackageName: String? = null) {
+        val packageName = snapshot?.packageName ?: preferredPackageName ?: return
         val launchIntent: Intent = appContext.packageManager.getLaunchIntentForPackage(packageName) ?: return
         launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         appContext.startActivity(launchIntent)
