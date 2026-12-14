@@ -52,4 +52,10 @@
     <string name="edit_tile">Настроить плитку</string>
     <string name="panel_limit">В одну дополнительную панель можно добавить не более 23 приложений.</string>
     <string name="quick_access_title">БЫСТРЫЙ ДОСТУП</string>
+    <string name="home">Главная</string>
+    <string name="settings">Настройки</string>
+    <string name="open_navigation">Открыть навигатор</string>
+    <string name="choose_music_app">Выбрать музыкальное приложение</string>
+    <string name="open_phone">Открыть телефон</string>
+    <string name="voice_assistant">Голосовой помощник</string>
 </resources>
