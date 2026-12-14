@@ -135,7 +135,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [x] Add saved dashboard profiles “Город”, “Трасса”, and “Медиа”. Each profile stores its own tile arrangement, additional tile panels, selected player preference, and music-widget visibility. Legacy tile/player settings migrate into “Город”; switching profiles preserves the other profiles.
 - [x] Add a theme/background library with user-selected local images, safe downsampling, and a readable graphite overlay. Keep the Almaty night artwork as the default; allow restoring it at any time.
 - [x] Add automatic day/night styling using the device's local hour (day 07:00–18:59) with manual Auto / Day / Night override. Re-evaluates on activity resume.
-- [ ] Add an optional compact parking marker using a user-initiated GPS save action. Show timestamp and location accuracy when available; do not silently track trips or collect location in the background.
+- [x] Add an optional compact parking marker using a user-initiated single location fix. Supports fine/GPS and approximate/network fallback, shows save time and accuracy when available, opens the location in a maps app, and stores only the latest marker. No background location permission or trip tracking. Unit tests and CI build pass; real-head-unit GPS/permission behavior remains to be checked.
 - [ ] Keep the clock, media widget, 2GIS HUD, and editable tiles responsive across 16:9/16:10 displays and low-memory devices.
 
 ### Phase H — Diagnostics, quick actions, and voice
