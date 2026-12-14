@@ -114,37 +114,50 @@ class MainActivity : Activity() {
         resources.updateConfiguration(config, resources.displayMetrics)
     }
 
+    private fun defaultTiles() = mutableListOf(
+        HomeTile("nav", getString(R.string.navigation), icon = "⌖"),
+        HomeTile("music", getString(R.string.music), icon = "♫"),
+        HomeTile("phone", getString(R.string.phone), icon = "☎"),
+        HomeTile("apps", getString(R.string.applications), icon = "▦")
+    )
+
     private fun loadTiles(): MutableList<HomeTile> {
         val raw = prefs.getString("home_tiles", null)
-        if (raw.isNullOrBlank()) {
-            return mutableListOf(
-                HomeTile("nav", getString(R.string.navigation), icon = "⌖"),
-                HomeTile("music", getString(R.string.music), icon = "♫"),
-                HomeTile("phone", getString(R.string.phone), icon = "☎"),
-                HomeTile("apps", getString(R.string.applications), icon = "▦")
-            )
-        }
+        if (raw.isNullOrBlank()) return defaultTiles()
         return try {
             val array = JSONArray(raw)
-            MutableList(array.length()) { i ->
-                val item = array.getJSONObject(i)
-                HomeTile(
-                    item.optString("id", "tile_$i"),
-                    item.optString("title", getString(R.string.applications)),
-                    item.optString("packageName"),
-                    item.optString("className"),
-                    item.optString("appLabel"),
-                    item.optString("icon", "▦"),
-                    item.optString("customIconUri")
-                )
+            val result = mutableListOf<HomeTile>()
+            val usedIds = mutableSetOf<String>()
+            for (index in 0 until array.length()) {
+                if (result.size >= 24) break
+                val item = array.optJSONObject(index) ?: continue
+                var id = item.optString("id", "tile_$index").trim()
+                if (id.isBlank() || id in usedIds) {
+                    id = "tile_$index"
+                    var suffix = 1
+                    while (id in usedIds) {
+                        id = "tile_${index}_${suffix++}"
+                    }
+                }
+                usedIds.add(id)
+                val title = item.optString("title", getString(R.string.applications))
+                    .trim().ifBlank { getString(R.string.applications) }
+                val packageName = item.optString("packageName").trim()
+                val className = item.optString("className").trim()
+                val appLabel = if (packageName.isBlank()) "" else item.optString("appLabel").trim()
+                result.add(HomeTile(
+                    id,
+                    title,
+                    packageName,
+                    if (packageName.isBlank()) "" else className,
+                    appLabel,
+                    item.optString("icon", "▦").ifBlank { "▦" },
+                    item.optString("customIconUri").trim()
+                ))
             }
+            if (result.isEmpty()) defaultTiles() else result
         } catch (_: Exception) {
-            mutableListOf(
-                HomeTile("nav", getString(R.string.navigation), icon = "⌖"),
-                HomeTile("music", getString(R.string.music), icon = "♫"),
-                HomeTile("phone", getString(R.string.phone), icon = "☎"),
-                HomeTile("apps", getString(R.string.applications), icon = "▦")
-            )
+            defaultTiles()
         }
     }
 
@@ -557,6 +570,7 @@ class MainActivity : Activity() {
         val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val apps = packageManager.queryIntentActivities(query, 0)
             .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
         if (apps.isEmpty()) { toast(getString(R.string.no_apps_found)); return }
         val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
@@ -694,17 +708,18 @@ class MainActivity : Activity() {
         val iconText = label(tile.icon, 25f, gold, true).apply { gravity = Gravity.CENTER }
         iconFrame.addView(iconText, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
         if (tile.customIconUri.isNotBlank()) {
-            try {
+            val customBitmap = try {
+                contentResolver.openInputStream(Uri.parse(tile.customIconUri))?.use { BitmapFactory.decodeStream(it) }
+            } catch (_: Exception) {
+                null
+            }
+            if (customBitmap != null) {
                 val iconImage = ImageView(this).apply {
                     scaleType = ImageView.ScaleType.CENTER_CROP
-                    setImageURI(Uri.parse(tile.customIconUri))
+                    setImageBitmap(customBitmap)
                 }
-                if (iconImage.drawable != null) {
-                    iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
-                    iconText.visibility = View.GONE
-                }
-            } catch (_: Exception) {
-                // Keep the built-in icon visible if the selected image is no longer readable.
+                iconFrame.addView(iconImage, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.CENTER))
+                iconText.visibility = View.GONE
             }
         } else if (tile.packageName.isNotBlank()) {
             try {
@@ -755,15 +770,19 @@ class MainActivity : Activity() {
     }
 
     private fun launchTile(tile: HomeTile) {
-        if (tile.packageName.isBlank() || tile.className.isBlank()) {
+        if (tile.packageName.isBlank()) {
             showTileEditor(tile.id)
             return
         }
         try {
-            startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                .setClassName(tile.packageName, tile.className))
+            val launchIntent = packageManager.getLaunchIntentForPackage(tile.packageName)
+            if (launchIntent == null) {
+                toast(getString(R.string.app_not_found))
+            } else {
+                startActivity(launchIntent)
+            }
         } catch (_: Exception) {
-            Toast.makeText(this, getString(R.string.app_not_found), Toast.LENGTH_SHORT).show()
+            toast(getString(R.string.app_not_found))
         }
     }
 
@@ -773,7 +792,8 @@ class MainActivity : Activity() {
             toast(getString(R.string.tile_limit))
             return
         }
-        val id = "custom_" + System.currentTimeMillis().toString()
+        var id = "custom_" + System.currentTimeMillis().toString()
+        while (tiles.any { it.id == id }) id += "_"
         tiles.add(HomeTile(id, getString(R.string.new_tile)))
         saveTiles(tiles)
         rebuildTileGrid()
@@ -863,6 +883,7 @@ class MainActivity : Activity() {
         val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val apps = packageManager.queryIntentActivities(query, 0)
             .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
         if (apps.isEmpty()) { toast(getString(R.string.no_apps_found)); return }
         readTilePanels()
@@ -919,6 +940,7 @@ class MainActivity : Activity() {
         val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
         val apps = packageManager.queryIntentActivities(query, 0)
             .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
             .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
         if (apps.isEmpty()) {
             toast(getString(R.string.no_apps_found))
