@@ -49,7 +49,8 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [ ] Verify APK installs and launches on Android 8, 10, 12, 13 and 15 devices/emulators where available.
 - [ ] Verify the system Home-app chooser and default-launcher persistence after reboot.
 - [x] Extract pure tile normalization, ordering, and ID-generation rules into a testable Kotlin component; add JUnit regression cases for duplicate IDs, blank metadata, the 24-tile cap, empty-state fallback, ID collisions, and ordering.
-- [ ] Run the new unit tests in the final release-gate workflow and add coverage for Android-backed persistence and app resolution where practical.
+- [x] Add six JUnit regression cases covering normalization, duplicate IDs, blank app metadata, tile-count limits, fallback state, generated-ID collisions, and ordering.
+- [ ] Run the new JUnit tests in the final release-gate workflow and add coverage for Android-backed persistence and app resolution where practical.
 
 ### Phase B — Home screen and customization
 - [x] Main dashboard and primary navigation sections.
@@ -70,8 +71,9 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 
 ### Phase C — Brand identity and visual polish
 - [x] Confirm the brand-picker code and `brands.json` catalog are already present in the active branch; no risky branch merge is required.
-- [ ] Review catalog attribution, image loading failures, caching, and offline fallback.
-- [ ] Confirm logo catalog attribution, licensing notes, image loading failures, caching, and offline fallback.
+- [x] Document the catalog source, MIT-licensed catalog metadata, trademark ownership of individual logo artwork, and non-affiliation notice in `NOTICE-CAR-BRAND-LOGOS.md`.
+- [x] Recover from an unreadable cached bitmap by deleting the bad cache entry and retrying the selected logo download; a cache-write failure no longer discards a successfully decoded logo.
+- [ ] Verify selected-logo download, valid cache reuse, corrupt-cache recovery, and offline text fallback on real devices.
 - [ ] Final visual pass against the approved graphite / restrained red / metallic gold direction.
 - [ ] Check contrast, font sizes, clipping, scrolling, and landscape/portrait behavior.
 
