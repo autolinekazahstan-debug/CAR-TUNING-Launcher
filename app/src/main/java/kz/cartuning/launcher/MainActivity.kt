@@ -61,6 +61,8 @@ class MainActivity : Activity() {
     private var logoView: ImageView? = null
     private var vehicleLayerView: ImageView? = null
     private var vehicleImageLoadToken = 0
+    private var backgroundImageLayerView: ImageView? = null
+    private var backgroundImageLoadToken = 0
     private var mediaObserver: MediaSessionObserver? = null
     private var mediaTitleView: TextView? = null
     private var mediaArtistView: TextView? = null
@@ -76,6 +78,7 @@ class MainActivity : Activity() {
     private val chooseLogoRequest = 4102
     private val chooseTileIconRequest = 4103
     private val chooseVehicleImageRequest = 4104
+    private val chooseBackgroundImageRequest = 4105
     private var editingTileId: String? = null
     private var pendingNewTileId: String? = null
     private val tilePanels = mutableMapOf<String, MutableList<String>>()
@@ -231,6 +234,13 @@ class MainActivity : Activity() {
         val root = FrameLayout(this).apply {
             background = createDashboardBackground()
         }
+        backgroundImageLayerView = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            isClickable = false
+            isFocusable = false
+            visibility = View.GONE
+        }
+        root.addView(backgroundImageLayerView, FrameLayout.LayoutParams(-1, -1))
         // Keep the vehicle as an independent transparent foreground layer.
         // It stays hidden until an exact, verified vehicle asset is selected.
         vehicleLayerView = ImageView(this).apply {
@@ -528,12 +538,14 @@ class MainActivity : Activity() {
                         dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() }
                     )
                     addModeRow(
-                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() },
-                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() }
+                        dashboardActionCard("▧", getString(R.string.dashboard_background), getString(R.string.dashboard_background_hint)) { showBackgroundOptions() },
+                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() }
                     )
                     addModeRow(
+                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() },
                         dashboardActionCard("⌂", getString(R.string.home), getString(R.string.return_home)) { setDashboardMode("home") }
                     )
+
                 }
             }
             widget.addView(modeRows, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -591,6 +603,7 @@ class MainActivity : Activity() {
         })
         setContentView(root)
         loadSelectedLogo()
+        loadSelectedBackgroundImage()
         loadSelectedVehicleImage()
         applyImmersive()
     }
@@ -1576,6 +1589,80 @@ class MainActivity : Activity() {
     }
 
 
+
+    private fun showBackgroundOptions() {
+        val options = arrayOf(
+            getString(R.string.background_choose_image),
+            getString(R.string.background_restore_default)
+        )
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.dashboard_background))
+            .setItems(options) { _, which ->
+                if (which == 0) {
+                    openBackgroundImagePicker()
+                } else {
+                    prefs.edit().remove("dashboard_background_uri").apply()
+                    backgroundImageLoadToken++
+                    renderHome()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openBackgroundImagePicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        try { startActivityForResult(intent, chooseBackgroundImageRequest) }
+        catch (_: Exception) { toast(getString(R.string.logo_picker_unavailable)) }
+    }
+
+    private fun loadSelectedBackgroundImage() {
+        val image = backgroundImageLayerView ?: return
+        val uriText = prefs.getString("dashboard_background_uri", null)
+        if (uriText.isNullOrBlank()) {
+            image.setImageDrawable(null)
+            image.visibility = View.GONE
+            return
+        }
+        val token = ++backgroundImageLoadToken
+        io.execute {
+            val bitmap = try {
+                val uri = Uri.parse(uriText)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri).use { input ->
+                    if (input != null) BitmapFactory.decodeStream(input, null, bounds)
+                }
+                var sample = 1
+                while (bounds.outWidth / sample > 1920 || bounds.outHeight / sample > 1200) {
+                    sample *= 2
+                }
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+                contentResolver.openInputStream(uri).use { input ->
+                    if (input != null) BitmapFactory.decodeStream(input, null, options) else null
+                }
+            } catch (_: Exception) { null }
+            mainHandler.post {
+                if (token != backgroundImageLoadToken || isFinishing) return@post
+                if (bitmap != null) {
+                    image.setImageBitmap(bitmap)
+                    image.setColorFilter(Color.argb(72, 0, 0, 0), android.graphics.PorterDuff.Mode.SRC_ATOP)
+                    image.visibility = View.VISIBLE
+                } else {
+                    image.setImageDrawable(null)
+                    image.visibility = View.GONE
+                    toast(getString(R.string.background_load_failed))
+                }
+            }
+        }
+    }
+
     private fun showVehicleGarage() {
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1770,7 +1857,10 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
-        if (requestCode == chooseVehicleImageRequest) {
+        if (requestCode == chooseBackgroundImageRequest) {
+            prefs.edit().putString("dashboard_background_uri", uri.toString()).apply()
+            renderHome()
+        } else if (requestCode == chooseVehicleImageRequest) {
             prefs.edit().putString("vehicle_image_uri", uri.toString()).apply()
             loadSelectedVehicleImage()
         } else if (requestCode == chooseLogoRequest) {
