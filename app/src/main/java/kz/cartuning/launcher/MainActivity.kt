@@ -63,6 +63,7 @@ class MainActivity : Activity() {
     private var vehicleImageLoadToken = 0
     private var backgroundImageLayerView: ImageView? = null
     private var backgroundImageLoadToken = 0
+    private var renderedDayAppearance: Boolean? = null
     private var mediaObserver: MediaSessionObserver? = null
     private var mediaTitleView: TextView? = null
     private var mediaArtistView: TextView? = null
@@ -122,6 +123,9 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        if (renderedDayAppearance != null && renderedDayAppearance != isDayAppearance()) {
+            renderHome()
+        }
         refreshNavigationHud()
         if (mediaObserver == null) {
             mediaObserver = MediaSessionObserver(this) { snapshot, artwork ->
@@ -221,6 +225,7 @@ class MainActivity : Activity() {
     }
 
     private fun renderHome() {
+        renderedDayAppearance = isDayAppearance()
         mediaTitleView = null
         mediaArtistView = null
         mediaArtworkView = null
@@ -241,6 +246,15 @@ class MainActivity : Activity() {
             visibility = View.GONE
         }
         root.addView(backgroundImageLayerView, FrameLayout.LayoutParams(-1, -1))
+        val backgroundOverlay = View(this).apply {
+            setBackgroundColor(Color.argb(ThemeModeRules.overlayAlpha(
+                prefs.getString("theme_mode", ThemeModeRules.AUTO),
+                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            ), 0, 0, 0))
+            isClickable = false
+            isFocusable = false
+        }
+        root.addView(backgroundOverlay, FrameLayout.LayoutParams(-1, -1))
         // Keep the vehicle as an independent transparent foreground layer.
         // It stays hidden until an exact, verified vehicle asset is selected.
         vehicleLayerView = ImageView(this).apply {
@@ -538,10 +552,13 @@ class MainActivity : Activity() {
                     )
                     addModeRow(
                         dashboardActionCard("▧", getString(R.string.dashboard_background), getString(R.string.dashboard_background_hint)) { showBackgroundOptions() },
-                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() }
+                        dashboardActionCard("☼", getString(R.string.theme_mode), themeModeSummary()) { showThemeModePicker() }
                     )
                     addModeRow(
-                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() },
+                        dashboardActionCard("↱", getString(R.string.nav_hud_title), getString(R.string.nav_hud_setup_hint)) { openNavigationHudSettings() },
+                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() }
+                    )
+                    addModeRow(
                         dashboardActionCard("⌂", getString(R.string.home), getString(R.string.return_home)) { setDashboardMode("home") }
                     )
 
@@ -773,7 +790,8 @@ class MainActivity : Activity() {
 
     private fun createDashboardBackground(): Drawable {
         return try {
-            val svg = SVG.getFromAsset(assets, "almaty-night-background.svg")
+            val backgroundAsset = if (isDayAppearance()) "almaty-day-background.svg" else "almaty-night-background.svg"
+            val svg = SVG.getFromAsset(assets, backgroundAsset)
             val picture = svg.renderToPicture()
             val bitmap = Bitmap.createBitmap(
                 picture.width.coerceAtLeast(1),
@@ -1589,6 +1607,41 @@ class MainActivity : Activity() {
 
 
 
+
+    private fun isDayAppearance(): Boolean = ThemeModeRules.isDay(
+        prefs.getString("theme_mode", ThemeModeRules.AUTO),
+        java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+    )
+
+    private fun themeModeSummary(): String = when (
+        ThemeModeRules.normalize(prefs.getString("theme_mode", ThemeModeRules.AUTO))
+    ) {
+        ThemeModeRules.DAY -> getString(R.string.theme_day)
+        ThemeModeRules.NIGHT -> getString(R.string.theme_night)
+        else -> getString(R.string.theme_auto)
+    }
+
+    private fun showThemeModePicker() {
+        val values = arrayOf(ThemeModeRules.AUTO, ThemeModeRules.DAY, ThemeModeRules.NIGHT)
+        val labels = arrayOf(
+            getString(R.string.theme_auto),
+            getString(R.string.theme_day),
+            getString(R.string.theme_night)
+        )
+        val selected = values.indexOf(ThemeModeRules.normalize(prefs.getString("theme_mode", ThemeModeRules.AUTO)))
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.theme_mode))
+            .setSingleChoiceItems(labels, selected) { dialog, which ->
+                val mode = values.getOrNull(which) ?: return@setSingleChoiceItems
+                prefs.edit().putString("theme_mode", mode).apply()
+                dialog.dismiss()
+                renderHome()
+                toast(getString(R.string.theme_mode_saved))
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun showBackgroundOptions() {
         val options = arrayOf(
             getString(R.string.background_choose_image),
@@ -1651,7 +1704,7 @@ class MainActivity : Activity() {
                 if (token != backgroundImageLoadToken || isFinishing) return@post
                 if (bitmap != null) {
                     image.setImageBitmap(bitmap)
-                    image.setColorFilter(Color.argb(72, 0, 0, 0), android.graphics.PorterDuff.Mode.SRC_ATOP)
+                    image.clearColorFilter()
                     image.visibility = View.VISIBLE
                 } else {
                     image.setImageDrawable(null)
