@@ -45,7 +45,7 @@ class MediaSessionObserver(
         }
     }
 
-    fun refresh() {
+    fun refresh(preferredPackageName: String? = null) {
         val sessions = try {
             manager.getActiveSessions(ComponentName(appContext, NavigationNotificationListener::class.java))
         } catch (_: SecurityException) {
@@ -56,7 +56,15 @@ class MediaSessionObserver(
             return
         }
 
-        val selected = sessions.firstOrNull {
+        // Respect the user's preferred player when it has an active media session.
+        // Otherwise follow the currently playing session, then the most recent available one.
+        val preferredSession = preferredPackageName?.let { preferred ->
+            sessions.firstOrNull { session ->
+                session.packageName == preferred &&
+                    (session.playbackState != null || session.metadata != null)
+            }
+        }
+        val selected = preferredSession ?: sessions.firstOrNull {
             it.playbackState?.state == PlaybackState.STATE_PLAYING
         } ?: sessions.firstOrNull {
             it.metadata != null || it.playbackState != null
