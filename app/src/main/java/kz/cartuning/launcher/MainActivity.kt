@@ -237,6 +237,11 @@ class MainActivity : Activity() {
         ready.addView(label("  " + getString(R.string.system_ready), 10f, Color.rgb(178, 211, 190), true))
         left.addView(ready)
         root.addView(left, LinearLayout.LayoutParams(0, -1, 1.02f))
+        val separator = View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(Color.TRANSPARENT, Color.rgb(142, 48, 42), gold, Color.TRANSPARENT))
+        }
+        root.addView(separator, LinearLayout.LayoutParams(dp(1), dp(280)))
 
         val right = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -247,6 +252,10 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
         }
         tileContainer = tileGrid
+        right.addView(label(getString(R.string.quick_access_title), 10f, gold, true).apply {
+            letterSpacing = 0.2f
+            setPadding(0, 0, 0, dp(3))
+        })
         rebuildTileGrid()
         right.addView(tileGrid)
         val controls = LinearLayout(this).apply {
@@ -285,7 +294,12 @@ class MainActivity : Activity() {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(panel, 15, Color.rgb(55, 60, 68))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(35, 36, 40), Color.rgb(17, 19, 22))).apply {
+                cornerRadius = dp(15).toFloat()
+                setStroke(dp(1), Color.rgb(91, 74, 48))
+            }
+            elevation = dp(4).toFloat()
             setPadding(dp(15), dp(12), dp(12), dp(12))
             isClickable = true
             isFocusable = true
