@@ -62,10 +62,12 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Remove uninstalled applications from saved shortcut panels and show a clear fallback if a panel app cannot be launched.
 - [x] Discard a newly created, still-unconfigured tile when the editor is cancelled or dismissed.
 - [x] Resolve assigned apps by package launch intent so stale activity class names do not block launch after an app update.
+- [x] Use one guarded package-launch helper across shortcut tiles, app panels, and app selection; count unique installed packages rather than launcher activities.
 - [x] Prune removed-tile entries, blank package values, duplicate packages, and uninstalled apps from persisted shortcut panels.
 - [ ] Review every remaining editor path for cancellation, invalid/unavailable app targets, and persistence after process restart.
 - [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
-- [x] Match the default, Russian, and Kazakh string-resource key sets and replace the reviewed hard-coded section labels with localized resources.
+- [x] Match the default, Russian, and Kazakh string-resource key sets; use Russian as the safe default fallback and keep the Kazakh resource set fully translated.
+- [x] Replace the reviewed hard-coded section labels and app-picker titles with localized resources.
 - [x] Add a CI validation script that rejects missing or duplicate string keys in Russian/Kazakh resources.
 - [x] Extend the resource sets to 87 matching keys and localize the remaining reviewed action-picker titles, vehicle label, and Bluetooth hint.
 - [ ] Audit all remaining user-visible text and accessibility labels on-device for natural language and clipping.
