@@ -99,4 +99,5 @@
 <string name="nav_hud_permission_message">2GIS навигациялық нұсқауларын оқу үшін CAR TUNING KZ қолданбасына хабарландыруларға қол жеткізуге рұқсат беріңіз. Тек бағыт пен қашықтық сақталады. Егер 2GIS манёврді хабарландыруда бермесе, көрсеткі шықпайды.</string>
 <string name="nav_hud_enabled_message">Қол жеткізу қосылған. 2GIS қолданбасында бағытты бастап, басты экранға оралыңыз. Нұсқау 2GIS манёвр туралы хабарландыру жібергенде ғана көрсетіледі.</string>
 <string name="nav_hud_open_settings">Қол жеткізу параметрлерін ашу</string>
+    <string name="vehicle_layer_description">Таңдалған көлік кескінінің қабаты</string>
 </resources>
