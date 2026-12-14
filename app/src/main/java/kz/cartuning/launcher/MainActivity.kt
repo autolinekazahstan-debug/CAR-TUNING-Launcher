@@ -2121,6 +2121,7 @@ class MainActivity : Activity() {
     private fun createParkingMarkerView(): View? {
         val latitude = prefs.getString("parking_lat", null)?.toDoubleOrNull() ?: return null
         val longitude = prefs.getString("parking_lon", null)?.toDoubleOrNull() ?: return null
+        if (!ParkingMarkerRules.validCoordinates(latitude, longitude)) return null
         val savedAt = prefs.getLong("parking_saved_at", 0L)
         val time = SimpleDateFormat("HH:mm · dd.MM", Locale.getDefault()).format(Date(savedAt))
         val accuracy = ParkingMarkerRules.accuracyMeters(prefs.getFloat("parking_accuracy", -1f))
@@ -2137,7 +2138,8 @@ class MainActivity : Activity() {
     private fun openSavedParkingLocation() {
         val latitude = prefs.getString("parking_lat", null)?.toDoubleOrNull()
         val longitude = prefs.getString("parking_lon", null)?.toDoubleOrNull()
-        if (latitude == null || longitude == null) {
+        if (latitude == null || longitude == null ||
+            !ParkingMarkerRules.validCoordinates(latitude, longitude)) {
             toast(getString(R.string.parking_not_saved))
             return
         }
