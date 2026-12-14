@@ -40,7 +40,7 @@
     <string name="move_tile_down">Переместить вправо / вниз</string>
     <string name="remove_tile">Удалить плитку</string>
     <string name="new_tile">Новая кнопка</string>
-    <string name="tile_limit">В этой раскладке можно добавить не более 8 плиток.</string>
+    <string name="tile_limit">В этой раскладке можно добавить до 24 быстрых кнопок.</string>
     <string name="reset_tiles">Сбросить главный экран</string>
     <string name="reset_tiles_confirm">Вернуть исходные четыре плитки?</string>
     <string name="keep_one_tile">Нужно оставить хотя бы одну плитку.</string>
