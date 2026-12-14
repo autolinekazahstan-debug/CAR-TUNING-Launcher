@@ -81,4 +81,9 @@
     <string name="android_system_settings">Жүйе баптаулары</string>
     <string name="return_home">Басты панельге оралу</string>
     <string name="bluetooth">Bluetooth</string>
+    <string name="vehicle_label">СІЗДІҢ КӨЛІГІҢІЗ · %1$s</string>
+    <string name="choose_navigation_app">Навигаторды таңдау</string>
+    <string name="choose_maps_app">Карталарды таңдау</string>
+    <string name="choose_player_app">Музыка ойнатқышын таңдау</string>
+    <string name="bluetooth_devices_hint">Құрылғылар мен қосылымдар</string>
 </resources>
