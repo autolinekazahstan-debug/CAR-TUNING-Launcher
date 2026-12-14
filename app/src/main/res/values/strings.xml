@@ -40,7 +40,7 @@
     <string name="move_tile_down">Move right / down</string>
     <string name="remove_tile">Remove tile</string>
     <string name="new_tile">New shortcut</string>
-    <string name="tile_limit">You can add up to 8 tiles in this layout.</string>
+    <string name="tile_limit">You can add up to 24 quick buttons in this layout.</string>
     <string name="reset_tiles">Reset home screen</string>
     <string name="reset_tiles_confirm">Restore the default four shortcuts?</string>
     <string name="keep_one_tile">At least one tile must remain.</string>
