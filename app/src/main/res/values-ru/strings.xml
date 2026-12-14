@@ -86,4 +86,5 @@
     <string name="choose_maps_app">Выбрать карты</string>
     <string name="choose_player_app">Выбрать плеер</string>
     <string name="bluetooth_devices_hint">Устройства и соединения</string>
+    <string name="search_apps">Поиск приложений</string>
 </resources>
