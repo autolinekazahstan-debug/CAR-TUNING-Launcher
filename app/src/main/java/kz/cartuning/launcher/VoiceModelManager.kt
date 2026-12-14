@@ -67,8 +67,11 @@ internal class VoiceModelManager(
         if (existing != null) {
             synchronized(this) { activeCancellation?.set(true); activeCancellation = null }
             mainHandler.post {
-                onProgress(100)
-                onReady(existing)
+                val stillLoaded = synchronized(this) { loadedModel === existing && loadedLanguage == language }
+                if (stillLoaded) {
+                    onProgress(100)
+                    onReady(existing)
+                }
             }
             return
         }
