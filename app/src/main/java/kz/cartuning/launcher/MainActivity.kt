@@ -68,6 +68,7 @@ class MainActivity : Activity() {
     private var mediaPreviousView: TextView? = null
     private var mediaNextView: TextView? = null
     private var mediaProgressView: ProgressBar? = null
+    private var mediaPreferredPlayerView: TextView? = null
     private var logoFallback: TextView? = null
     private var tileContainer: LinearLayout? = null
     private var navigationHudContainer: LinearLayout? = null
@@ -573,8 +574,11 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                if (hasNotificationListenerAccess()) mediaObserver?.openPlayer()
-                else openMediaAccessSettings()
+                if (hasNotificationListenerAccess()) {
+                    mediaObserver?.openPlayer(prefs.getString("preferred_music_package", null))
+                } else {
+                    openMediaAccessSettings()
+                }
             }
         }
         val row = LinearLayout(this).apply {
@@ -625,6 +629,16 @@ class MainActivity : Activity() {
         card.addView(mediaProgressView, LinearLayout.LayoutParams(-1, dp(3)).apply {
             setMargins(dp(50), dp(3), dp(2), 0)
         })
+        mediaPreferredPlayerView = label("", 9f, gold, true).apply {
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(4), dp(8), dp(4))
+            minHeight = dp(32)
+            isClickable = true
+            isFocusable = true
+            contentDescription = getString(R.string.media_choose_player)
+            setOnClickListener { choosePreferredMusicPlayer() }
+        }
+        card.addView(mediaPreferredPlayerView, LinearLayout.LayoutParams(-1, dp(34)))
         updateMediaWidget(null, null)
         return card
     }
@@ -643,6 +657,7 @@ class MainActivity : Activity() {
         if (artwork != null) mediaArtworkView?.setImageBitmap(artwork)
         else mediaArtworkView?.setImageResource(android.R.drawable.ic_media_play)
         mediaProgressView?.progress = MediaSessionPresentation.progressPercent(snapshot)
+        updatePreferredPlayerLabel()
         mediaPreviousView?.isEnabled = snapshot?.canSkipPrevious == true
         mediaNextView?.isEnabled = snapshot?.canSkipNext == true
         mediaPlayPauseView?.isEnabled = snapshot?.canPlayPause == true
@@ -652,6 +667,49 @@ class MainActivity : Activity() {
         mediaPreviousView?.setTextColor(if (snapshot?.canSkipPrevious == true) Color.WHITE else muted)
         mediaNextView?.setTextColor(if (snapshot?.canSkipNext == true) Color.WHITE else muted)
         mediaPlayPauseView?.setTextColor(if (snapshot?.canPlayPause == true) enabledColor else muted)
+    }
+
+
+    private fun choosePreferredMusicPlayer() {
+        val launchIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val installed = packageManager.queryIntentActivities(launchIntent, 0).mapNotNull { info ->
+            val packageName = info.activityInfo?.packageName ?: return@mapNotNull null
+            if (packageManager.getLaunchIntentForPackage(packageName) == null) return@mapNotNull null
+            MusicPlayerCandidate(packageName, info.loadLabel(packageManager).toString())
+        }
+        val candidates = MusicPlayerCatalog.filter(installed)
+        if (candidates.isEmpty()) {
+            toast(getString(R.string.media_no_compatible_players))
+            return
+        }
+
+        val labels = arrayOf(getString(R.string.media_auto_player)) + candidates.map { it.label }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.media_choose_player))
+            .setItems(labels) { _, which ->
+                if (which == 0) {
+                    prefs.edit().remove("preferred_music_package").apply()
+                } else {
+                    prefs.edit().putString("preferred_music_package", candidates[which - 1].packageName).apply()
+                }
+                updatePreferredPlayerLabel()
+                mediaObserver?.refresh()
+            }
+            .show()
+    }
+
+    private fun updatePreferredPlayerLabel() {
+        val packageName = prefs.getString("preferred_music_package", null)
+        val playerName = packageName?.let {
+            try {
+                val appInfo = packageManager.getApplicationInfo(it, 0)
+                packageManager.getApplicationLabel(appInfo).toString()
+            } catch (_: Exception) {
+                prefs.edit().remove("preferred_music_package").apply()
+                null
+            }
+        } ?: getString(R.string.media_auto_player)
+        mediaPreferredPlayerView?.text = getString(R.string.media_player_choice, playerName)
     }
 
     private fun createDashboardBackground(): Drawable {
