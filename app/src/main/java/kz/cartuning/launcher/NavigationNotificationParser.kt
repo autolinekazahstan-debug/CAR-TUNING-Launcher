@@ -12,7 +12,7 @@ data class NavigationInstruction(
 )
 
 object NavigationNotificationParser {
-    private val distancePattern = Regex("""\\b(\\d+(?:[.,]\\d+)?)\\s*(км|м)\\b""", RegexOption.IGNORE_CASE)
+    private val distancePattern = Regex("""\b(\d+(?:[.,]\d+)?)\s*(км|м)\b""", RegexOption.IGNORE_CASE)
 
     fun parse(notificationText: String): NavigationInstruction? {
         if (notificationText.isBlank()) return null
