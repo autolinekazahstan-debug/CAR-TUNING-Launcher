@@ -1,0 +1,74 @@
+# CAR TUNING KZ Launcher — Visual and Media Implementation Spec
+
+Status: approved scope; implementation proceeds in small verified phases.
+Branch: `feature/customizable-home-tiles`.
+
+## Approved home-screen composition
+
+- Nighttime Almaty cityscape with mountain silhouette and Kok-Tobe TV tower as the background layer.
+- A separately rendered transparent 2D vehicle image in the foreground. The chosen vehicle must match the selected catalog model/variant; never imply an exact match when the asset is only approximate.
+- Graphite/black dashboard surfaces with restrained cyan/teal neon and warm metallic-gold accents. Keep the city and vehicle visually strong but never let them reduce text/control contrast.
+- Existing customizable app tiles, 2GIS navigation HUD, clock/status information, and dashboard navigation remain part of the layout.
+- 2D is the default and only required vehicle renderer for the initial implementation. No 3D dependency or mandatory animation.
+
+## Vehicle selection behavior
+
+1. A dedicated “Мой автомобиль” entry opens a selector.
+2. The catalog exposes only makes/models/years/variants for which the project has a verified usable image asset.
+3. Selection persists across app restarts and is represented by a stable catalog ID, not a display name string.
+4. The selected image is loaded from app assets/resources, decoded/downsampled off the UI thread, cached safely, and displayed as a separate foreground layer.
+5. Background selection and vehicle selection are independent.
+6. If an exact model asset is missing, show an explicit unavailable state or a clearly labeled generic image. Do not silently substitute another model.
+
+## Media widget behavior
+
+- Default mode: detect the active Android media session and show the session that is actually playing/active.
+- Manual mode: allow the user to choose a preferred installed player such as Yandex Music, Spotify, or YouTube Music. The preference controls the target app/filter and fallback launch behavior; it must not fabricate active playback metadata.
+- Show title, artist, album art, playback state, and progress only when supplied by the session. Provide robust fallbacks for missing artwork/metadata.
+- Previous, play/pause, and next controls send supported transport commands to the active session. Disable or explain unavailable commands instead of pretending they succeeded.
+- Tapping artwork/title may open the corresponding active/preferred app.
+- Use Android media-session APIs compatible with the project's minSdk and current dependencies. Add notification-listener onboarding only if needed for the chosen implementation and explain the special access.
+- No private API, UI scraping, paid service API, or account registration is required for the core media widget. App-specific restrictions still apply.
+
+## Delivery sequence and gates
+
+### Stage 1 — Product contract and source audit
+- [x] Record approved art direction and behavior in the product plan.
+- [x] Record this implementation spec.
+- [ ] Inspect current dashboard composition, vehicle brand picker, dependencies, manifest, and test setup before code changes.
+
+### Stage 2 — Visual foundation
+- [ ] Add a verified/licensed Almaty background asset and document its source/license.
+- [ ] Build a layered home-screen container that keeps background, selected vehicle, and controls independent.
+- [ ] Preserve legibility and avoid expensive full-screen redraws.
+- [ ] Add dimension/ratio handling for common 9-inch 16:9 and 16:10 landscape displays.
+
+### Stage 3 — 2D vehicle selector
+- [ ] Define a small, honest starter catalog backed by real assets and attribution.
+- [ ] Add make/model/year/variant selection only to the extent supported by that catalog.
+- [ ] Persist stable vehicle ID and render selected asset above the city background.
+- [ ] Add tests for catalog lookup, invalid IDs, and persistence serialization.
+
+### Stage 4 — Media-session service
+- [ ] Audit AndroidX Media dependencies and minSdk/API behavior.
+- [ ] Implement a lifecycle-safe media-session observer/controller.
+- [ ] Map metadata, artwork, progress, playback state, and available transport actions into a UI state model.
+- [ ] Add tests for no session, missing metadata/artwork, paused/playing state, and unavailable previous/next actions.
+
+### Stage 5 — Home media widget and player choice
+- [ ] Add responsive widget with previous/play-pause/next controls.
+- [ ] Add automatic active-session mode and manual preferred-player mode.
+- [ ] Add permission education/settings entry only if special notification access is required.
+- [ ] Verify Yandex Music, Spotify, and YouTube Music behavior where installed; report app/device-specific gaps honestly.
+
+### Stage 6 — Validation
+- [ ] Run resource parity, unit tests, lint/static checks, debug build, APK metadata/signature verification, and artifact inspection once the stage is ready.
+- [ ] Test on actual head units for rendering performance, touch behavior, media-session integration, restart persistence, and app return behavior.
+- [ ] Do not merge the draft PR, modify `main`, or publish a release without explicit user approval.
+
+## Non-negotiable constraints
+
+- Keep all changes on `feature/customizable-home-tiles`; do not merge or modify `main`.
+- Do not produce repeated placeholder APKs. Build only at a meaningful release gate.
+- No fabricated exact-vehicle assets, unlicensed artwork, unsupported Android privileges, paid keys, or private API/UI scraping.
+- Do not mark device validation complete based only on CI.
