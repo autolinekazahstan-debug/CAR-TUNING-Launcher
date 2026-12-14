@@ -55,6 +55,8 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Assign installed apps to shortcut tiles.
 - [x] Rename tiles and choose built-in/custom icons.
 - [x] Add, remove, reorder, and persist tiles, with a 24-tile limit.
+- [x] Preserve the built-in tile icon when a previously selected custom image is no longer readable.
+- [x] Remove uninstalled applications from saved shortcut panels and show a clear fallback if a panel app cannot be launched.
 - [ ] Review every editor path for empty states, cancellation, invalid/unavailable app targets, and persistence after process restart.
 - [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
 - [x] Match the default, Russian, and Kazakh string-resource key sets and replace the reviewed hard-coded section labels with localized resources.
@@ -108,7 +110,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 
 1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
 2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
-3. Complete the tile editor edge-case review, including unavailable custom icons, missing apps, cancellation, panel cleanup, and persistence after process restart.
+3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are now handled in source.
 4. Add focused automated tests for data persistence and tile constraints where they can exercise production code rather than duplicate it.
 5. Implement one vehicle widget at a time, starting with GPS status and speed using standard Android APIs and explicit permission handling.
 6. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
