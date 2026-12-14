@@ -153,7 +153,7 @@
     <string name="diagnostics_hint">Память, хранилище и системные состояния</string>
     <string name="diag_storage">Внутренняя память</string>
     <string name="diag_memory">Оперативная память</string>
-    <string name="diag_battery">Батарея</string>
+    <string name="diag_battery">Батарея Android</string>
     <string name="diag_wifi">Wi-Fi</string>
     <string name="diag_bluetooth">Bluetooth</string>
     <string name="diag_location">Геолокация</string>
