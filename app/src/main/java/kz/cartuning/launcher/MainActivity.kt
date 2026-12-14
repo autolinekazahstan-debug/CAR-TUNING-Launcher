@@ -455,7 +455,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = rounded(Color.rgb(17, 19, 23), 15, Color.rgb(91, 53, 43))
-            setPadding(dp(8), dp(2), dp(8), dp(2))
+            setPadding(dp(8), dp(if (compactDashboard) 0 else 2),
+                dp(8), dp(if (compactDashboard) 0 else 2))
         }
         dock.addView(actionText("−", Color.WHITE) { adjustVolume(-1) }, LinearLayout.LayoutParams(0, -1, 0.55f))
         dock.addView(actionText("＋", Color.WHITE) { adjustVolume(1) }, LinearLayout.LayoutParams(0, -1, 0.55f))
@@ -579,7 +580,7 @@ class MainActivity : Activity() {
         if (choices.isEmpty()) return
         val visibleIndices = choices.indices.toMutableList()
         val search = EditText(this).apply {
-            hint = getString(R.string.applications)
+            hint = getString(R.string.search_apps)
             setSingleLine(true)
             textSize = 16f
             setTextColor(Color.WHITE)
