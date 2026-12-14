@@ -139,6 +139,7 @@ class MainActivity : Activity() {
     override fun onStop() {
         unregisterReceiver(navigationHudReceiver)
         cancelParkingLocationRequest()
+        pendingVoiceLanguage = null
         voiceModelManager?.cancelDownload()
         voiceDownloadDialog?.dismiss()
         voiceDownloadDialog = null
@@ -1708,7 +1709,9 @@ class MainActivity : Activity() {
             progress = 0
             isIndeterminate = false
         }
+        val note = label(getString(R.string.voice_model_offline_note), 10f, muted, false)
         val status = label(getString(R.string.voice_model_preparing), 11f, muted, false)
+        content.addView(note, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, 0, 0, dp(8)) })
         content.addView(progress, LinearLayout.LayoutParams(-1, dp(8)))
         content.addView(status, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(8), 0, 0) })
         val dialog = AlertDialog.Builder(this)
@@ -1809,8 +1812,8 @@ class MainActivity : Activity() {
         }
         try {
             val recognizer = Recognizer(model, 16_000f)
-            val service = SpeechService(recognizer, 16_000f)
             voiceRecognizer = recognizer
+            val service = SpeechService(recognizer, 16_000f)
             voiceSpeechService = service
             voiceCommandHandled = false
             voiceStatusLabel?.text = getString(R.string.voice_status_listening)
