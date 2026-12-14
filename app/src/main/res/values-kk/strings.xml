@@ -52,4 +52,10 @@
     <string name="edit_tile">Плитканы баптау</string>
     <string name="panel_limit">Бір қосымша панельге ең көбі 23 қолданба қосуға болады.</string>
     <string name="quick_access_title">ЖЫЛДАМ ҚОЛЖЕТІМ</string>
+    <string name="home">Басты бет</string>
+    <string name="settings">Баптаулар</string>
+    <string name="open_navigation">Навигаторды ашу</string>
+    <string name="choose_music_app">Музыка қолданбасын таңдау</string>
+    <string name="open_phone">Телефонды ашу</string>
+    <string name="voice_assistant">Дауыстық көмекші</string>
 </resources>
