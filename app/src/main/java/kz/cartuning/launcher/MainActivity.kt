@@ -14,6 +14,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
+import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -164,121 +165,287 @@ class MainActivity : Activity() {
     }
 
     private fun renderHome() {
+        dashboardMode = prefs.getString("dashboard_mode", dashboardMode) ?: "home"
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(30), dp(18), dp(30), dp(18))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(9, 11, 14), Color.rgb(23, 25, 29), Color.rgb(9, 11, 14)))
-        }
-        val left = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(8))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 9, 12), Color.rgb(22, 24, 28), Color.rgb(8, 10, 13)))
         }
-        left.addView(label("CAR TUNING KZ", 27f, Color.WHITE, true))
-        left.addView(label("━━━━━━━━━━━━━━━━", 9f, Color.rgb(160, 55, 48), true))
-        left.addView(label(getString(R.string.brand_subtitle), 10f, gold, true).apply {
-            letterSpacing = 0.16f
-            setPadding(0, dp(5), 0, dp(12))
-        })
-
-        val circle = FrameLayout(this).apply {
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.rgb(18, 20, 24))
-                setStroke(dp(2), gold)
-            }
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { showBrandPicker() }
-        }
-        val image = ImageView(this).apply {
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(Color.WHITE)
-            }
-            setPadding(dp(17), dp(17), dp(17), dp(17))
-        }
-        circle.addView(image, FrameLayout.LayoutParams(dp(92), dp(92), Gravity.CENTER))
-        val fallback = label(getString(R.string.tap_to_choose_brand), 9f, Color.WHITE, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-        }
-        circle.addView(fallback, FrameLayout.LayoutParams(-1, -1))
-        circle.layoutParams = LinearLayout.LayoutParams(dp(116), dp(116)).apply {
-            setMargins(0, 0, 0, dp(10))
-        }
-        logoView = image
-        logoFallback = fallback
-        left.addView(circle)
-        left.addView(label(prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() }
-            ?: getString(R.string.choose_car_brand), 12f, gold, true).apply {
-            setPadding(0, 0, 0, dp(9))
-        })
-
-        val clock = TextClock(this).apply {
-            format12Hour = "HH:mm"
-            format24Hour = "HH:mm"
-            textSize = 43f
-            setTextColor(Color.WHITE)
-            typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-            includeFontPadding = false
-        }
-        left.addView(clock)
-        left.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
-            13f, muted, false).apply { setPadding(0, dp(4), 0, dp(14)) })
-        val ready = LinearLayout(this).apply {
+        val main = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.rgb(24, 35, 31), 20, Color.rgb(49, 91, 69))
-            setPadding(dp(11), dp(7), dp(11), dp(7))
         }
-        ready.addView(label("●", 9f, Color.rgb(91, 190, 128), true))
-        ready.addView(label("  " + getString(R.string.system_ready), 10f, Color.rgb(178, 211, 190), true))
-        left.addView(ready)
-        root.addView(left, LinearLayout.LayoutParams(0, -1, 1.02f))
-        val separator = View(this).apply {
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(Color.TRANSPARENT, Color.rgb(142, 48, 42), gold, Color.TRANSPARENT))
+        val rail = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(17, 19, 23), 18, Color.rgb(83, 49, 43))
+            setPadding(dp(4), dp(8), dp(4), dp(8))
         }
-        root.addView(separator, LinearLayout.LayoutParams(dp(1), dp(280)))
+        val modes = listOf(
+            Triple("⌂", getString(R.string.home), "home"),
+            Triple("⌖", getString(R.string.navigation), "nav"),
+            Triple("♫", getString(R.string.music), "music"),
+            Triple("☎", getString(R.string.phone), "phone"),
+            Triple("▦", getString(R.string.applications), "apps"),
+            Triple("⚙", getString(R.string.settings), "settings")
+        )
+        modes.forEach { (symbol, caption, mode) ->
+            val selected = dashboardMode == mode
+            val item = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                background = rounded(
+                    if (selected) Color.rgb(62, 39, 34) else Color.TRANSPARENT,
+                    12, if (selected) gold else Color.TRANSPARENT
+                )
+                setPadding(dp(4), dp(7), dp(4), dp(7))
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { setDashboardMode(mode) }
+            }
+            item.addView(label(symbol, 24f, if (selected) gold else Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+            })
+            item.addView(label(caption, 8f, if (selected) gold else muted, true).apply {
+                gravity = Gravity.CENTER
+            })
+            rail.addView(item, LinearLayout.LayoutParams(-1, dp(57)).apply {
+                setMargins(0, dp(2), 0, dp(2))
+            })
+        }
+        main.addView(rail, LinearLayout.LayoutParams(dp(72), -1))
+
+        val center = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(4), dp(18), dp(4))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val brandText = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label("CAR TUNING KZ", 21f, Color.WHITE, true))
+            addView(label(getString(R.string.brand_subtitle), 9f, gold, true))
+        }
+        header.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
+        header.addView(actionText(
+            prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() } ?: getString(R.string.choose_car_brand),
+            gold
+        ) { showBrandPicker() })
+        center.addView(header, LinearLayout.LayoutParams(-1, -2).apply {
+            setMargins(0, 0, 0, dp(10))
+        })
+        val widget = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = rounded(Color.rgb(18, 21, 25), 22, Color.rgb(112, 67, 47))
+            setPadding(dp(18), dp(16), dp(18), dp(16))
+        }
+        val modeTitle = when (dashboardMode) {
+            "nav" -> getString(R.string.navigation)
+            "music" -> getString(R.string.music)
+            "phone" -> getString(R.string.phone)
+            "apps" -> getString(R.string.applications)
+            "settings" -> getString(R.string.settings)
+            else -> getString(R.string.home)
+        }
+        widget.addView(label(modeTitle.uppercase(Locale.getDefault()), 11f, gold, true))
+        if (dashboardMode == "home") {
+            widget.addView(TextClock(this).apply {
+                format12Hour = "HH:mm"
+                format24Hour = "HH:mm"
+                textSize = 58f
+                setTextColor(Color.WHITE)
+                typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+            }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
+            widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
+                13f, muted, false))
+            widget.addView(label(getString(R.string.system_ready), 10f, Color.rgb(115, 190, 140), true).apply {
+                setPadding(0, dp(12), 0, 0)
+            })
+            widget.addView(label("Выбери режим слева или настрой быстрые кнопки справа", 10f, muted, false).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(12), 0, 0)
+            })
+        } else {
+            val description = when (dashboardMode) {
+                "nav" -> "Быстрый запуск навигации и карт"
+                "music" -> "Запуск музыкального приложения"
+                "phone" -> "Телефон и подключение Bluetooth"
+                "apps" -> "Все приложения магнитолы"
+                else -> "Настройка главного экрана и приложений"
+            }
+            widget.addView(label(description, 15f, Color.WHITE, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(18), 0, dp(18))
+            })
+            val action = when (dashboardMode) {
+                "nav" -> getString(R.string.open_navigation)
+                "music" -> getString(R.string.choose_music_app)
+                "phone" -> getString(R.string.open_phone)
+                "apps" -> getString(R.string.applications)
+                else -> getString(R.string.edit_home)
+            }
+            widget.addView(actionText(action, gold) {
+                when (dashboardMode) {
+                    "nav" -> launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), "Выбрать навигатор")
+                    "music" -> launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), "Выбрать музыкальное приложение")
+                    "phone" -> openPhone()
+                    "apps" -> showAppDrawer()
+                    else -> showHomeEditor()
+                }
+            })
+            if (dashboardMode == "settings") {
+                widget.addView(actionText(getString(R.string.choose_car_brand), Color.WHITE) { showBrandPicker() })
+                widget.addView(actionText(getString(R.string.language), Color.WHITE) { showLanguageDialog() })
+            }
+        }
+        center.addView(widget, LinearLayout.LayoutParams(-1, 0, 1f))
+        main.addView(center, LinearLayout.LayoutParams(0, -1, 1.42f))
 
         val right = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            background = rounded(Color.rgb(15, 17, 21), 18, Color.rgb(76, 52, 43))
+            setPadding(dp(8), dp(9), dp(8), dp(7))
         }
+        right.addView(label(getString(R.string.quick_access_title), 10f, gold, true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, 0, 0, dp(5))
+        })
         val tileGrid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
         }
         tileContainer = tileGrid
-        right.addView(label(getString(R.string.quick_access_title), 10f, gold, true).apply {
-            letterSpacing = 0.2f
-            setPadding(0, 0, 0, dp(3))
-        })
         rebuildTileGrid()
-        val tileScroll = ScrollView(this).apply {
+        right.addView(ScrollView(this).apply {
             isFillViewport = true
             overScrollMode = View.OVER_SCROLL_NEVER
             addView(tileGrid, LinearLayout.LayoutParams(-1, -2))
-        }
-        right.addView(tileScroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val controls = LinearLayout(this).apply {
+        }, LinearLayout.LayoutParams(-1, 0, 1f))
+        right.addView(actionText(getString(R.string.add_tile), gold) { addTile() })
+        right.addView(actionText(getString(R.string.edit_home), Color.WHITE) { showHomeEditor() })
+        main.addView(right, LinearLayout.LayoutParams(0, -1, 1.02f).apply {
+            setMargins(dp(10), 0, 0, 0)
+        })
+        root.addView(main, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            setPadding(0, dp(10), dp(4), 0)
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(Color.rgb(17, 19, 23), 15, Color.rgb(91, 53, 43))
+            setPadding(dp(8), dp(2), dp(8), dp(2))
         }
-        controls.addView(actionText(getString(R.string.add_tile), gold) { addTile() })
-        controls.addView(actionText(getString(R.string.edit_home), Color.WHITE) { showHomeEditor() })
-        controls.addView(label(getString(R.string.language) + "  ", 11f, muted, false))
-        controls.addView(languageButton("ҚАЗ", "kk"))
-        controls.addView(languageButton("РУС", "ru"))
-        right.addView(controls)
-        root.addView(right, LinearLayout.LayoutParams(0, -1, 1.35f))
+        dock.addView(actionText("−", Color.WHITE) { adjustVolume(-1) }, LinearLayout.LayoutParams(0, -1, 0.55f))
+        dock.addView(actionText("＋", Color.WHITE) { adjustVolume(1) }, LinearLayout.LayoutParams(0, -1, 0.55f))
+        dock.addView(actionText("♫  " + getString(R.string.music), gold) { setDashboardMode("music") },
+            LinearLayout.LayoutParams(0, -1, 1.2f))
+        dock.addView(actionText("☎  " + getString(R.string.phone), Color.WHITE) { openPhone() },
+            LinearLayout.LayoutParams(0, -1, 1.2f))
+        dock.addView(actionText("🎙  " + getString(R.string.voice_assistant), gold) { launchVoiceAssistant() },
+            LinearLayout.LayoutParams(0, -1, 1.35f))
+        dock.addView(actionText("ᛒ  Bluetooth", Color.WHITE) { openBluetoothSettings() },
+            LinearLayout.LayoutParams(0, -1, 1.2f))
+        root.addView(dock, LinearLayout.LayoutParams(-1, dp(48)).apply { setMargins(0, dp(8), 0, 0) })
         setContentView(root)
         loadSelectedLogo()
         applyImmersive()
+    }
+
+    private var dashboardMode: String = "home"
+
+    private fun setDashboardMode(mode: String) {
+        dashboardMode = mode
+        prefs.edit().putString("dashboard_mode", mode).apply()
+        renderHome()
+    }
+
+    private fun adjustVolume(direction: Int) {
+        val audio = getSystemService(AUDIO_SERVICE) as AudioManager
+        audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+            if (direction > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER,
+            AudioManager.FLAG_SHOW_UI)
+    }
+
+    private fun openPhone() {
+        try {
+            startActivity(Intent(Intent.ACTION_DIAL))
+        } catch (_: Exception) {
+            toast(getString(R.string.app_not_found))
+        }
+    }
+
+    private fun openBluetoothSettings() {
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+        } catch (_: Exception) {
+            toast(getString(R.string.app_not_found))
+        }
+    }
+
+    private fun launchVoiceAssistant() {
+        try {
+            startActivity(Intent(Intent.ACTION_ASSIST))
+        } catch (_: Exception) {
+            try { startActivity(Intent(Intent.ACTION_VOICE_COMMAND)) }
+            catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+        }
+    }
+
+    private fun showAppDrawer() {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (apps.isEmpty()) { toast(getString(R.string.no_apps_found)); return }
+        val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
+        AlertDialog.Builder(this).setTitle(getString(R.string.applications))
+            .setItems(labels) { _, which ->
+                val info = apps[which].activityInfo
+                try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setClassName(info.packageName, info.name)) }
+                catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun launchMatchingApp(keywords: List<String>, title: String) {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .filter { info ->
+                val label = info.loadLabel(packageManager).toString().lowercase(Locale.getDefault())
+                val pkg = info.activityInfo.packageName.lowercase(Locale.ROOT)
+                keywords.any { label.contains(it) || pkg.contains(it) }
+            }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (apps.isEmpty()) {
+            toast(getString(R.string.no_apps_found))
+            showAppDrawer()
+            return
+        }
+        AlertDialog.Builder(this).setTitle(title)
+            .setItems(apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()) { _, which ->
+                val info = apps[which].activityInfo
+                try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+                    .setClassName(info.packageName, info.name)) }
+                catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+            }.setNegativeButton(android.R.string.cancel, null).show()
+    }
+
+    private fun showLanguageDialog() {
+        AlertDialog.Builder(this).setTitle(getString(R.string.language))
+            .setItems(arrayOf("Қазақша", "Русский")) { _, which ->
+                prefs.edit().putString("language", if (which == 0) "kk" else "ru").apply()
+                applySavedLocale()
+                renderHome()
+            }.show()
     }
 
     private fun rebuildTileGrid() {
