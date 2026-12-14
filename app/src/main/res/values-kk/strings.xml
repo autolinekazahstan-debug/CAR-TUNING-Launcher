@@ -135,4 +135,10 @@
 <string name="profile_media_widget">Музыка виджеті</string>
 <string name="profile_widget_visible">Виджет басты экранда көрсетіледі</string>
 <string name="profile_widget_hidden">Виджет басты экранда жасырылған</string>
+
+<string name="dashboard_background">Панель фоны</string>
+<string name="dashboard_background_hint">Өз суретіңізді таңдау немесе Алматы фонын қайтару</string>
+<string name="background_choose_image">Суретті таңдау</string>
+<string name="background_restore_default">Алматының түнгі фонын қайтару</string>
+<string name="background_load_failed">Фон суретін жүктеу мүмкін болмады</string>
 </resources>
