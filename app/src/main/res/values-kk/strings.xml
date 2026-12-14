@@ -25,4 +25,23 @@
     <string name="logo_picker_unavailable">Сурет таңдау терезесін ашу мүмкін болмады</string>
     <string name="app_not_found">Қажетті қолданба табылмады</string>
     <string name="no_apps_found">Қолжетімді қолданбалар жоқ</string>
+    <string name="add_tile">Плитка қосу</string>
+    <string name="edit_home">Баптау</string>
+    <string name="home_customization">Басты экран</string>
+    <string name="edit_hint">Баптау үшін плитканы ұзақ басыңыз</string>
+    <string name="long_press_tile_hint">Қолданбаны, атауды немесе белгішені өзгерту үшін плитканы ұзақ басыңыз.</string>
+    <string name="tap_to_assign">Қолданбаны тағайындау үшін басыңыз</string>
+    <string name="assign_application">Қолданбаны таңдау</string>
+    <string name="choose_application">Қолданбаны таңдаңыз</string>
+    <string name="rename_tile">Плитка атауын өзгерту</string>
+    <string name="change_tile_icon">Плитка белгішесін өзгерту</string>
+    <string name="upload_icon">Өз белгішеңізді жүктеу</string>
+    <string name="move_tile_up">Солға / жоғары жылжыту</string>
+    <string name="move_tile_down">Оңға / төмен жылжыту</string>
+    <string name="remove_tile">Плитканы жою</string>
+    <string name="new_tile">Жаңа батырма</string>
+    <string name="tile_limit">Бұл орналасуда ең көбі 8 плитка қосуға болады.</string>
+    <string name="reset_tiles">Басты экранды қалпына келтіру</string>
+    <string name="reset_tiles_confirm">Әдепкі төрт плитканы қалпына келтіресіз бе?</string>
+    <string name="keep_one_tile">Кемінде бір плитка қалуы керек.</string>
 </resources>
