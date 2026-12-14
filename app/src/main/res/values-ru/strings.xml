@@ -126,4 +126,13 @@
 <string name="vehicle_remove_image">Убрать изображение автомобиля</string>
 <string name="vehicle_image_removed">Изображение автомобиля удалено</string>
 <string name="vehicle_image_load_failed">Не удалось загрузить изображение автомобиля</string>
+
+<string name="profile_city">Город</string>
+<string name="profile_highway">Трасса</string>
+<string name="profile_media">Медиа</string>
+<string name="dashboard_profile">Профиль панели</string>
+<string name="dashboard_profile_hint">Город, трасса или медиа</string>
+<string name="profile_media_widget">Музыкальный виджет</string>
+<string name="profile_widget_visible">Виджет отображается на главном экране</string>
+<string name="profile_widget_hidden">Виджет скрыт на главном экране</string>
 </resources>
