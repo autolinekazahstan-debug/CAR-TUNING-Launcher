@@ -2517,6 +2517,26 @@ class MainActivity : Activity() {
         catch (_: Exception) { toast(getString(R.string.logo_picker_unavailable)) }
     }
 
+
+    private fun isSupportedVehicleImage(uri: Uri): Boolean {
+        return try {
+            val mimeType = contentResolver.getType(uri)
+            val header = ByteArray(12)
+            var offset = 0
+            contentResolver.openInputStream(uri).use { input ->
+                if (input == null) return false
+                while (offset < header.size) {
+                    val count = input.read(header, offset, header.size - offset)
+                    if (count <= 0) break
+                    offset += count
+                }
+            }
+            VehicleImageFormat.isSupported(mimeType, header.copyOf(offset))
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     private fun loadSelectedVehicleImage() {
         val image = vehicleLayerView ?: return
         val uriText = prefs.getString("vehicle_image_uri", null)
@@ -2630,6 +2650,10 @@ class MainActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
+        if (requestCode == chooseVehicleImageRequest && !isSupportedVehicleImage(uri)) {
+            toast(getString(R.string.vehicle_image_format_unsupported))
+            return
+        }
         try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
         if (requestCode == chooseBackgroundImageRequest) {
             prefs.edit().putString("dashboard_background_uri", uri.toString()).apply()
