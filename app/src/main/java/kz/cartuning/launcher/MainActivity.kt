@@ -850,7 +850,11 @@ class MainActivity : Activity() {
                     removedUnavailableApps = true
                     continue
                 }
-                val array = json.optJSONArray(key) ?: JSONArray()
+                val array = json.optJSONArray(key)
+                if (array == null) {
+                    removedUnavailableApps = true
+                    continue
+                }
                 val savedPackages = MutableList(array.length()) { i -> array.optString(i) }
                 val availablePackages = savedPackages.filter { it in installedPackages && it.isNotBlank() }.distinct()
                 if (availablePackages.size != savedPackages.size) removedUnavailableApps = true
