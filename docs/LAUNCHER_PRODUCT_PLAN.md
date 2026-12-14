@@ -65,7 +65,12 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Use one guarded package-launch helper across shortcut tiles, app panels, and app selection; count unique installed packages rather than launcher activities.
 - [x] Prune removed-tile entries, blank package values, duplicate packages, and uninstalled apps from persisted shortcut panels.
 - [ ] Review every remaining editor path for cancellation, invalid/unavailable app targets, and persistence after process restart.
-- [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
+- [x] Adapt dashboard spacing, clock size, action-card heights, and dock height for compact landscape displays up to 500dp high.
+- [x] Use a readable single-column quick-access tile layout at common head-unit widths; reserve two columns for very wide displays, scale tile icons/cards by available height, and truncate long tile titles safely.
+- [x] Make quick-access rows fill the available panel width rather than relying on wrap-content measurement.
+- [x] Add searchable app selection to the app drawer, app-matching choices, tile assignment, and saved shortcut panels.
+- [x] Give shared action controls and tile-editor buttons minimum 44dp touch dimensions.
+- [ ] Validate touch targets and the complete layout on real 9-inch 16:9 and 16:10 head units; source-level adaptation does not replace device testing.
 - [x] Match the default, Russian, and Kazakh string-resource key sets; use Russian as the safe default fallback and keep the Kazakh resource set fully translated.
 - [x] Replace the reviewed hard-coded section labels and app-picker titles with localized resources.
 - [x] Add a CI validation script that rejects missing or duplicate string keys in Russian/Kazakh resources.
@@ -121,7 +126,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 
 1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
 2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
-3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are now handled in source.
+3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are handled in source. The compact-landscape sizing, readable quick-access grid, and searchable app/panel pickers are now implemented in source; validate them on actual 16:9 and 16:10 head units before marking device layout complete.
 4. Run the newly added pure Kotlin tile-rule regression tests during the single release-gate run; then add Android-backed persistence/restart tests if the test harness can exercise the actual SharedPreferences behavior.
 5. Implement one vehicle widget at a time, starting with GPS status and speed using standard Android APIs and explicit permission handling.
 6. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
