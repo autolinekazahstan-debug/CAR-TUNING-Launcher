@@ -138,7 +138,11 @@ class MediaSessionObserver(
         snapshot = nextSnapshot
         onChanged(nextSnapshot, cachedArtwork)
         handler.removeCallbacks(progressTicker)
-        if (isPlaying && duration > 0L) handler.postDelayed(progressTicker, 1_000L)
+        if (isPlaying && duration > 0L &&
+            (playback?.playbackSpeed ?: 0f) > 0f && estimatedPosition < duration
+        ) {
+            handler.postDelayed(progressTicker, 1_000L)
+        }
     }
 
     fun hasActiveSession(): Boolean = snapshot != null
