@@ -198,4 +198,23 @@
 <string name="parking_location_disabled">Android геолокациясын қосыңыз</string>
 <string name="parking_permission_denied">Орналасқан жерге қол жеткізуге рұқсат жоқ</string>
 <string name="voice_model_offline_note">Модель бір рет жүктеледі. Одан кейін командаларды тану бұлтсыз және ақылы кілттерсіз құрылғыда орындалады.</string>
+    <string name="voice_choose_language">Дауыстық командалар тілі</string>
+    <string name="voice_language_ru">Орысша · модель шамамен %1$d МБ</string>
+    <string name="voice_language_kk">Қазақша · модель шамамен %1$d МБ</string>
+    <string name="voice_memory_warning_title">Жадты тексеру</string>
+    <string name="voice_memory_warning">%1$s бос. Офлайн модель шамамен 300 МБ жедел жад қолдануы мүмкін. Әлсіз магнитолада жұмыс баяулауы мүмкін.</string>
+    <string name="voice_continue">Жалғастыру</string>
+    <string name="voice_model_title">Офлайн дауысты дайындау</string>
+    <string name="voice_model_preparing">Тіл моделі тексерілуде немесе жүктелуде…</string>
+    <string name="voice_model_progress">Модель жүктелуде: %1$d%%</string>
+    <string name="voice_model_failed">Дауыстық модельді дайындау мүмкін болмады. Интернет пен бос орынды тексеріңіз.</string>
+    <string name="voice_status_ready">Модель дайын. «Тыңдау» түймесін басып, бір команда айтыңыз.</string>
+    <string name="voice_status_listening">Тыңдап тұрмын…</string>
+    <string name="voice_status_timeout">Тыңдау уақыты аяқталды. Қайталау үшін «Тыңдау» түймесін басыңыз.</string>
+    <string name="voice_listen">Тыңдау</string>
+    <string name="voice_stop_listening">Тоқтату</string>
+    <string name="voice_permission_denied">Микрофонға рұқсат берілмеді</string>
+    <string name="voice_recognition_error">Тануды іске қосу мүмкін болмады. Микрофонды тексеріңіз.</string>
+    <string name="voice_unknown_command">Команда танылмады. Қайталап көріңіз.</string>
+    <string name="voice_command_received">Команда: %1$s</string>
 </resources>
