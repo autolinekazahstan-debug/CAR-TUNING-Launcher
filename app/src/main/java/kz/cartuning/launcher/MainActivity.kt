@@ -700,8 +700,10 @@ class MainActivity : Activity() {
             isFocusable = true
             setOnClickListener {
                 val preferredPackage = preferredMusicPackage()
-                if (hasNotificationListenerAccess() || preferredPackage != null) {
+                if (hasNotificationListenerAccess() && mediaObserver != null) {
                     mediaObserver?.openPlayer(preferredPackage)
+                } else if (preferredPackage != null) {
+                    openPreferredMusicPlayer()
                 } else {
                     openMediaAccessSettings()
                 }
@@ -1921,6 +1923,7 @@ class MainActivity : Activity() {
         }
         voiceCommandHandled = true
         voiceStatusLabel?.text = getString(R.string.voice_command_received, transcript)
+        if (command != VoiceCommand.CANCEL) toast(getString(R.string.voice_command_received, transcript))
         stopVoiceRecognition()
         voiceDialog?.dismiss()
         runVoiceCommand(command)
