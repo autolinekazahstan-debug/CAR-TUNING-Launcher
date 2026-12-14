@@ -113,4 +113,17 @@
     <string name="media_auto_player">Автоматически</string>
     <string name="media_player_choice">Плеер: %1$s ▾</string>
     <string name="media_no_compatible_players">Не найдено совместимых музыкальных приложений</string>
+
+    <string name="my_vehicle">Мой автомобиль</string>
+    <string name="vehicle_garage_hint">Марка, модель и своё изображение</string>
+    <string name="vehicle_make_hint">Марка автомобиля</string>
+    <string name="vehicle_model_hint">Модель автомобиля</string>
+    <string name="vehicle_year_hint">Год выпуска</string>
+    <string name="vehicle_trim_hint">Комплектация или цвет</string>
+    <string name="vehicle_asset_note">Загрузите прозрачное PNG/WebP автомобиля для отдельного переднего слоя. Точное совпадение модели не подменяется случайным изображением.</string>
+    <string name="vehicle_save">Сохранить</string>
+    <string name="vehicle_choose_image">Выбрать изображение</string>
+    <string name="vehicle_remove_image">Убрать изображение автомобиля</string>
+    <string name="vehicle_image_removed">Изображение автомобиля удалено</string>
+    <string name="vehicle_image_load_failed">Не удалось загрузить изображение автомобиля</string>
 </resources>
