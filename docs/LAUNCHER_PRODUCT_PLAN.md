@@ -37,7 +37,8 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - Configurable shortcut tiles with app assignment, rename, icon selection/custom image, ordering, add/remove, and persisted preferences.
 - App panels and quick-access sections are present in source; their real-device behavior still needs verification.
 - The active working branch already contains the car-brand logo picker and `app/src/main/assets/brands.json`; it is not necessary to merge the older `feature/car-brand-logo-picker` branch separately. Licensing, offline behavior, and failure handling still need review.
-- GitHub Actions run `49251079810` completed successfully for commit `3cb8119a4d0153e95095177a344f40f1853cf396` and produced artifact `car-tuning-kz-debug-apk` (about 968 KB). This confirms CI build and artifact upload, not on-device quality.
+- GitHub Actions run `49251079810` completed successfully for commit `3cb8119a4d0153e95095177a344f40f1853cf396` and produced artifact `car-tuning-kz-debug-apk` (about 968 KB). A later validation run `49356133497` also passed for commit `9a3f043b88727a39d3a890ada6ab1b0e8193b8a9`, including localization parity, APK build, signature verification, and artifact upload. These confirm CI build and artifact upload, not on-device quality.
+- Current default/Russian/Kazakh resource files each contain 87 unique string keys; a source-level parity check found no missing or extra keys.
 
 ## 4. Roadmap and acceptance criteria
 
@@ -58,6 +59,7 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
 - [x] Match the default, Russian, and Kazakh string-resource key sets and replace the reviewed hard-coded section labels with localized resources.
 - [x] Add a CI validation script that rejects missing or duplicate string keys in Russian/Kazakh resources.
+- [x] Extend the resource sets to 87 matching keys and localize the remaining reviewed action-picker titles, vehicle label, and Bluetooth hint.
 - [ ] Audit all remaining user-visible text and accessibility labels on-device for natural language and clipping.
 
 ### Phase C — Brand identity and visual polish
@@ -105,10 +107,10 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 ## 6. Next engineering sequence
 
 1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
-2. Integrate the logo-picker branch carefully by comparing diffs and resolving conflicts without losing tile customization.
-3. Audit and complete localization and the tile editor's edge cases.
-4. Add focused automated tests for data persistence and tile constraints.
+2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
+3. Complete the tile editor edge-case review, including unavailable custom icons, missing apps, cancellation, panel cleanup, and persistence after process restart.
+4. Add focused automated tests for data persistence and tile constraints where they can exercise production code rather than duplicate it.
 5. Implement one vehicle widget at a time, starting with GPS status and speed using standard Android APIs and explicit permission handling.
-6. Build, verify the APK artifact, then request real-device testing before marking a phase complete.
+6. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
 
 Update this document whenever implementation status changes. Mark an item complete only after source inspection or test evidence; distinguish CI success from real-device validation.
