@@ -22,7 +22,7 @@ Branch: `feature/customizable-home-tiles`.
 
 ## Media widget behavior
 
-- Default mode: detect the active Android media session and show the session that is actually playing/active.
+- Default mode: detect the active Android media session and show the session that is actually playing/active. If the user selected a preferred player and it exposes an active session, prefer that session.
 - Manual mode: allow the user to choose a preferred installed player such as Yandex Music, Spotify, or YouTube Music. The preference controls the target app/filter and fallback launch behavior; it must not fabricate active playback metadata.
 - Show title, artist, album art, playback state, and progress only when supplied by the session. Provide robust fallbacks for missing artwork/metadata.
 - Previous, play/pause, and next controls send supported transport commands to the active session. Disable or explain unavailable commands instead of pretending they succeeded.
@@ -64,7 +64,7 @@ Audit findings (source inspection):
 - The launcher uses native Android Views in `MainActivity`, `minSdk 26`, `targetSdk 35`, and currently has only AndroidSVG plus JUnit as declared app dependencies.
 - The existing vehicle UI is a brand/logo picker backed by `brands.json`; it is not a make/model/year vehicle catalog and must remain separate from the new exact-vehicle selector.
 - The home screen currently uses a programmatic dark gradient background and does not yet have independent city/vehicle image layers.
-- The existing notification listener is dedicated to the 2GIS navigation HUD. Media-session observation and transport controls are not implemented yet.
+- The existing notification listener service is reused for both 2GIS navigation HUD updates and Android media-session access; media observation and transport controls are implemented.
 - The manifest already declares the 2GIS notification listener service; any media-session work must reuse or extend this permission path carefully rather than add broad permissions blindly.
 - The home dashboard is built as a single native View hierarchy, so the new background and vehicle should be layered behind the current controls without replacing existing tile/navigation behavior.
 
@@ -87,9 +87,10 @@ Audit findings (source inspection):
 - [x] Map title, artist, album, artwork, progress, playback state, and supported transport actions into a UI state model. Missing metadata is shown as unavailable rather than invented.
 - [x] Add unit tests for no session, missing metadata, and bounded/unknown progress. Playback action availability is represented explicitly in the state model; device/session integration still needs validation.
 
-### Stage 5 — Home media widget and player choice
+### Stage 5 — Home and dedicated Music screen controls
 - [x] Add a compact responsive home-screen media widget with previous/play/pause/next controls and available-action gating.
-- [x] Add automatic active-session detection. Manual preferred-player selection remains pending.
+- [x] Add the same live transport widget to the dedicated Music screen, independent of the home-widget visibility preference.
+- [x] Add automatic active-session detection and preferred-player session selection.
 - [x] Add an explicit notification-access prompt and settings shortcut; the existing 2GIS listener service is reused.
 - [ ] Verify Yandex Music, Spotify, and YouTube Music behavior where installed; report app/device-specific gaps honestly.
 
