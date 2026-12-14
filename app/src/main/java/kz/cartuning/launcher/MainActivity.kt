@@ -20,7 +20,6 @@ import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
-import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.DragEvent
 import android.view.View
@@ -324,18 +323,30 @@ class MainActivity : Activity() {
                     else -> true
                 }
             }
-            val swipe = GestureDetector(this@MainActivity, object : GestureDetector.SimpleOnGestureListener() {
-                override fun onDown(e: MotionEvent): Boolean = true
-                override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
-                    if (e1 != null && kotlin.math.abs(e2.x - e1.x) > dp(55) &&
-                        kotlin.math.abs(e2.x - e1.x) > kotlin.math.abs(e2.y - e1.y)) {
-                        showTilePanel(tile.id)
-                        return true
+            var swipeStartX = 0f
+            var swipeStarted = false
+            setOnTouchListener { _, event ->
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        swipeStartX = event.x
+                        swipeStarted = false
+                        false
                     }
-                    return false
+                    MotionEvent.ACTION_MOVE -> {
+                        if (kotlin.math.abs(event.x - swipeStartX) > dp(55)) {
+                            swipeStarted = true
+                            true
+                        } else false
+                    }
+                    MotionEvent.ACTION_UP -> {
+                        if (swipeStarted) {
+                            showTilePanel(tile.id)
+                            true
+                        } else false
+                    }
+                    else -> false
                 }
-            })
-            setOnTouchListener { _, event -> swipe.onTouchEvent(event); false }
+            }
         }
         val iconFrame = FrameLayout(this).apply {
             background = rounded(Color.rgb(37, 35, 29), 11, Color.rgb(93, 76, 45))
