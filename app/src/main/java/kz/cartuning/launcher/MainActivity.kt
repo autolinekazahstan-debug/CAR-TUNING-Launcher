@@ -456,7 +456,7 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
             firstRow.addView(dashboardActionCard("♫", getString(R.string.music),
                 getString(R.string.music_hint)) {
-                launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), getString(R.string.choose_music_app))
+                openPreferredMusicPlayer()
             }, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
             val secondRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -1664,6 +1664,46 @@ class MainActivity : Activity() {
 
 
 
+
+    private fun openPreferredMusicPlayer() {
+        val preferredPackage = prefs.getString("preferred_music_package", null)
+        if (!preferredPackage.isNullOrBlank()) {
+            val launchIntent = try {
+                packageManager.getLaunchIntentForPackage(preferredPackage)
+            } catch (_: Exception) { null }
+            if (launchIntent != null) {
+                try {
+                    startActivity(launchIntent)
+                    return
+                } catch (_: Exception) { }
+            }
+            prefs.edit().remove("preferred_music_package").apply()
+            updatePreferredPlayerLabel()
+        }
+        val observer = mediaObserver
+        if (observer?.hasActiveSession() == true) {
+            observer.openPlayer()
+        } else {
+            launchMatchingApp(
+                listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"),
+                getString(R.string.choose_music_app)
+            )
+        }
+    }
+
+    private fun runVoiceMediaAction(action: (MediaSessionObserver) -> Unit) {
+        if (!hasNotificationListenerAccess()) {
+            openMediaAccessSettings()
+            return
+        }
+        val observer = mediaObserver
+        if (observer == null || !observer.hasActiveSession()) {
+            toast(getString(R.string.media_no_track))
+            return
+        }
+        action(observer)
+    }
+
     private fun showVoiceLanguagePicker() {
         val languages = arrayOf(VoiceLanguage.RU, VoiceLanguage.KK)
         val labels = arrayOf(
@@ -1687,6 +1727,15 @@ class MainActivity : Activity() {
         val memory = ActivityManager.MemoryInfo()
         (getSystemService(ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(memory)
         val warningThreshold = 420L * 1024L * 1024L
+        val hardMemoryLimit = 250L * 1024L * 1024L
+        if (memory.availMem < hardMemoryLimit) {
+            AlertDialog.Builder(this)
+                .setTitle(getString(R.string.voice_memory_warning_title))
+                .setMessage(getString(R.string.voice_memory_insufficient, DiagnosticFormatting.formatBytes(memory.availMem)))
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+            return
+        }
         if (memory.availMem < warningThreshold) {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.voice_memory_warning_title))
@@ -1902,13 +1951,19 @@ class MainActivity : Activity() {
                 listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"),
                 getString(R.string.open_navigation)
             )
-            VoiceCommand.MUSIC -> launchMatchingApp(
-                listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"),
-                getString(R.string.choose_music_app)
-            )
-            VoiceCommand.NEXT_TRACK -> mediaObserver?.skipNext()
-            VoiceCommand.PREVIOUS_TRACK -> mediaObserver?.skipPrevious()
-            VoiceCommand.PLAY_PAUSE -> mediaObserver?.togglePlayback()
+            VoiceCommand.MUSIC -> openPreferredMusicPlayer()
+            VoiceCommand.NEXT_TRACK -> runVoiceMediaAction { observer ->
+                if (observer.canSkipNext()) observer.skipNext()
+                else toast(getString(R.string.media_control_unavailable))
+            }
+            VoiceCommand.PREVIOUS_TRACK -> runVoiceMediaAction { observer ->
+                if (observer.canSkipPrevious()) observer.skipPrevious()
+                else toast(getString(R.string.media_control_unavailable))
+            }
+            VoiceCommand.PLAY_PAUSE -> runVoiceMediaAction { observer ->
+                if (observer.canTogglePlayback()) observer.togglePlayback()
+                else toast(getString(R.string.media_control_unavailable))
+            }
             VoiceCommand.PHONE -> openPhone()
             VoiceCommand.SETTINGS -> setDashboardMode("settings")
             VoiceCommand.SAVE_PARKING -> saveParkingLocation()
