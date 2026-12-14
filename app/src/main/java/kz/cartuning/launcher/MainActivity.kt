@@ -60,6 +60,7 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var logoView: ImageView? = null
     private var vehicleLayerView: ImageView? = null
+    private var vehicleImageLoadToken = 0
     private var mediaObserver: MediaSessionObserver? = null
     private var mediaTitleView: TextView? = null
     private var mediaArtistView: TextView? = null
@@ -74,6 +75,7 @@ class MainActivity : Activity() {
     private var navigationHudContainer: LinearLayout? = null
     private val chooseLogoRequest = 4102
     private val chooseTileIconRequest = 4103
+    private val chooseVehicleImageRequest = 4104
     private var editingTileId: String? = null
     private var pendingNewTileId: String? = null
     private val tilePanels = mutableMapOf<String, MutableList<String>>()
@@ -221,7 +223,10 @@ class MainActivity : Activity() {
             isFocusable = false
             visibility = View.GONE
         }
-        root.addView(vehicleLayerView, FrameLayout.LayoutParams(-1, -1, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL))
+        root.addView(vehicleLayerView, FrameLayout.LayoutParams(
+            -1, (resources.displayMetrics.heightPixels * 0.46f).toInt(),
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        ))
 
         val dashboardContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -289,10 +294,13 @@ class MainActivity : Activity() {
             addView(label(getString(R.string.brand_subtitle), 9f, gold, true))
         }
         header.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(actionText(
-            prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() } ?: getString(R.string.choose_car_brand),
-            gold
-        ) { showBrandPicker() })
+        val vehicleTitle = listOfNotNull(
+            prefs.getString("vehicle_make", null)?.takeIf { it.isNotBlank() },
+            prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() }
+        ).joinToString(" ").ifBlank {
+            prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() } ?: getString(R.string.my_vehicle)
+        }
+        header.addView(actionText(vehicleTitle, gold) { showVehicleGarage() })
         center.addView(header, LinearLayout.LayoutParams(-1, -2).apply {
             setMargins(0, 0, 0, dp(if (compactDashboard) 6 else 10))
         })
@@ -474,8 +482,12 @@ class MainActivity : Activity() {
                 }
                 else -> {
                     addModeRow(
-                        dashboardActionCard("◉", getString(R.string.choose_car_brand), getString(R.string.car_logo_home_hint)) { showBrandPicker() },
-                        dashboardActionCard("文", getString(R.string.language), getString(R.string.language_ru_kk)) { showLanguageDialog() }
+                        dashboardActionCard("🚘", getString(R.string.my_vehicle), getString(R.string.vehicle_garage_hint)) { showVehicleGarage() },
+                        dashboardActionCard("◉", getString(R.string.choose_car_brand), getString(R.string.car_logo_home_hint)) { showBrandPicker() }
+                    )
+                    addModeRow(
+                        dashboardActionCard("文", getString(R.string.language), getString(R.string.language_ru_kk)) { showLanguageDialog() },
+                        dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() }
                     )
                     addModeRow(
                         dashboardActionCard("▦", getString(R.string.edit_home), getString(R.string.tile_apps_hint)) { showHomeEditor() },
@@ -548,6 +560,7 @@ class MainActivity : Activity() {
         })
         setContentView(root)
         loadSelectedLogo()
+        loadSelectedVehicleImage()
         applyImmersive()
     }
 
@@ -1447,6 +1460,137 @@ class MainActivity : Activity() {
         rebuildTileGrid()
     }
 
+
+    private fun showVehicleGarage() {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(8), dp(18), dp(4))
+        }
+        fun field(hintText: String, value: String?, numeric: Boolean = false) =
+            EditText(this).apply {
+                hint = hintText
+                setText(value.orEmpty())
+                setTextColor(Color.WHITE)
+                setHintTextColor(muted)
+                textSize = 14f
+                setSingleLine(true)
+                inputType = if (numeric) android.text.InputType.TYPE_CLASS_NUMBER
+                    else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+            }
+        val make = field(getString(R.string.vehicle_make_hint), prefs.getString("vehicle_make", null))
+        val model = field(getString(R.string.vehicle_model_hint), prefs.getString("vehicle_model", null))
+        val year = field(getString(R.string.vehicle_year_hint), prefs.getString("vehicle_year", null), true)
+        val trimColor = field(getString(R.string.vehicle_trim_hint), prefs.getString("vehicle_trim", null))
+        listOf(make, model, year, trimColor).forEach { input ->
+            content.addView(input, LinearLayout.LayoutParams(-1, dp(48)).apply {
+                setMargins(0, dp(2), 0, dp(2))
+            })
+        }
+        content.addView(label(getString(R.string.vehicle_asset_note), 10f, muted, false).apply {
+            setPadding(0, dp(8), 0, dp(4))
+        })
+        if (!prefs.getString("vehicle_image_uri", null).isNullOrBlank()) {
+            content.addView(actionText(getString(R.string.vehicle_remove_image), muted) {
+                prefs.edit().remove("vehicle_image_uri").apply()
+                vehicleImageLoadToken++
+                vehicleLayerView?.setImageDrawable(null)
+                vehicleLayerView?.visibility = View.GONE
+                toast(getString(R.string.vehicle_image_removed))
+            })
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.my_vehicle))
+            .setView(content)
+            .setPositiveButton(getString(R.string.vehicle_save), null)
+            .setNeutralButton(getString(R.string.vehicle_choose_image), null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+                saveVehicleProfile(make.text.toString(), model.text.toString(),
+                    year.text.toString(), trimColor.text.toString())
+                dialog.dismiss()
+                renderHome()
+            }
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener {
+                saveVehicleProfile(make.text.toString(), model.text.toString(),
+                    year.text.toString(), trimColor.text.toString())
+                dialog.dismiss()
+                openVehicleImagePicker()
+            }
+        }
+        dialog.show()
+    }
+
+    private fun saveVehicleProfile(make: String, model: String, year: String, trimColor: String) {
+        prefs.edit()
+            .putString("vehicle_make", make.trim())
+            .putString("vehicle_model", model.trim())
+            .putString("vehicle_year", year.trim())
+            .putString("vehicle_trim", trimColor.trim())
+            .apply()
+    }
+
+    private fun openVehicleImagePicker() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        try { startActivityForResult(intent, chooseVehicleImageRequest) }
+        catch (_: Exception) { toast(getString(R.string.logo_picker_unavailable)) }
+    }
+
+    private fun loadSelectedVehicleImage() {
+        val image = vehicleLayerView ?: return
+        val uriText = prefs.getString("vehicle_image_uri", null)
+        if (uriText.isNullOrBlank()) {
+            image.setImageDrawable(null)
+            image.visibility = View.GONE
+            return
+        }
+        val token = ++vehicleImageLoadToken
+        val description = listOfNotNull(
+            prefs.getString("vehicle_make", null)?.takeIf { it.isNotBlank() },
+            prefs.getString("vehicle_model", null)?.takeIf { it.isNotBlank() },
+            prefs.getString("vehicle_year", null)?.takeIf { it.isNotBlank() },
+            prefs.getString("vehicle_trim", null)?.takeIf { it.isNotBlank() }
+        ).joinToString(" ").ifBlank { getString(R.string.my_vehicle) }
+        io.execute {
+            val bitmap = try {
+                val uri = Uri.parse(uriText)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                contentResolver.openInputStream(uri).use { input ->
+                    if (input != null) BitmapFactory.decodeStream(input, null, bounds)
+                }
+                var sample = 1
+                while (bounds.outWidth / sample > 1800 || bounds.outHeight / sample > 1200) {
+                    sample *= 2
+                }
+                val options = BitmapFactory.Options().apply {
+                    inSampleSize = sample
+                    inPreferredConfig = Bitmap.Config.ARGB_8888
+                }
+                contentResolver.openInputStream(uri).use { input ->
+                    if (input != null) BitmapFactory.decodeStream(input, null, options) else null
+                }
+            } catch (_: Exception) { null }
+            mainHandler.post {
+                if (token != vehicleImageLoadToken || isFinishing) return@post
+                if (bitmap != null) {
+                    image.setImageBitmap(bitmap)
+                    image.contentDescription = description
+                    image.visibility = View.VISIBLE
+                } else {
+                    image.setImageDrawable(null)
+                    image.visibility = View.GONE
+                    toast(getString(R.string.vehicle_image_load_failed))
+                }
+            }
+        }
+    }
+
     private fun showBrandPicker() {
         val catalog = try {
             JSONObject(assets.open("brands.json").bufferedReader().use { it.readText() })
@@ -1511,7 +1655,10 @@ class MainActivity : Activity() {
         if (resultCode != RESULT_OK) return
         val uri = data?.data ?: return
         try { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } catch (_: Exception) { }
-        if (requestCode == chooseLogoRequest) {
+        if (requestCode == chooseVehicleImageRequest) {
+            prefs.edit().putString("vehicle_image_uri", uri.toString()).apply()
+            loadSelectedVehicleImage()
+        } else if (requestCode == chooseLogoRequest) {
             prefs.edit().putString("custom_logo_uri", uri.toString())
                 .putString("car_brand_name", getString(R.string.custom_logo)).remove("car_brand_file").apply()
             renderHome()
