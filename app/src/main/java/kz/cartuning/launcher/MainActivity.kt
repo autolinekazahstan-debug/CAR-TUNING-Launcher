@@ -672,7 +672,7 @@ class MainActivity : Activity() {
             if (quickTileColumns == 2 && pair.size == 1) {
                 row.addView(View(this), LinearLayout.LayoutParams(0, dp(quickTileCardHeightDp + 8), 1f))
             }
-            container.addView(row)
+            container.addView(row, LinearLayout.LayoutParams(-1, -2))
         }
     }
 
