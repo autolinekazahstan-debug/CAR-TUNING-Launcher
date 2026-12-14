@@ -2,6 +2,7 @@ package kz.cartuning.launcher
 
 import android.content.Context
 import android.os.Handler
+import android.os.StatFs
 import org.vosk.Model
 import java.io.BufferedInputStream
 import java.io.File
@@ -80,31 +81,39 @@ internal class VoiceModelManager(
             var model: Model? = null
             try {
                 val info = VoiceModelCatalog.info(language)
-                val modelDirectory = File(modelsRoot, language.name.lowercase(Locale.ROOT))
+                val modelDirectory = File(modelsRoot, info.modelDirectoryName)
                 if (!isValidModel(modelDirectory)) {
                     modelDirectory.deleteRecursively()
                     downloadAndExtract(info, modelDirectory, cancellation, onProgress)
                 }
                 if (cancellation.get()) return@execute
 
-                model = Model(modelDirectory.absolutePath)
+                synchronized(this) {
+                    if (loadedLanguage != language) {
+                        loadedModel?.close()
+                        loadedModel = null
+                        loadedLanguage = null
+                    }
+                }
+                val loaded = Model(modelDirectory.absolutePath)
                 val accepted = synchronized(this) {
                     if (cancellation.get()) {
                         false
                     } else {
-                        loadedModel?.close()
-                        loadedModel = model
+                        loadedModel = loaded
                         loadedLanguage = language
                         true
                     }
                 }
                 if (accepted) {
-                    val readyModel = model
                     mainHandler.post {
-                        if (!cancellation.get()) onReady(readyModel)
+                        if (!cancellation.get()) {
+                            onProgress(100)
+                            onReady(loaded)
+                        }
                     }
                 } else {
-                    model?.close()
+                    loaded.close()
                 }
             } catch (error: Exception) {
                 if (!cancellation.get()) mainHandler.post { onError(error) }
@@ -141,6 +150,11 @@ internal class VoiceModelManager(
         onProgress: (Int) -> Unit
     ) {
         modelsRoot.mkdirs()
+        val requiredFreeBytes = (info.estimatedDownloadMb.toLong() * 2L + 80L) * 1024L * 1024L
+        val availableBytes = StatFs(appContext.filesDir.absolutePath).availableBytes
+        if (availableBytes < requiredFreeBytes) {
+            throw IOException("Not enough free storage for the offline voice model")
+        }
         val archive = File(appContext.cacheDir, "${info.language.name.lowercase(Locale.ROOT)}-vosk-model.zip")
         archive.delete()
         try {
@@ -176,7 +190,7 @@ internal class VoiceModelManager(
             }
             if (cancellation.get()) throw InterruptedException("Model download cancelled")
             mainHandler.post { if (!cancellation.get()) onProgress(80) }
-            extractSafely(archive, destination, cancellation)
+            extractSafely(archive, destination, info.modelDirectoryName, cancellation)
             if (!isValidModel(destination)) throw IOException("Downloaded Vosk model is incomplete")
             mainHandler.post { if (!cancellation.get()) onProgress(99) }
         } finally {
@@ -184,7 +198,12 @@ internal class VoiceModelManager(
         }
     }
 
-    private fun extractSafely(archive: File, destination: File, cancellation: AtomicBoolean) {
+    private fun extractSafely(
+        archive: File,
+        destination: File,
+        expectedRoot: String,
+        cancellation: AtomicBoolean
+    ) {
         destination.mkdirs()
         val destinationRoot = destination.canonicalPath + File.separator
         var archiveRoot: String? = null
@@ -197,7 +216,7 @@ internal class VoiceModelManager(
                 val segments = normalizedName.split('/').filter { it.isNotBlank() }
                 if (segments.isNotEmpty()) {
                     val root = segments.first()
-                    if (!root.startsWith("vosk-model")) throw IOException("Unexpected model archive layout")
+                    if (root != expectedRoot) throw IOException("Unexpected model archive layout")
                     if (archiveRoot == null) archiveRoot = root
                     if (archiveRoot != root) throw IOException("Multiple roots in model archive")
                     val relativePath = segments.drop(1).joinToString(File.separator)
