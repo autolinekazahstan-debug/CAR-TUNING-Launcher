@@ -5,6 +5,10 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
 class NavigationNotificationListener : NotificationListenerService() {
+    companion object {
+        const val ACTION_NAVIGATION_HUD_UPDATED = "kz.cartuning.launcher.NAVIGATION_HUD_UPDATED"
+    }
+
     private val preferences by lazy { getSharedPreferences("launcher_prefs", MODE_PRIVATE) }
 
     override fun onListenerConnected() {
@@ -52,6 +56,7 @@ class NavigationNotificationListener : NotificationListenerService() {
             .putString("nav_hud_distance", instruction.distanceText.orEmpty())
             .putString("nav_hud_notification_key", sbn.key)
             .apply()
+        sendBroadcast(Intent(ACTION_NAVIGATION_HUD_UPDATED).setPackage(packageName))
     }
 
     private fun clearIfCurrent(notificationKey: String) {
@@ -62,5 +67,6 @@ class NavigationNotificationListener : NotificationListenerService() {
             .remove("nav_hud_distance")
             .remove("nav_hud_notification_key")
             .apply()
+        sendBroadcast(Intent(ACTION_NAVIGATION_HUD_UPDATED).setPackage(packageName))
     }
 }
