@@ -48,7 +48,8 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Declare Android HOME intent filter.
 - [ ] Verify APK installs and launches on Android 8, 10, 12, 13 and 15 devices/emulators where available.
 - [ ] Verify the system Home-app chooser and default-launcher persistence after reboot.
-- [ ] Add automated tests for tile serialization, editing limits, and app-selection/filtering logic where practical.
+- [x] Extract pure tile normalization, ordering, and ID-generation rules into a testable Kotlin component; add JUnit regression cases for duplicate IDs, blank metadata, the 24-tile cap, empty-state fallback, ID collisions, and ordering.
+- [ ] Run the new unit tests in the final release-gate workflow and add coverage for Android-backed persistence and app resolution where practical.
 
 ### Phase B — Home screen and customization
 - [x] Main dashboard and primary navigation sections.
@@ -57,7 +58,10 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [x] Add, remove, reorder, and persist tiles, with a 24-tile limit.
 - [x] Preserve the built-in tile icon when a previously selected custom image is no longer readable.
 - [x] Remove uninstalled applications from saved shortcut panels and show a clear fallback if a panel app cannot be launched.
-- [ ] Review every editor path for empty states, cancellation, invalid/unavailable app targets, and persistence after process restart.
+- [x] Discard a newly created, still-unconfigured tile when the editor is cancelled or dismissed.
+- [x] Resolve assigned apps by package launch intent so stale activity class names do not block launch after an app update.
+- [x] Prune removed-tile entries, blank package values, duplicate packages, and uninstalled apps from persisted shortcut panels.
+- [ ] Review every remaining editor path for cancellation, invalid/unavailable app targets, and persistence after process restart.
 - [ ] Validate touch target sizes and layout on 9-inch 16:9 and 16:10 head units plus narrow phone screens.
 - [x] Match the default, Russian, and Kazakh string-resource key sets and replace the reviewed hard-coded section labels with localized resources.
 - [x] Add a CI validation script that rejects missing or duplicate string keys in Russian/Kazakh resources.
@@ -94,6 +98,8 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 
 ### Phase F — Release quality and APK
 - [ ] Run unit tests, lint/static checks where configured, build, APK signature verification, and package/SDK metadata checks.
+- [x] Stop automatic Android builds on every feature-branch push; keep builds for `main`, pull requests into `main`, or an explicit manual release-gate run.
+- [x] Add `testDebugUnitTest` to the release-gate workflow before APK assembly; the new tests are authored but have not yet been executed.
 - [ ] Inspect artifact existence, size, checksum, and expiry before sharing a download link.
 - [ ] Install and manually test on at least one real target head unit before calling a build stable.
 - [ ] Publish a release only after explicit approval; do not merge to `main`, change repository visibility, or publish publicly without authorization.
@@ -111,7 +117,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
 2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
 3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are now handled in source.
-4. Add focused automated tests for data persistence and tile constraints where they can exercise production code rather than duplicate it.
+4. Run the newly added pure Kotlin tile-rule regression tests during the single release-gate run; then add Android-backed persistence/restart tests if the test harness can exercise the actual SharedPreferences behavior.
 5. Implement one vehicle widget at a time, starting with GPS status and speed using standard Android APIs and explicit permission handling.
 6. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
 
