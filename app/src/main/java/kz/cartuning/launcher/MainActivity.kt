@@ -574,8 +574,9 @@ class MainActivity : Activity() {
             isClickable = true
             isFocusable = true
             setOnClickListener {
-                if (hasNotificationListenerAccess()) {
-                    mediaObserver?.openPlayer(prefs.getString("preferred_music_package", null))
+                val preferredPackage = prefs.getString("preferred_music_package", null)
+                if (hasNotificationListenerAccess() || preferredPackage != null) {
+                    mediaObserver?.openPlayer(preferredPackage)
                 } else {
                     openMediaAccessSettings()
                 }
