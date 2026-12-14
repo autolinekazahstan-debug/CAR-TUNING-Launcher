@@ -130,6 +130,21 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [ ] Install and manually test on at least one real target head unit before calling a build stable.
 - [ ] Publish a release only after explicit approval; do not merge to `main`, change repository visibility, or publish publicly without authorization.
 
+### Phase G — Personalization and driving profiles
+- [ ] Add a “Мой автомобиль” garage flow backed only by verified vehicle assets: make/model/year/trim filters appear only when matching catalog entries exist; allow a user-imported transparent 2D image as a separate foreground layer.
+- [ ] Add saved dashboard profiles “Город”, “Трасса”, and “Медиа”. Each profile stores its own tile arrangement, selected player preference, and supported widget visibility; switching profiles must not reset user data.
+- [ ] Add a theme/background library with user-selected local images, safe crop/scale handling, and a readable graphite overlay. Keep the Almaty night artwork as the default.
+- [ ] Add automatic day/night styling only when a reliable system signal or local-time calculation is available; always provide a manual override.
+- [ ] Add an optional compact parking marker using a user-initiated GPS save action. Show timestamp and location accuracy when available; do not silently track trips or collect location in the background.
+- [ ] Keep the clock, media widget, 2GIS HUD, and editable tiles responsive across 16:9/16:10 displays and low-memory devices.
+
+### Phase H — Diagnostics, quick actions, and voice
+- [ ] Add an Android diagnostics panel for information actually exposed by public APIs: storage, memory where permitted, Wi-Fi/Bluetooth state where accessible, GPS/location state, app permissions, and battery status. Label unavailable/restricted values honestly.
+- [ ] Add a quick-action center for supported intents/settings screens (navigation, Bluetooth, Wi-Fi settings, brightness controls only where supported, sound/media, split-screen launch where Android/OEM supports it). Never imply a restricted system toggle succeeded when Android blocks it.
+- [ ] Add a first offline voice-command set for a small, explicit list of launcher/navigation/media actions, with visible listening state, clear cancellation, and a manual fallback. Do not add continuous hidden microphone capture or cloud/paid-key dependency.
+- [ ] Keep vehicle/CAN/TPMS/climate/radio/steering-wheel functions out of the guaranteed feature set unless a documented vendor API or compatible adapter is detected and tested.
+- [ ] Add tests for profile persistence, parking permission denial/accuracy handling, diagnostics unavailable states, quick-action fallbacks, and voice-command parsing before enabling each feature.
+
 ## 5. Non-goals and safety boundaries
 
 - The launcher is not a replacement for the vehicle's safety-critical controls or OEM firmware.
@@ -141,13 +156,16 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 ## 6. Next engineering sequence
 
 1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
-2. Keep the already-integrated brand catalog in the active branch; review attribution, cache integrity, image decode failures, and offline fallback without merging the older branch.
-3. Complete the remaining tile editor edge-case review, especially cancellation behavior and persistence after process restart; custom-icon fallback and stale shortcut-panel app cleanup are handled in source. The compact-landscape sizing, readable quick-access grid, and searchable app/panel pickers are now implemented in source; validate them on actual 16:9 and 16:10 head units before marking device layout complete.
-4. Run the newly added pure Kotlin tile-rule regression tests during the single release-gate run; then add Android-backed persistence/restart tests if the test harness can exercise the actual SharedPreferences behavior.
-5. Validate the 2GIS notification bridge on a real head unit. If the installed 2GIS version does not expose maneuver text in its notifications, do not guess or scrape its UI; evaluate a supported official navigation integration before proceeding.
-6. Implement the visual foundation in order: independently layered Almaty night background, 2D selected-vehicle catalog/persistence, then responsive home-screen composition and performance fallback.
-7. Implement the media widget in order: inspect current AndroidX/media dependencies and min-SDK constraints, build a media-session repository/controller, add metadata and artwork rendering, add transport controls, then automatic/manual player selection and permission onboarding. Add tests for state mapping and unavailable actions.
-8. Add GPS status and speed using standard Android APIs and explicit permission handling.
-9. Run a single release-gate build only after the current development stage and its checks are complete; then request real-device testing before marking a phase complete.
+2. Check the latest branch head and CI results before each code change; the newest run must match the current head SHA before it is treated as validation evidence.
+3. Complete the current media widget safely: verify observer lifecycle and UI layout, implement the persisted manual preferred-player choice, and test active-session detection separately from the app-launch preference.
+4. Complete the layered visual foundation: verify background/vehicle z-order and aspect-ratio behavior, then implement the verified 2D vehicle catalog and user-imported foreground image path.
+5. Finish tile-editor cancellation and process-restart persistence review; add saved “Город”, “Трасса”, and “Медиа” profiles without changing existing tile data.
+6. Add theme/background selection and automatic day/night mode with manual override and performance-safe fallbacks.
+7. Add the diagnostics panel and quick-action center using only public APIs and supported settings intents; explicitly handle restricted Android/OEM capabilities.
+8. Add the optional user-initiated parking marker with foreground location permission, accuracy/time display, and no background tracking.
+9. Add a small offline voice-command set with explicit listening/cancel UI and tests; keep cloud speech and paid keys out of the core scope.
+10. Validate the 2GIS notification bridge and media integrations on a real head unit. Do not infer unavailable notification text or scrape other apps.
+11. Run one release-gate workflow after the implementation stage is complete: localization parity, unit tests, static checks, APK build/signature/metadata, and artifact inspection. Then request real-device testing.
+12. Do not merge PR #2, modify `main`, or publish a release without explicit user approval.
 
 Update this document whenever implementation status changes. Mark an item complete only after source inspection or test evidence; distinguish CI success from real-device validation.
