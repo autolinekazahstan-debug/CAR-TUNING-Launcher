@@ -321,36 +321,110 @@ class MainActivity : Activity() {
             })
         } else {
             val description = when (dashboardMode) {
-                "nav" -> "Быстрый запуск навигации и карт"
-                "music" -> "Запуск музыкального приложения"
-                "phone" -> "Телефон и подключение Bluetooth"
-                "apps" -> "Все приложения магнитолы"
-                else -> "Настройка главного экрана и приложений"
+                "nav" -> getString(R.string.navigation_hint)
+                "music" -> getString(R.string.music_hint)
+                "phone" -> getString(R.string.phone_hint)
+                "apps" -> getString(R.string.apps_hint)
+                else -> getString(R.string.edit_hint)
             }
             widget.addView(label(description, 15f, Color.WHITE, true).apply {
                 gravity = Gravity.CENTER
-                setPadding(0, dp(18), 0, dp(18))
+                setPadding(0, dp(10), 0, dp(12))
             })
-            val action = when (dashboardMode) {
-                "nav" -> getString(R.string.open_navigation)
-                "music" -> getString(R.string.choose_music_app)
-                "phone" -> getString(R.string.open_phone)
-                "apps" -> getString(R.string.applications)
-                else -> getString(R.string.edit_home)
+            val modeRows = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
             }
-            widget.addView(actionText(action, gold) {
-                when (dashboardMode) {
-                    "nav" -> launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), "Выбрать навигатор")
-                    "music" -> launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), "Выбрать музыкальное приложение")
-                    "phone" -> openPhone()
-                    "apps" -> showAppDrawer()
-                    else -> showHomeEditor()
+            fun addModeRow(left: View, right: View? = null) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
                 }
-            })
-            if (dashboardMode == "settings") {
-                widget.addView(actionText(getString(R.string.choose_car_brand), Color.WHITE) { showBrandPicker() })
-                widget.addView(actionText(getString(R.string.language), Color.WHITE) { showLanguageDialog() })
+                row.addView(left, LinearLayout.LayoutParams(0, dp(92), 1f).apply {
+                    setMargins(dp(5), dp(5), dp(5), dp(5))
+                })
+                if (right != null) {
+                    row.addView(right, LinearLayout.LayoutParams(0, dp(92), 1f).apply {
+                        setMargins(dp(5), dp(5), dp(5), dp(5))
+                    })
+                }
+                modeRows.addView(row, LinearLayout.LayoutParams(-1, -2))
             }
+            when (dashboardMode) {
+                "nav" -> {
+                    addModeRow(
+                        dashboardActionCard("⌖", "Яндекс Навигатор", "Маршруты и пробки") {
+                            launchMatchingApp(listOf("яндекс навигатор", "yandexnavi", "yandex navigator"), "Выбрать навигатор")
+                        },
+                        dashboardActionCard("◈", "2ГИС", "Карты и организации") {
+                            launchMatchingApp(listOf("2gis", "2гис"), "Выбрать карты")
+                        }
+                    )
+                    addModeRow(
+                        dashboardActionCard("◎", "Google Maps", "Карты Google") {
+                            launchMatchingApp(listOf("google maps", "maps"), "Выбрать карты")
+                        },
+                        dashboardActionCard("＋", getString(R.string.open_navigation), "Выбрать другое приложение") {
+                            launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
+                        }
+                    )
+                }
+                "music" -> {
+                    addModeRow(
+                        dashboardActionCard("♫", "Poweramp", "Музыкальный плеер") {
+                            launchMatchingApp(listOf("poweramp"), "Выбрать плеер")
+                        },
+                        dashboardActionCard("◉", "Spotify", "Музыка онлайн") {
+                            launchMatchingApp(listOf("spotify"), "Выбрать плеер")
+                        }
+                    )
+                    addModeRow(
+                        dashboardActionCard("▶", "AIMP / VLC", "Локальная музыка") {
+                            launchMatchingApp(listOf("aimp", "vlc", "stellio"), "Выбрать плеер")
+                        },
+                        dashboardActionCard("＋", getString(R.string.choose_music_app), "Другой плеер") {
+                            launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), getString(R.string.choose_music_app))
+                        }
+                    )
+                }
+                "phone" -> {
+                    addModeRow(
+                        dashboardActionCard("☎", getString(R.string.open_phone), "Набор номера") { openPhone() },
+                        dashboardActionCard("ᛒ", "Bluetooth", "Подключение телефона") { openBluetoothSettings() }
+                    )
+                    addModeRow(
+                        dashboardActionCard("🎙", getString(R.string.voice_assistant), "Голосовое управление") { launchVoiceAssistant() },
+                        dashboardActionCard("▦", getString(R.string.applications), "Приложения связи") { showAppDrawer() }
+                    )
+                }
+                "apps" -> {
+                    val count = packageManager.queryIntentActivities(
+                        Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
+                    ).count { it.activityInfo.packageName != packageName }
+                    widget.addView(label("$count  ·  УСТАНОВЛЕННЫХ ПРИЛОЖЕНИЙ", 11f, muted, true))
+                    addModeRow(
+                        dashboardActionCard("▦", getString(R.string.applications), "Открыть полный список") { showAppDrawer() }
+                    )
+                }
+                else -> {
+                    addModeRow(
+                        dashboardActionCard("◉", getString(R.string.choose_car_brand), "Логотип на главном экране") { showBrandPicker() },
+                        dashboardActionCard("文", getString(R.string.language), "Русский / Қазақша") { showLanguageDialog() }
+                    )
+                    addModeRow(
+                        dashboardActionCard("▦", getString(R.string.edit_home), "Плитки и приложения") { showHomeEditor() },
+                        dashboardActionCard("⚙", "Android", "Системные настройки") {
+                            try { startActivity(Intent(android.provider.Settings.ACTION_SETTINGS)) }
+                            catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+                        }
+                    )
+                    addModeRow(
+                        dashboardActionCard("ᛒ", "Bluetooth", "Устройства и соединения") { openBluetoothSettings() },
+                        dashboardActionCard("⌂", "Главный экран", "Вернуться к панели") { setDashboardMode("home") }
+                    )
+                }
+            }
+            widget.addView(modeRows, LinearLayout.LayoutParams(-1, 0, 1f))
         }
         center.addView(widget, LinearLayout.LayoutParams(-1, 0, 1f))
         main.addView(center, LinearLayout.LayoutParams(0, -1, 1.42f))
