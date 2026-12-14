@@ -220,4 +220,5 @@
     <string name="voice_command_received">Команда қабылданды: %1$s</string>
     <string name="media_control_unavailable">Ағымдағы ойнатқыш бұл команданы қолдамайды</string>
     <string name="voice_memory_insufficient">Тек %1$s бос. Офлайн тану үшін жад жеткіліксіз. Басқа қолданбаларды жауып, қайталап көріңіз.</string>
+<string name="vehicle_image_format_unsupported">PNG немесе WebP кескінін таңдаңыз. Басқа пішімдерге қолдау көрсетілмейді.</string>
 </resources>
