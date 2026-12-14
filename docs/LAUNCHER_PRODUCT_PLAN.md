@@ -131,7 +131,7 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [ ] Publish a release only after explicit approval; do not merge to `main`, change repository visibility, or publish publicly without authorization.
 
 ### Phase G — Personalization and driving profiles
-- [ ] Complete the “Мой автомобиль” garage with a verified make/model/year/trim asset catalog. **Implemented:** editable vehicle profile fields and user-imported image in a separate, sample-decoded foreground layer. Verified catalog matching remains pending.
+- [ ] Complete the “Мой автомобиль” garage with a verified make/model/year/trim asset catalog. **Implemented:** editable make/model/year/trim/color fields and user-imported PNG/WebP image in a separate, sample-decoded foreground layer. Automatic catalog matching remains pending; no approximate vehicle art is substituted.
 - [x] Add saved dashboard profiles “Город”, “Трасса”, and “Медиа”. Each profile stores its own tile arrangement, additional tile panels, selected player preference, and music-widget visibility. Legacy tile/player settings migrate into “Город”; switching profiles preserves the other profiles.
 - [x] Add a theme/background library with user-selected local images, safe downsampling, and a readable graphite overlay. Keep the Almaty night artwork as the default; allow restoring it at any time.
 - [x] Add automatic day/night styling using the device's local hour (day 07:00–18:59) with manual Auto / Day / Night override. Re-evaluates on activity resume.
@@ -139,10 +139,12 @@ Special/system privileges are not assumed. `HOME` role does not grant `WRITE_SEC
 - [ ] Keep the clock, media widget, 2GIS HUD, and editable tiles responsive across 16:9/16:10 displays and low-memory devices.
 
 ### Phase H — Diagnostics, quick actions, and voice
+
+Voice implementation uses Vosk Android 0.3.75 plus JNA 5.18.1. Official small RU and KK model archives are downloaded only when selected; recognition is local after download. The app loads one model at a time, warns below 420 MB available RAM, and never starts the microphone in the background. Third-party attribution: `docs/THIRD_PARTY_NOTICES.md`.
 - [x] Add an Android diagnostics panel using public APIs: internal storage, RAM, Android battery state, Wi-Fi adapter state, Bluetooth where permitted, location mode, and notification-listener access. Restricted/unavailable values are labelled honestly; this does not read vehicle battery or CAN data.
 - [x] Add a quick-action center for navigation, media, phone, Wi-Fi/Bluetooth settings, display settings, and Android settings. Split-screen provides firmware-dependent guidance rather than claiming an unsupported direct launch; restricted toggles are not represented as successful.
-- [ ] Add a first offline voice-command set for a small, explicit list of launcher/navigation/media actions, with visible listening state, clear cancellation, and a manual fallback. Do not add continuous hidden microphone capture or cloud/paid-key dependency.
-- [ ] Keep vehicle/CAN/TPMS/climate/radio/steering-wheel functions out of the guaranteed feature set unless a documented vendor API or compatible adapter is detected and tested.
+- [x] Add a first offline voice-command set for a small, explicit list of launcher/navigation/media/parking actions. Implemented with Vosk Android 0.3.75 and JNA 5.18.1: RU/KK models download on demand (about 45/58 MB), one model is loaded at a time, and the small-model runtime budget is about 300 MB. The mic permission is requested only after tapping the microphone; listening is visible, cancellable, and limited to one 15-second session. No always-on capture or paid/cloud recognition. Real head-unit mic accuracy and memory use remain to be validated.
+- [x] Keep vehicle/CAN/TPMS/climate/radio/steering-wheel functions out of the guaranteed feature set unless a documented vendor API or compatible adapter is detected and tested.
 - [ ] Add tests for profile persistence, parking permission denial/accuracy handling, diagnostics unavailable states, quick-action fallbacks, and voice-command parsing before enabling each feature.
 
 ## 5. Non-goals and safety boundaries
