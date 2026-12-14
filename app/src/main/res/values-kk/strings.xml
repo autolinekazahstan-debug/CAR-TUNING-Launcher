@@ -100,4 +100,12 @@
 <string name="nav_hud_enabled_message">Қол жеткізу қосылған. 2GIS қолданбасында бағытты бастап, басты экранға оралыңыз. Нұсқау 2GIS манёвр туралы хабарландыру жібергенде ғана көрсетіледі.</string>
 <string name="nav_hud_open_settings">Қол жеткізу параметрлерін ашу</string>
     <string name="vehicle_layer_description">Таңдалған көлік кескінінің қабаты</string>
+    <string name="media_artwork">Ағымдағы тректің мұқабасы</string>
+    <string name="media_no_track">Белсенді ойнату жоқ</string>
+    <string name="media_launch_prompt">Музыка қолданбасын іске қосыңыз</string>
+    <string name="media_metadata_unavailable">Трек туралы ақпарат қолжетімсіз</string>
+    <string name="media_previous">Алдыңғы трек</string>
+    <string name="media_play_pause">Ойнату немесе кідірту</string>
+    <string name="media_next">Келесі трек</string>
+    <string name="media_permission_prompt">Белсенді ойнатқышты табу үшін хабарландыруларға қол жеткізуге рұқсат беріңіз</string>
 </resources>
