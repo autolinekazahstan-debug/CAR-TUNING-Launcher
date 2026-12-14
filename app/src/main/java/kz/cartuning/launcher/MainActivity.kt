@@ -35,6 +35,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextClock
 import android.widget.TextView
@@ -59,6 +60,14 @@ class MainActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var logoView: ImageView? = null
     private var vehicleLayerView: ImageView? = null
+    private var mediaObserver: MediaSessionObserver? = null
+    private var mediaTitleView: TextView? = null
+    private var mediaArtistView: TextView? = null
+    private var mediaArtworkView: ImageView? = null
+    private var mediaPlayPauseView: TextView? = null
+    private var mediaPreviousView: TextView? = null
+    private var mediaNextView: TextView? = null
+    private var mediaProgressView: ProgressBar? = null
     private var logoFallback: TextView? = null
     private var tileContainer: LinearLayout? = null
     private var navigationHudContainer: LinearLayout? = null
@@ -94,6 +103,8 @@ class MainActivity : Activity() {
 
     override fun onStop() {
         unregisterReceiver(navigationHudReceiver)
+        mediaObserver?.release()
+        mediaObserver = null
         super.onStop()
     }
 
@@ -106,6 +117,12 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         refreshNavigationHud()
+        if (mediaObserver == null) {
+            mediaObserver = MediaSessionObserver(this) { snapshot, artwork ->
+                runOnUiThread { updateMediaWidget(snapshot, artwork) }
+            }
+        }
+        mediaObserver?.refresh()
     }
 
     private fun applyImmersive() {
@@ -306,6 +323,9 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
             widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
                 13f, muted, false))
+            widget.addView(createMediaWidget(compactDashboard), LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(dp(4), dp(7), dp(4), dp(3))
+            })
             widget.addView(label(getString(R.string.system_ready), 10f, Color.rgb(115, 190, 140), true).apply {
                 setPadding(0, dp(7), 0, dp(7))
             })
@@ -528,6 +548,88 @@ class MainActivity : Activity() {
         setContentView(root)
         loadSelectedLogo()
         applyImmersive()
+    }
+
+    private fun createMediaWidget(compact: Boolean): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(Color.argb(218, 12, 15, 19), 14, Color.rgb(65, 91, 93))
+            setPadding(dp(8), dp(6), dp(8), dp(5))
+        }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        mediaArtworkView = ImageView(this).apply {
+            scaleType = ImageView.ScaleType.CENTER_CROP
+            background = rounded(Color.rgb(35, 41, 46), 8, Color.rgb(83, 92, 99))
+            setImageResource(android.R.drawable.ic_media_play)
+            contentDescription = getString(R.string.media_artwork)
+        }
+        row.addView(mediaArtworkView, LinearLayout.LayoutParams(dp(if (compact) 42 else 50), dp(if (compact) 42 else 50)))
+        val details = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), 0, dp(4), 0)
+        }
+        mediaTitleView = label(getString(R.string.media_no_track), if (compact) 10f else 12f, Color.WHITE, true).apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        mediaArtistView = label(getString(R.string.media_launch_prompt), 9f, muted, false).apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        details.addView(mediaTitleView)
+        details.addView(mediaArtistView)
+        row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        mediaPreviousView = actionText("⏮", muted) { mediaObserver?.skipPrevious() }.apply {
+            contentDescription = getString(R.string.media_previous)
+        }
+        mediaPlayPauseView = actionText("▶", gold) { mediaObserver?.togglePlayback() }.apply {
+            contentDescription = getString(R.string.media_play_pause)
+        }
+        mediaNextView = actionText("⏭", muted) { mediaObserver?.skipNext() }.apply {
+            contentDescription = getString(R.string.media_next)
+        }
+        row.addView(mediaPreviousView, LinearLayout.LayoutParams(dp(34), dp(42)))
+        row.addView(mediaPlayPauseView, LinearLayout.LayoutParams(dp(36), dp(42)))
+        row.addView(mediaNextView, LinearLayout.LayoutParams(dp(34), dp(42)))
+        card.addView(row, LinearLayout.LayoutParams(-1, -2))
+        mediaProgressView = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progress = 0
+            isIndeterminate = false
+        }
+        card.addView(mediaProgressView, LinearLayout.LayoutParams(-1, dp(3)).apply {
+            setMargins(dp(50), dp(3), dp(2), 0)
+        })
+        updateMediaWidget(null, null)
+        return card
+    }
+
+    private fun updateMediaWidget(snapshot: MediaSessionSnapshot?, artwork: Bitmap?) {
+        mediaTitleView?.text = snapshot?.title?.takeIf { it.isNotBlank() } ?: getString(R.string.media_no_track)
+        mediaArtistView?.text = if (snapshot == null) {
+            getString(R.string.media_launch_prompt)
+        } else {
+            listOfNotNull(
+                snapshot.artist?.takeIf { it.isNotBlank() },
+                snapshot.album?.takeIf { it.isNotBlank() }
+            ).joinToString(" · ").ifBlank { getString(R.string.media_metadata_unavailable) }
+        }
+        if (artwork != null) mediaArtworkView?.setImageBitmap(artwork)
+        else mediaArtworkView?.setImageResource(android.R.drawable.ic_media_play)
+        mediaProgressView?.progress = MediaSessionPresentation.progressPercent(snapshot)
+        mediaPreviousView?.isEnabled = snapshot?.canSkipPrevious == true
+        mediaNextView?.isEnabled = snapshot?.canSkipNext == true
+        mediaPlayPauseView?.isEnabled = snapshot?.canPlayPause == true
+        mediaPlayPauseView?.text = if (snapshot?.status == MediaPlaybackStatus.PLAYING ||
+            snapshot?.status == MediaPlaybackStatus.BUFFERING) "Ⅱ" else "▶"
+        val enabledColor = gold
+        mediaPreviousView?.setTextColor(if (snapshot?.canSkipPrevious == true) Color.WHITE else muted)
+        mediaNextView?.setTextColor(if (snapshot?.canSkipNext == true) Color.WHITE else muted)
+        mediaPlayPauseView?.setTextColor(if (snapshot?.canPlayPause == true) enabledColor else muted)
     }
 
     private fun createDashboardBackground(): Drawable {
