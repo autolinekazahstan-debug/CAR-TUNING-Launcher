@@ -269,7 +269,7 @@ class MainActivity : Activity() {
                 setPadding(0, dp(7), 0, dp(7))
             })
             widget.addView(label(
-                prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() }?.let { "ВАШ АВТОМОБИЛЬ · $it" }
+                prefs.getString("car_brand_name", "")?.takeIf { it.isNotBlank() }?.let { getString(R.string.vehicle_label, it) }
                     ?: getString(R.string.home_hint),
                 10f, muted, true
             ).apply { gravity = Gravity.CENTER })
@@ -354,10 +354,10 @@ class MainActivity : Activity() {
                 "nav" -> {
                     addModeRow(
                         dashboardActionCard("⌖", getString(R.string.nav_yandex), getString(R.string.nav_yandex_hint)) {
-                            launchMatchingApp(listOf("яндекс навигатор", "yandexnavi", "yandex navigator"), "Выбрать навигатор")
+                            launchMatchingApp(listOf("яндекс навигатор", "yandexnavi", "yandex navigator"), getString(R.string.choose_navigation_app))
                         },
                         dashboardActionCard("◈", getString(R.string.maps_2gis), getString(R.string.maps_2gis_hint)) {
-                            launchMatchingApp(listOf("2gis", "2гис"), "Выбрать карты")
+                            launchMatchingApp(listOf("2gis", "2гис"), getString(R.string.choose_maps_app))
                         }
                     )
                     addModeRow(
@@ -372,7 +372,7 @@ class MainActivity : Activity() {
                 "music" -> {
                     addModeRow(
                         dashboardActionCard("♫", "Poweramp", getString(R.string.poweramp_hint)) {
-                            launchMatchingApp(listOf("poweramp"), "Выбрать плеер")
+                            launchMatchingApp(listOf("poweramp"), getString(R.string.choose_player_app))
                         },
                         dashboardActionCard("◉", "Spotify", getString(R.string.spotify_hint)) {
                             launchMatchingApp(listOf("spotify"), "Выбрать плеер")
@@ -419,7 +419,7 @@ class MainActivity : Activity() {
                         }
                     )
                     addModeRow(
-                        dashboardActionCard("ᛒ", "Bluetooth", "Устройства и соединения") { openBluetoothSettings() },
+                        dashboardActionCard("ᛒ", getString(R.string.bluetooth), getString(R.string.bluetooth_devices_hint)) { openBluetoothSettings() },
                         dashboardActionCard("⌂", getString(R.string.home), getString(R.string.return_home)) { setDashboardMode("home") }
                     )
                 }
