@@ -26,7 +26,7 @@ class MusicPlayerCatalogTest {
             MusicPlayerCandidate("org.videolan.vlc", "VLC")
         )
         assertEquals(
-            listOf("org.videolan.vlc", "com.spotify.music"),
+            listOf("com.spotify.music", "org.videolan.vlc"),
             MusicPlayerCatalog.filter(installed).map { it.packageName }
         )
     }
