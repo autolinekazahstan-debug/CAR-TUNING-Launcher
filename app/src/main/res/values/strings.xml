@@ -81,4 +81,9 @@
     <string name="android_system_settings">Системные настройки</string>
     <string name="return_home">Вернуться к панели</string>
     <string name="bluetooth">Bluetooth</string>
+    <string name="vehicle_label">YOUR CAR · %1$s</string>
+    <string name="choose_navigation_app">Choose navigation app</string>
+    <string name="choose_maps_app">Choose maps app</string>
+    <string name="choose_player_app">Choose music player</string>
+    <string name="bluetooth_devices_hint">Devices and connections</string>
 </resources>
