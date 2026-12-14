@@ -362,7 +362,7 @@ class MainActivity : Activity() {
                     )
                     addModeRow(
                         dashboardActionCard("◎", getString(R.string.google_maps), getString(R.string.google_maps_hint)) {
-                            launchMatchingApp(listOf("google maps", "maps"), "Выбрать карты")
+                            launchMatchingApp(listOf("google maps", "maps"), getString(R.string.choose_maps_app))
                         },
                         dashboardActionCard("＋", getString(R.string.open_navigation), getString(R.string.choose_other_nav)) {
                             launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
@@ -375,12 +375,12 @@ class MainActivity : Activity() {
                             launchMatchingApp(listOf("poweramp"), getString(R.string.choose_player_app))
                         },
                         dashboardActionCard("◉", "Spotify", getString(R.string.spotify_hint)) {
-                            launchMatchingApp(listOf("spotify"), "Выбрать плеер")
+                            launchMatchingApp(listOf("spotify"), getString(R.string.choose_player_app))
                         }
                     )
                     addModeRow(
                         dashboardActionCard("▶", "AIMP / VLC", getString(R.string.local_music_hint)) {
-                            launchMatchingApp(listOf("aimp", "vlc", "stellio"), "Выбрать плеер")
+                            launchMatchingApp(listOf("aimp", "vlc", "stellio"), getString(R.string.choose_player_app))
                         },
                         dashboardActionCard("＋", getString(R.string.choose_music_app), getString(R.string.choose_other_music)) {
                             launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"), getString(R.string.choose_music_app))
