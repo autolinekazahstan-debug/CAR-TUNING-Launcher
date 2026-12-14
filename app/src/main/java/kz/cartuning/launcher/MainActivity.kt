@@ -389,7 +389,7 @@ class MainActivity : Activity() {
                 "apps" -> {
                     val count = packageManager.queryIntentActivities(
                         Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0
-                    ).count { it.activityInfo.packageName != packageName }
+                    ).map { it.activityInfo.packageName }.filter { it != packageName }.distinct().size
                     widget.addView(label(getString(R.string.installed_apps_count, count), 11f, muted, true))
                     addModeRow(
                         dashboardActionCard("▦", getString(R.string.applications), getString(R.string.open_full_app_list)) { showAppDrawer() }
@@ -552,10 +552,7 @@ class MainActivity : Activity() {
         val labels = apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()
         AlertDialog.Builder(this).setTitle(getString(R.string.applications))
             .setItems(labels) { _, which ->
-                val info = apps[which].activityInfo
-                try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                    .setClassName(info.packageName, info.name)) }
-                catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+                launchPackage(apps[which].activityInfo.packageName)
             }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
@@ -577,10 +574,7 @@ class MainActivity : Activity() {
         }
         AlertDialog.Builder(this).setTitle(title)
             .setItems(apps.map { it.loadLabel(packageManager).toString() }.toTypedArray()) { _, which ->
-                val info = apps[which].activityInfo
-                try { startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-                    .setClassName(info.packageName, info.name)) }
-                catch (_: Exception) { toast(getString(R.string.app_not_found)) }
+                launchPackage(apps[which].activityInfo.packageName)
             }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
@@ -767,13 +761,14 @@ class MainActivity : Activity() {
             showTileEditor(tile.id)
             return
         }
+        launchPackage(tile.packageName)
+    }
+
+    private fun launchPackage(packageName: String) {
         try {
-            val launchIntent = packageManager.getLaunchIntentForPackage(tile.packageName)
-            if (launchIntent == null) {
-                toast(getString(R.string.app_not_found))
-            } else {
-                startActivity(launchIntent)
-            }
+            val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+            if (launchIntent == null) toast(getString(R.string.app_not_found))
+            else startActivity(launchIntent)
         } catch (_: Exception) {
             toast(getString(R.string.app_not_found))
         }
@@ -936,13 +931,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.additional_apps))
             .setItems(entries.map { it.first }.toTypedArray()) { _, which ->
-                val launchIntent = packageManager.getLaunchIntentForPackage(entries[which].second)
-                if (launchIntent != null) {
-                    try { startActivity(launchIntent) }
-                    catch (_: Exception) { toast(getString(R.string.app_not_found)) }
-                } else {
-                    toast(getString(R.string.app_not_found))
-                }
+                launchPackage(entries[which].second)
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
