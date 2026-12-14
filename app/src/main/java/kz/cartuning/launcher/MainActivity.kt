@@ -3,6 +3,9 @@ package kz.cartuning.launcher
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.content.ClipData
 import android.content.pm.ResolveInfo
 import android.content.res.Configuration
@@ -16,6 +19,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.media.AudioManager
 import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
@@ -72,6 +76,28 @@ class MainActivity : Activity() {
             renderHome()
         } else {
             showFirstLaunchLanguagePicker()
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        val filter = IntentFilter(NavigationNotificationListener.ACTION_NAVIGATION_HUD_UPDATED)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(navigationHudReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(navigationHudReceiver, filter)
+        }
+    }
+
+    override fun onStop() {
+        unregisterReceiver(navigationHudReceiver)
+        super.onStop()
+    }
+
+    private val navigationHudReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            refreshNavigationHud()
         }
     }
 
