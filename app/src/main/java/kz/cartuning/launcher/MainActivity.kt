@@ -68,7 +68,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("launcher_prefs", MODE_PRIVATE) }
-    private val gold = Color.rgb(207, 166, 82)
+    private val gold = Color.rgb(255, 36, 64)
     private val panel = Color.rgb(25, 28, 33)
     private val muted = Color.rgb(164, 169, 178)
     private val io = Executors.newSingleThreadExecutor()
@@ -396,7 +396,7 @@ class MainActivity : Activity() {
         val widget = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            background = rounded(Color.argb(224, 18, 21, 25), 22, Color.rgb(112, 67, 47))
+            background = rounded(Color.argb(242, 16, 19, 24), 9, Color.rgb(255, 36, 64))
             setPadding(dp(14), dp(if (compactDashboard) 10 else 16),
                 dp(14), dp(if (compactDashboard) 10 else 16))
         }
@@ -704,7 +704,6 @@ class MainActivity : Activity() {
         setContentView(root)
         loadSelectedLogo()
         loadSelectedBackgroundImage()
-        loadSelectedVehicleImage()
         // Re-publish the active session after the new screen has created its views.
         // This keeps metadata and button enabled states in sync when switching tabs.
         mediaObserver?.refresh(preferredMusicPackage())
@@ -885,16 +884,8 @@ class MainActivity : Activity() {
 
     private fun createDashboardBackground(): Drawable {
         return try {
-            val backgroundAsset = if (isDayAppearance()) "almaty-day-background.svg" else "almaty-night-background.svg"
-            val svg = SVG.getFromAsset(assets, backgroundAsset)
-            val picture = svg.renderToPicture()
-            val bitmap = Bitmap.createBitmap(
-                picture.width.coerceAtLeast(1),
-                picture.height.coerceAtLeast(1),
-                Bitmap.Config.RGB_565
-            )
-            Canvas(bitmap).drawPicture(picture)
-            BitmapDrawable(resources, bitmap).apply { gravity = Gravity.FILL }
+            GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(5, 7, 10), Color.rgb(20, 23, 29), Color.rgb(7, 9, 13)))
         } catch (_: Exception) {
             GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 9, 12), Color.rgb(22, 24, 28), Color.rgb(8, 10, 13)))
@@ -912,9 +903,9 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(38, 35, 31), Color.rgb(18, 20, 23))).apply {
-                cornerRadius = dp(13).toFloat()
-                setStroke(dp(1), Color.rgb(91, 69, 43))
+                intArrayOf(Color.rgb(27, 30, 36), Color.rgb(12, 15, 20))).apply {
+                cornerRadius = dp(9).toFloat()
+                setStroke(dp(1), Color.rgb(120, 32, 48))
             }
             setPadding(dp(10), dp(8), dp(8), dp(8))
             isClickable = true
