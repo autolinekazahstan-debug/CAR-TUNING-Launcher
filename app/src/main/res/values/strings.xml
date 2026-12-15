@@ -221,4 +221,10 @@
     <string name="media_control_unavailable">Текущий плеер не поддерживает эту команду</string>
     <string name="voice_memory_insufficient">Свободно только %1$s. Для офлайн-распознавания памяти недостаточно. Закройте другие приложения и повторите.</string>
 <string name="vehicle_image_format_unsupported">Выберите изображение PNG или WebP. Другие форматы не поддерживаются.</string>
+    <string name="radio">Радио</string>
+    <string name="radio_hint">Выбор установленного радио-приложения</string>
+    <string name="anti_radar">Антирадар</string>
+    <string name="anti_radar_hint">Выбор установленного приложения предупреждений</string>
+    <string name="youtube">YouTube</string>
+    <string name="youtube_hint">Выбор совместимого видеоприложения</string>
 </resources>
