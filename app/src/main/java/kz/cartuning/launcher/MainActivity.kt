@@ -421,11 +421,13 @@ class MainActivity : Activity() {
                     contentDescription = getString(R.string.choose_car_brand)
                     isClickable = true
                     setOnClickListener { showBrandPicker() }
+                    setOnLongClickListener { showCenterWidgetPicker(); true }
                 }
                 val logoText = label(getString(R.string.tap_to_choose_brand), 13f, muted, true).apply {
                     gravity = Gravity.CENTER
                     isClickable = true
                     setOnClickListener { showBrandPicker() }
+                    setOnLongClickListener { showCenterWidgetPicker(); true }
                 }
                 logoView = logoImage
                 logoFallback = logoText
@@ -443,6 +445,7 @@ class MainActivity : Activity() {
                     typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
                     gravity = Gravity.CENTER
                     includeFontPadding = false
+                    setOnLongClickListener { showCenterWidgetPicker(); true }
                 }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
                 widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
                     13f, muted, false))
@@ -2653,9 +2656,9 @@ class MainActivity : Activity() {
     }
 
     private fun showCenterWidgetPicker() {
-        val options = arrayOf(getString(R.string.home), getString(R.string.choose_car_brand))
+        val options = arrayOf(getString(R.string.center_widget_clock), getString(R.string.center_widget_brand))
         AlertDialog.Builder(this)
-            .setTitle(getString(R.string.dashboard_profile))
+            .setTitle(getString(R.string.center_widget))
             .setItems(options) { _, which ->
                 prefs.edit().putString("home_center_widget", if (which == 1) "brand" else "clock").apply()
                 renderHome()
