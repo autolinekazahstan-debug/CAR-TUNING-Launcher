@@ -98,11 +98,12 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 - [ ] Add the Almaty nighttime city background as an independently replaceable, optimized 2D layer; verify crop/scale behavior on 16:9 and 16:10 landscape screens.
 - [ ] Add the selected vehicle as a separate transparent 2D foreground layer. Persist the selected catalog entry and supported variant; provide an honest unavailable-asset fallback rather than substituting a different model.
 - [ ] Add a “Мой автомобиль” selector with make/model/year/variant filtering based only on the available asset catalog; retain the existing brand picker without conflating brand-logo selection with exact vehicle selection.
-- [ ] Add a home-screen media widget that reads Android media sessions and displays current track, artist, artwork, playback state, and progress when the active app exposes them.
-- [ ] Support previous, play/pause, and next actions through MediaController/MediaSession; gracefully handle apps that omit artwork, metadata, progress, or a particular transport action.
-- [ ] Offer automatic active-player detection and a manual preferred-player setting (e.g. Yandex Music, Spotify, YouTube Music, or another compatible installed player). Manual selection filters/opens the chosen app; it must not falsely claim that an inactive app is currently playing.
-- [ ] Use NotificationListenerService only where Android media-session visibility requires it, explain special notification access clearly, and store only the minimum needed state. Prefer supported media-session APIs over scraping app UI or private APIs.
-- [ ] Keep music controls tappable and usable from the home screen without launching the music app; tapping artwork/title may open the active or preferred music app.
+- [x] Add a home-screen media widget that reads Android media sessions and displays current track, artist, artwork, playback state, and progress when the active app exposes them.
+- [x] Support previous, play/pause, and next actions through MediaController/MediaSession; gracefully handle apps that omit artwork, metadata, progress, or a particular transport action.
+- [x] Offer automatic active-player detection and a manual preferred-player setting (e.g. Yandex Music, Spotify, YouTube Music, or another compatible installed player). Manual selection filters/opens the chosen app; it must not falsely claim that an inactive app is currently playing.
+- [x] Use NotificationListenerService only where Android media-session visibility requires it, explain special notification access clearly, and store only the minimum needed state. Prefer supported media-session APIs over scraping app UI or private APIs.
+- [x] Keep music controls tappable and usable from the home screen without launching the music app; tapping artwork/title may open the active or preferred music app.
+- [x] Extract media-session selection policy into a pure Kotlin helper and add regression tests for preferred-player priority, inactive-preference fallback, active playback selection, paused-session fallback, and empty sessions. CI execution remains pending.
 - [ ] Add GPS status, speed, heading, and location only through Android location APIs with clear runtime permission and privacy handling.
 - [ ] Add weather only through a free/no-key source if one is available and its terms permit the use; otherwise omit it rather than introduce a paid-key dependency.
 - [ ] Show Wi-Fi and Bluetooth status using APIs supported by the target Android version; where Android restricts access, link to system settings instead of pretending to control it.
@@ -159,7 +160,7 @@ Voice implementation uses Vosk Android 0.3.75 plus JNA 5.18.1. Official small RU
 
 1. Keep all work on `feature/customizable-home-tiles`; preserve `main` unchanged.
 2. Check the latest branch head and CI results before each code change; the newest run must match the current head SHA before it is treated as validation evidence.
-3. Complete the current media widget safely: verify observer lifecycle and UI layout, implement the persisted manual preferred-player choice, and test active-session detection separately from the app-launch preference.
+3. Complete media-widget verification on real head units: confirm notification access, Yandex Music/Spotify/YouTube Music session visibility, transport actions, and observer lifecycle. Pure selection-policy regression tests are now added.
 4. Complete the layered visual foundation: verify background/vehicle z-order and aspect-ratio behavior, then implement the verified 2D vehicle catalog and user-imported foreground image path.
 5. Finish tile-editor cancellation and process-restart persistence review; add saved “Город”, “Трасса”, and “Медиа” profiles without changing existing tile data.
 6. Add theme/background selection and automatic day/night mode with manual override and performance-safe fallbacks.
