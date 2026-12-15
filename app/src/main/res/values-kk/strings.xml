@@ -227,4 +227,7 @@
     <string name="anti_radar_hint">Ескерту қолданбасын таңдау</string>
     <string name="youtube">YouTube</string>
     <string name="youtube_hint">Үйлесімді бейне қолданбасын таңдау</string>
+    <string name="center_widget">Орталық виджет</string>
+    <string name="center_widget_clock">Сағат пен күн</string>
+    <string name="center_widget_brand">Көлік логотипі</string>
 </resources>
