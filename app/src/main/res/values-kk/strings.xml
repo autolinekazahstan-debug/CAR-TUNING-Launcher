@@ -230,4 +230,8 @@
     <string name="center_widget">Орталық виджет</string>
     <string name="center_widget_clock">Сағат пен күн</string>
     <string name="center_widget_brand">Көлік логотипі</string>
+    <string name="media_access_title">Музыканы басқаруға рұқсат</string>
+    <string name="media_access_help">Трек атауын көрсету және басқару батырмалары үшін Android хабарландыруларға арнайы рұқсат талап етеді. «Хабарландыруларға қол жеткізу» бөлімін ашып, CAR TUNING KZ қолданбасын қосыңыз. Android 13 немесе одан жаңасында ауыстырғыш бұғатталса: Баптаулар → Қолданбалар → CAR TUNING KZ → ⋮ мәзірі → Шектеулі баптауларға рұқсат беру тармағын таңдаңыз, содан кейін рұқсатты қосыңыз. Музыка қолданбасын бұл рұқсатсыз да ашуға болады.</string>
+    <string name="media_open_settings">Рұқсат баптауларын ашу</string>
+    <string name="media_settings_unavailable">Android рұқсат баптауларын аша алмады. Құрылғы баптауларынан қолмен ашыңыз.</string>
 </resources>
