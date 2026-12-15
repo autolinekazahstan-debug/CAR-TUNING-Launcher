@@ -56,20 +56,18 @@ class MediaSessionObserver(
             return
         }
 
-        // Respect the user's preferred player when it has an active media session.
-        // Otherwise follow the currently playing session, then the most recent available one.
-        val preferredSession = preferredPackageName?.let { preferred ->
-            sessions.firstOrNull { session ->
-                session.packageName == preferred &&
-                    (session.playbackState != null || session.metadata != null)
-            }
+        // Keep player choice deterministic and unit-testable: preferred active player,
+        // then currently playing session, then the most recent usable session.
+        val candidates = sessions.map { session ->
+            MediaSessionCandidate(
+                packageName = session.packageName,
+                hasPlaybackState = session.playbackState != null,
+                hasMetadata = session.metadata != null,
+                isPlaying = session.playbackState?.state == PlaybackState.STATE_PLAYING
+            )
         }
-        val selected = preferredSession ?: sessions.firstOrNull {
-            it.playbackState?.state == PlaybackState.STATE_PLAYING
-        } ?: sessions.firstOrNull {
-            it.metadata != null || it.playbackState != null
-        }
-        bind(selected)
+        val selectedIndex = MediaSessionSelectionRules.selectIndex(candidates, preferredPackageName)
+        bind(selectedIndex?.let(sessions::get))
     }
 
     private fun bind(next: MediaController?) {
