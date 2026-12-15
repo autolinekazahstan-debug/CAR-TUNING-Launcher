@@ -896,8 +896,8 @@ class MainActivity : Activity() {
         symbol: String,
         title: String,
         subtitle: String,
-        onClick: () -> Unit,
-        onLongClick: (() -> Unit)? = null
+        onLongClick: (() -> Unit)? = null,
+        onClick: () -> Unit
     ): View {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
