@@ -227,4 +227,7 @@
     <string name="anti_radar_hint">Выбор установленного приложения предупреждений</string>
     <string name="youtube">YouTube</string>
     <string name="youtube_hint">Выбор совместимого видеоприложения</string>
+    <string name="center_widget">Центральный виджет</string>
+    <string name="center_widget_clock">Часы и дата</string>
+    <string name="center_widget_brand">Логотип автомобиля</string>
 </resources>
