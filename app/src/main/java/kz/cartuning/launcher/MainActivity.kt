@@ -399,6 +399,10 @@ class MainActivity : Activity() {
             background = rounded(Color.argb(242, 16, 19, 24), 9, Color.rgb(255, 36, 64))
             setPadding(dp(14), dp(if (compactDashboard) 10 else 16),
                 dp(14), dp(if (compactDashboard) 10 else 16))
+            setOnLongClickListener {
+                showCenterWidgetPicker()
+                true
+            }
         }
         val modeTitle = when (dashboardMode) {
             "nav" -> getString(R.string.navigation)
@@ -410,17 +414,39 @@ class MainActivity : Activity() {
         }
         widget.addView(label(modeTitle.uppercase(Locale.getDefault()), 11f, gold, true))
         if (dashboardMode == "home") {
-            widget.addView(TextClock(this).apply {
-                format12Hour = "HH:mm"
-                format24Hour = "HH:mm"
-                textSize = if (compactDashboard) 48f else 58f
-                setTextColor(Color.WHITE)
-                typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-                gravity = Gravity.CENTER
-                includeFontPadding = false
-            }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
-            widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
-                13f, muted, false))
+            if (prefs.getString("home_center_widget", "clock") == "brand") {
+                val logoContainer = FrameLayout(this)
+                val logoImage = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    contentDescription = getString(R.string.choose_car_brand)
+                    isClickable = true
+                    setOnClickListener { showBrandPicker() }
+                }
+                val logoText = label(getString(R.string.tap_to_choose_brand), 13f, muted, true).apply {
+                    gravity = Gravity.CENTER
+                    isClickable = true
+                    setOnClickListener { showBrandPicker() }
+                }
+                logoView = logoImage
+                logoFallback = logoText
+                logoContainer.addView(logoImage, FrameLayout.LayoutParams(-1, dp(if (compactDashboard) 76 else 104)))
+                logoContainer.addView(logoText, FrameLayout.LayoutParams(-1, dp(if (compactDashboard) 76 else 104)))
+                widget.addView(logoContainer, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 76 else 104)))
+            } else {
+                logoView = null
+                logoFallback = null
+                widget.addView(TextClock(this).apply {
+                    format12Hour = "HH:mm"
+                    format24Hour = "HH:mm"
+                    textSize = if (compactDashboard) 48f else 58f
+                    setTextColor(Color.WHITE)
+                    typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
+                    gravity = Gravity.CENTER
+                    includeFontPadding = false
+                }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
+                widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
+                    13f, muted, false))
+            }
             if (isMediaWidgetVisible()) {
                 widget.addView(createMediaWidget(compactDashboard), LinearLayout.LayoutParams(-1, -2).apply {
                     setMargins(dp(4), dp(7), dp(4), dp(3))
@@ -2624,6 +2650,18 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    private fun showCenterWidgetPicker() {
+        val options = arrayOf(getString(R.string.home), getString(R.string.choose_car_brand))
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.dashboard_profile))
+            .setItems(options) { _, which ->
+                prefs.edit().putString("home_center_widget", if (which == 1) "brand" else "clock").apply()
+                renderHome()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun showBrandPicker() {
