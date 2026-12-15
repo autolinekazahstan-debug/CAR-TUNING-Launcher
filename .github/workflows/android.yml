@@ -2,7 +2,7 @@ name: Android APK
 on:
   # Feature branches are validated together at the release gate, not on every commit.
   push:
-    branches: [ main ]
+    branches: [ main, feature/customizable-home-tiles ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
