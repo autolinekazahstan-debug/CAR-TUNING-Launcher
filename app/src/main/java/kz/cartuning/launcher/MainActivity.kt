@@ -446,30 +446,56 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 setPadding(0, dp(if (compactDashboard) 8 else 14), 0, 0)
             }
-            val firstRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
+            fun actionRow(left: View, right: View) {
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER
+                }
+                val cardHeight = dp(if (compactDashboard) 66 else 76)
+                row.addView(left, LinearLayout.LayoutParams(0, cardHeight, 1f).apply {
+                    setMargins(dp(4), dp(3), dp(4), dp(3))
+                })
+                row.addView(right, LinearLayout.LayoutParams(0, cardHeight, 1f).apply {
+                    setMargins(dp(4), dp(3), dp(4), dp(3))
+                })
+                actionRows.addView(row)
             }
-            firstRow.addView(dashboardActionCard("⌖", getString(R.string.navigation),
-                getString(R.string.navigation_hint)) {
-                launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
-            }, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
-            firstRow.addView(dashboardActionCard("♫", getString(R.string.music),
-                getString(R.string.music_hint)) {
-                openPreferredMusicPlayer()
-            }, LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
-            val secondRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            secondRow.addView(dashboardActionCard("☎", getString(R.string.phone),
-                getString(R.string.phone_hint)) { openPhone() },
-                LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
-            secondRow.addView(dashboardActionCard("▦", getString(R.string.applications),
-                getString(R.string.apps_hint)) { showAppDrawer() },
-                LinearLayout.LayoutParams(0, dp(if (compactDashboard) 72 else 82), 1f).apply { setMargins(dp(4), dp(3), dp(4), dp(3)) })
-            actionRows.addView(firstRow)
-            actionRows.addView(secondRow)
+            actionRow(
+                dashboardActionCard("◉", getString(R.string.radio), getString(R.string.radio_hint), {
+                    launchMatchingApp(listOf("radio", "радио", "fm", "dab"), getString(R.string.radio))
+                }, {
+                    launchMatchingApp(listOf("radio", "радио", "fm", "dab", "tuner"), getString(R.string.radio))
+                }),
+                dashboardActionCard("⌖", getString(R.string.navigation), getString(R.string.navigation_hint), {
+                    launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
+                }, {
+                    launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг", "navitel", "waze"), getString(R.string.open_navigation))
+                })
+            )
+            actionRow(
+                dashboardActionCard("♫", getString(R.string.music), getString(R.string.music_hint), {
+                    openPreferredMusicPlayer()
+                }, {
+                    launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "yandex"), getString(R.string.music))
+                }),
+                dashboardActionCard("◈", getString(R.string.anti_radar), getString(R.string.anti_radar_hint), {
+                    launchMatchingApp(listOf("антирадар", "анти радар", "radar", "speedcam", "стрелка", "камер"), getString(R.string.anti_radar))
+                }, {
+                    launchMatchingApp(listOf("антирадар", "анти радар", "radar", "speedcam", "стрелка", "камер", "detector"), getString(R.string.anti_radar))
+                })
+            )
+            actionRow(
+                dashboardActionCard("▶", getString(R.string.youtube), getString(R.string.youtube_hint), {
+                    launchMatchingApp(listOf("youtube", "ютуб"), getString(R.string.youtube))
+                }, {
+                    launchMatchingApp(listOf("youtube", "ютуб", "vanced", "revanced", "smart tube", "newpipe"), getString(R.string.youtube))
+                }),
+                dashboardActionCard("▦", getString(R.string.applications), getString(R.string.apps_hint), {
+                    showAppDrawer()
+                }, {
+                    showAppDrawer()
+                })
+            )
             widget.addView(actionRows, LinearLayout.LayoutParams(-1, -2))
             val statusStrip = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -879,7 +905,8 @@ class MainActivity : Activity() {
         symbol: String,
         title: String,
         subtitle: String,
-        onClick: () -> Unit
+        onClick: () -> Unit,
+        onLongClick: (() -> Unit)? = null
     ): View {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -891,8 +918,15 @@ class MainActivity : Activity() {
             }
             setPadding(dp(10), dp(8), dp(8), dp(8))
             isClickable = true
+            isLongClickable = onLongClick != null
             isFocusable = true
             setOnClickListener { onClick() }
+            if (onLongClick != null) {
+                setOnLongClickListener {
+                    onLongClick()
+                    true
+                }
+            }
             addView(label(symbol, 28f, gold, true).apply {
                 gravity = Gravity.CENTER
                 setPadding(0, 0, dp(10), 0)
