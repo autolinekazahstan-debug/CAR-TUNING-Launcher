@@ -1,6 +1,6 @@
 # CAR TUNING KZ Launcher — Product Plan
 
-Status: active development plan. This document is the source of truth for scope, priorities, and release gates.
+Status: active development plan. Current home-screen visual source of truth: `docs/HOME_SCREEN_VISUAL_DIRECTION_V2.md` (user-approved 2026-12-16). This plan remains the source of truth for engineering scope, priorities, and release gates.
 Working branch: `feature/customizable-home-tiles`.
 Baseline reviewed: `3cb8119a4d0153e95095177a344f40f1853cf396`; product-plan and localization work is recorded in subsequent commits on the same feature branch.
 
@@ -19,13 +19,19 @@ Primary goals:
 
 ## 2. Approved visual direction
 
-- Primary home-screen art direction: a cyberpunk-inspired nighttime Almaty cityscape, with the mountain silhouette and Kok-Tobe TV tower recognizable in the background; restrained cyan/teal neon, graphite-black surfaces, and warm metallic-gold highlights. Keep the city image atmospheric and subordinate to readable controls.
-- A separately layered, lightweight 2D vehicle image (transparent PNG/WebP) is the approved default vehicle presentation. The user can select make, model, year/trim where assets exist, and color/variant where a matching asset exists. The selected vehicle is composited in front of the city background and persists after restart. Background and vehicle selection remain independently changeable.
-- Do not use a 3D vehicle as the default. 3D is out of scope for the first implementation; a later optional experiment must not compromise the 2D fallback or low-end head-unit performance.
-- Vehicle imagery must genuinely match the selected model/variant. Never label a merely similar generic car as an exact model. If a licensed/usable exact asset is unavailable, disclose the gap and offer only a clearly labeled generic placeholder or leave the vehicle unselected.
-- Premium automotive dashboard, landscape-first for 9-inch head units, legible contrast, generous touch targets, and no visual clutter. Do not copy AGAMA assets or screen layouts pixel-for-pixel.
-- Any real vehicle photography, 2D renders, city artwork, or brand logos must be optimized, reviewed, and used with appropriate rights/attribution. Brand marks are identifiers, not claims of affiliation.
-- Use separate background and foreground layers, image downsampling, caching, and a static fallback. Prefer subtle optional transitions; respect Android animation scale and avoid blocking or perpetual animation.
+The current home-screen visual direction is defined by `docs/HOME_SCREEN_VISUAL_DIRECTION_V2.md` and supersedes the earlier Almaty-background / foreground-car composition.
+
+- Product inspiration: combine AGAMA's clear quick-action hierarchy with CarWebGuru's widget and personalization depth, using original CAR TUNING KZ interaction and visual design. Do not copy either product's assets or exact layouts.
+- Japanese cyberpunk automotive identity: deep graphite/near-black base, vivid toxic-red neon primary accent, electric cyan/teal secondary accent, restrained gold details, precise geometric lines and subtle technical labels.
+- No mandatory Almaty city background and no car illustration on the home screen. The center shows the selected vehicle make/model emblem.
+- Central widget area uses a square/rectangular CAR TUNING KZ frame with a user-selectable widget such as clock, compass, GPS or anti-radar status.
+- Main actions: Radio, Navigation, Music, Anti-radar, YouTube, Apps. Short tap launches the configured primary destination; long press opens its group/alternative chooser. Apps opens the full app drawer on short tap and a user-curated favorites group on long press.
+- Top status: GPS satellite state/count and outside temperature only when supported data is available. Bottom status: parking timer/duration only when a valid user action or supported parking signal starts it.
+- Themes: dark/light skins, selectable accent colors, user-selectable backgrounds, and day/night automation with manual override. Brightness control must respect Android/OEM restrictions and fall back to display settings when direct control is unavailable.
+- Russian and Kazakh remain first-class, fully translated and persisted.
+- Preserve existing Kotlin/native Android foundation, media-session controls, 2GIS notification HUD, tile editor, brand picker, profiles, diagnostics and voice foundations unless a specific conflict is found.
+- Use public Android APIs, explicit permissions, and honest unsupported/unavailable states. Radio tuner, anti-radar data, weather, GPS, parking and brightness integrations are device/app-dependent and must not be promised universally.
+- Keep large touch targets, readable contrast, Android 8+ compatibility, and validation on 16:9 / 16:10 head units. No game engine or heavy 3D framework for this redesign.
 
 ## 3. Current implementation baseline
 
