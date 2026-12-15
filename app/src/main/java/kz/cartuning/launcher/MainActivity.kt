@@ -2419,10 +2419,8 @@ class MainActivity : Activity() {
                 contentResolver.openInputStream(uri).use { input ->
                     if (input != null) BitmapFactory.decodeStream(input, null, bounds)
                 }
-                var sample = 1
-                while (bounds.outWidth / sample > 1920 || bounds.outHeight / sample > 1200) {
-                    sample *= 2
-                }
+                val sample = ImageDecodeRules.sampleSize(bounds.outWidth, bounds.outHeight, 1920, 1200)
+                    ?: return@execute
                 val options = BitmapFactory.Options().apply {
                     inSampleSize = sample
                     inPreferredConfig = Bitmap.Config.RGB_565
@@ -2572,10 +2570,8 @@ class MainActivity : Activity() {
                 contentResolver.openInputStream(uri).use { input ->
                     if (input != null) BitmapFactory.decodeStream(input, null, bounds)
                 }
-                var sample = 1
-                while (bounds.outWidth / sample > 1800 || bounds.outHeight / sample > 1200) {
-                    sample *= 2
-                }
+                val sample = ImageDecodeRules.sampleSize(bounds.outWidth, bounds.outHeight, 1800, 1200)
+                    ?: return@execute
                 val options = BitmapFactory.Options().apply {
                     inSampleSize = sample
                     inPreferredConfig = Bitmap.Config.ARGB_8888
