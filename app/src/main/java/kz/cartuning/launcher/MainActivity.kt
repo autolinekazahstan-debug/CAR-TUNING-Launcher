@@ -747,11 +747,36 @@ class MainActivity : Activity() {
     }
 
     private fun openMediaAccessSettings() {
+        val settingsIntent = Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
         try {
-            startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"))
+            if (settingsIntent.resolveActivity(packageManager) != null) {
+                startActivity(settingsIntent)
+            } else {
+                showMediaAccessHelp()
+            }
         } catch (_: Exception) {
-            toast(getString(R.string.media_permission_prompt))
+            showMediaAccessHelp()
         }
+    }
+
+    private fun showMediaAccessHelp() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.media_access_title))
+            .setMessage(getString(R.string.media_access_help))
+            .setPositiveButton(getString(R.string.media_open_settings)) { _, _ ->
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                } catch (_: Exception) {
+                    try {
+                        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.parse("package:$packageName")))
+                    } catch (_: Exception) {
+                        toast(getString(R.string.media_settings_unavailable))
+                    }
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun createMediaWidget(compact: Boolean): View {
@@ -761,20 +786,21 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(6), dp(8), dp(5))
             isClickable = true
             isFocusable = true
+            // The card itself always opens a player. Notification access is optional
+            // for launching music and is requested only from the explicit status hint.
             setOnClickListener {
                 val preferredPackage = preferredMusicPackage()
-                when {
-                    mediaObserver?.hasActiveSession() == true ->
-                        mediaObserver?.openPlayer(preferredPackage)
-                    preferredPackage != null ->
-                        openPreferredMusicPlayer()
-                    hasNotificationListenerAccess() ->
-                        launchMatchingApp(
-                            listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "радио"),
-                            getString(R.string.choose_music_app)
-                        )
-                    else -> openMediaAccessSettings()
+                if (mediaObserver?.hasActiveSession() == true) {
+                    mediaObserver?.openPlayer(preferredPackage)
+                } else if (preferredPackage != null) {
+                    openPreferredMusicPlayer()
+                } else {
+                    choosePreferredMusicPlayer()
                 }
+            }
+            setOnLongClickListener {
+                showMediaAccessHelp()
+                true
             }
         }
         val row = LinearLayout(this).apply {
@@ -800,6 +826,12 @@ class MainActivity : Activity() {
         mediaArtistView = label(getString(R.string.media_launch_prompt), 9f, muted, false).apply {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                if (!hasNotificationListenerAccess()) showMediaAccessHelp()
+                else if (mediaObserver?.hasActiveSession() != true) openPreferredMusicPlayer()
+            }
         }
         mediaPreferredPlayerView = label("", 8f, gold, true).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
