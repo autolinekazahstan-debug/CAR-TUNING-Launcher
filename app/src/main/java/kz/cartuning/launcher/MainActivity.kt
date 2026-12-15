@@ -2420,13 +2420,16 @@ class MainActivity : Activity() {
                     if (input != null) BitmapFactory.decodeStream(input, null, bounds)
                 }
                 val sample = ImageDecodeRules.sampleSize(bounds.outWidth, bounds.outHeight, 1920, 1200)
-                    ?: return@execute
-                val options = BitmapFactory.Options().apply {
-                    inSampleSize = sample
-                    inPreferredConfig = Bitmap.Config.RGB_565
-                }
-                contentResolver.openInputStream(uri).use { input ->
-                    if (input != null) BitmapFactory.decodeStream(input, null, options) else null
+                if (sample == null) {
+                    null
+                } else {
+                    val options = BitmapFactory.Options().apply {
+                        inSampleSize = sample
+                        inPreferredConfig = Bitmap.Config.RGB_565
+                    }
+                    contentResolver.openInputStream(uri).use { input ->
+                        if (input != null) BitmapFactory.decodeStream(input, null, options) else null
+                    }
                 }
             } catch (_: Exception) { null }
             mainHandler.post {
@@ -2571,13 +2574,16 @@ class MainActivity : Activity() {
                     if (input != null) BitmapFactory.decodeStream(input, null, bounds)
                 }
                 val sample = ImageDecodeRules.sampleSize(bounds.outWidth, bounds.outHeight, 1800, 1200)
-                    ?: return@execute
-                val options = BitmapFactory.Options().apply {
-                    inSampleSize = sample
-                    inPreferredConfig = Bitmap.Config.ARGB_8888
-                }
-                contentResolver.openInputStream(uri).use { input ->
-                    if (input != null) BitmapFactory.decodeStream(input, null, options) else null
+                if (sample == null) {
+                    null
+                } else {
+                    val options = BitmapFactory.Options().apply {
+                        inSampleSize = sample
+                        inPreferredConfig = Bitmap.Config.ARGB_8888
+                    }
+                    contentResolver.openInputStream(uri).use { input ->
+                        if (input != null) BitmapFactory.decodeStream(input, null, options) else null
+                    }
                 }
             } catch (_: Exception) { null }
             mainHandler.post {
