@@ -493,7 +493,7 @@ class MainActivity : Activity() {
                 dashboardActionCard("▦", getString(R.string.applications), getString(R.string.apps_hint), {
                     showAppDrawer()
                 }, {
-                    showAppDrawer()
+                    showTilePanel("apps")
                 })
             )
             widget.addView(actionRows, LinearLayout.LayoutParams(-1, -2))
