@@ -221,4 +221,10 @@
     <string name="media_control_unavailable">Ағымдағы ойнатқыш бұл команданы қолдамайды</string>
     <string name="voice_memory_insufficient">Тек %1$s бос. Офлайн тану үшін жад жеткіліксіз. Басқа қолданбаларды жауып, қайталап көріңіз.</string>
 <string name="vehicle_image_format_unsupported">PNG немесе WebP кескінін таңдаңыз. Басқа пішімдерге қолдау көрсетілмейді.</string>
+    <string name="radio">Радио</string>
+    <string name="radio_hint">Орнатылған радио қолданбасын таңдау</string>
+    <string name="anti_radar">Антирадар</string>
+    <string name="anti_radar_hint">Ескерту қолданбасын таңдау</string>
+    <string name="youtube">YouTube</string>
+    <string name="youtube_hint">Үйлесімді бейне қолданбасын таңдау</string>
 </resources>
