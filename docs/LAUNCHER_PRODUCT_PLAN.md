@@ -96,6 +96,7 @@ Confirmed in the reviewed `feature/customizable-home-tiles` source:
 
 ### Phase D — Vehicle-oriented widgets and integrations
 - [ ] Add the Almaty nighttime city background as an independently replaceable, optimized 2D layer; verify crop/scale behavior on 16:9 and 16:10 landscape screens.
+- [x] Add pure image decode sampling rules for user-imported background and vehicle images, with regression tests for landscape, portrait, small, and invalid dimensions. CI execution remains pending.
 - [ ] Add the selected vehicle as a separate transparent 2D foreground layer. Persist the selected catalog entry and supported variant; provide an honest unavailable-asset fallback rather than substituting a different model.
 - [ ] Add a “Мой автомобиль” selector with make/model/year/variant filtering based only on the available asset catalog; retain the existing brand picker without conflating brand-logo selection with exact vehicle selection.
 - [x] Add a home-screen media widget that reads Android media sessions and displays current track, artist, artwork, playback state, and progress when the active app exposes them.
