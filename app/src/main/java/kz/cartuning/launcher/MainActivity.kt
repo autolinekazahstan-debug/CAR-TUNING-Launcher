@@ -763,16 +763,19 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.media_access_title))
             .setMessage(getString(R.string.media_access_help))
-            .setPositiveButton(getString(R.string.media_open_settings)) { _, _ ->
+            .setPositiveButton(getString(R.string.media_open_app_info)) { _, _ ->
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName")))
+                } catch (_: Exception) {
+                    toast(getString(R.string.media_settings_unavailable))
+                }
+            }
+            .setNeutralButton(getString(R.string.media_open_settings)) { _, _ ->
                 try {
                     startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 } catch (_: Exception) {
-                    try {
-                        startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                            Uri.parse("package:$packageName")))
-                    } catch (_: Exception) {
-                        toast(getString(R.string.media_settings_unavailable))
-                    }
+                    toast(getString(R.string.media_settings_unavailable))
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
