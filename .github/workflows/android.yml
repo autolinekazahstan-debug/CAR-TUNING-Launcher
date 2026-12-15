@@ -1,7 +1,8 @@
 name: Android APK
 on:
+  # Feature branches are validated together at the release gate, not on every commit.
   push:
-    branches: [ main ]
+    branches: [ main, feature/customizable-home-tiles ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -9,11 +10,19 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Validate Russian and Kazakh resource parity
+        run: python3 scripts/validate-localization.py
+
 
       - uses: actions/setup-java@v5
         with:
@@ -32,8 +41,18 @@ jobs:
       - name: Install Android SDK platform
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Run launcher unit tests
+        run: gradle testDebugUnitTest --no-daemon
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
+
+      - name: Verify APK package and signatures
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
