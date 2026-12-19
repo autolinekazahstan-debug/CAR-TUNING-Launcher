@@ -237,7 +237,22 @@ class MainActivity : Activity() {
                     item.optString("customIconUri")
                 ))
             }
-            HomeTileRules.normalize(parsed, defaultTiles())
+            val normalized = HomeTileRules.normalize(parsed, defaultTiles())
+            // Upgrade older saved dashboards without discarding user-assigned tiles.
+            val legacyPhone = normalized.firstOrNull { it.id == "phone" }
+            if (legacyPhone != null && legacyPhone.packageName.isBlank() &&
+                legacyPhone.title == getString(R.string.phone) &&
+                normalized.map { it.id }.toSet() == setOf("nav", "music", "phone", "apps")
+            ) {
+                normalized.removeAll { it.id == "phone" }
+            }
+            val presentIds = normalized.map { it.id }.toSet()
+            val missingCoreTiles = defaultTiles().filter { it.id !in presentIds }
+            if (normalized.size + missingCoreTiles.size <= HomeTileRules.MAX_TILES && missingCoreTiles.isNotEmpty()) {
+                normalized.addAll(missingCoreTiles)
+                saveTiles(normalized)
+            }
+            normalized
         } catch (_: Exception) {
             defaultTiles()
         }
