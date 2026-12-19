@@ -335,7 +335,8 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        // Navigation is integrated into the dashboard header; no oversized left rail.\n\n        val center = LinearLayout(this).apply {
+        // Navigation is integrated into the dashboard header; no oversized left rail.
+        val center = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.TOP
             setPadding(dp(if (compactDashboard) 10 else 16), dp(2),
