@@ -240,11 +240,12 @@ class MainActivity : Activity() {
             val normalized = HomeTileRules.normalize(parsed, defaultTiles())
             // Upgrade older saved dashboards without discarding user-assigned tiles.
             val legacyPhone = normalized.firstOrNull { it.id == "phone" }
-            if (legacyPhone != null && legacyPhone.packageName.isBlank() &&
+            val untouchedLegacyDefaults = legacyPhone != null && legacyPhone.packageName.isBlank() &&
                 legacyPhone.title == getString(R.string.phone) &&
                 normalized.map { it.id }.toSet() == setOf("nav", "music", "phone", "apps")
-            ) {
-                normalized.removeAll { it.id == "phone" }
+            if (untouchedLegacyDefaults) {
+                normalized.clear()
+                normalized.addAll(defaultTiles())
             }
             val presentIds = normalized.map { it.id }.toSet()
             val missingCoreTiles = defaultTiles().filter { it.id !in presentIds }
