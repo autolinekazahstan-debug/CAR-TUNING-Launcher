@@ -491,33 +491,33 @@ class MainActivity : Activity() {
             }
             actionRow(
                 dashboardActionCard("◉", getString(R.string.radio), getString(R.string.radio_hint), {
-                    launchMatchingApp(listOf("radio", "радио", "fm", "dab"), getString(R.string.radio))
+                    chooseCategoryApp("radio", listOf("radio", "радио", "fm", "dab", "tuner"), getString(R.string.radio))
                 }, {
-                    launchMatchingApp(listOf("radio", "радио", "fm", "dab", "tuner"), getString(R.string.radio))
+                    launchPrimaryCategoryApp("radio", listOf("radio", "радио", "fm", "dab", "tuner"), getString(R.string.radio))
                 }),
                 dashboardActionCard("⌖", getString(R.string.navigation), getString(R.string.navigation_hint), {
-                    launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг"), getString(R.string.open_navigation))
+                    chooseCategoryApp("navigation", listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг", "navitel", "waze"), getString(R.string.open_navigation))
                 }, {
-                    launchMatchingApp(listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг", "navitel", "waze"), getString(R.string.open_navigation))
+                    launchPrimaryCategoryApp("navigation", listOf("яндекс", "yandex", "maps", "карты", "2gis", "навиг", "navitel", "waze"), getString(R.string.open_navigation))
                 })
             )
             actionRow(
                 dashboardActionCard("♫", getString(R.string.music), getString(R.string.music_hint), {
-                    openPreferredMusicPlayer()
+                    chooseCategoryApp("music", listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "yandex"), getString(R.string.music))
                 }, {
-                    launchMatchingApp(listOf("music", "музык", "poweramp", "spotify", "aimp", "vlc", "stellio", "yandex"), getString(R.string.music))
+                    openPreferredMusicPlayer()
                 }),
                 dashboardActionCard("◈", getString(R.string.anti_radar), getString(R.string.anti_radar_hint), {
-                    launchMatchingApp(listOf("антирадар", "анти радар", "radar", "speedcam", "стрелка", "камер"), getString(R.string.anti_radar))
+                    chooseCategoryApp("anti_radar", listOf("антирадар", "анти радар", "radar", "speedcam", "стрелка", "камер", "detector"), getString(R.string.anti_radar))
                 }, {
-                    launchMatchingApp(listOf("антирадар", "анти радар", "radar", "speedcam", "стрелка", "камер", "detector"), getString(R.string.anti_radar))
+                    launchPrimaryCategoryApp("anti_radar", listOf("антирадар", "анти радар", "radar", "speedcam", "стрелка", "камер", "detector"), getString(R.string.anti_radar))
                 })
             )
             actionRow(
                 dashboardActionCard("▶", getString(R.string.youtube), getString(R.string.youtube_hint), {
-                    launchMatchingApp(listOf("youtube", "ютуб"), getString(R.string.youtube))
+                    chooseCategoryApp("youtube", listOf("youtube", "ютуб", "vanced", "revanced", "smart tube", "newpipe"), getString(R.string.youtube))
                 }, {
-                    launchMatchingApp(listOf("youtube", "ютуб", "vanced", "revanced", "smart tube", "newpipe"), getString(R.string.youtube))
+                    launchPrimaryCategoryApp("youtube", listOf("youtube", "ютуб", "vanced", "revanced", "smart tube", "newpipe"), getString(R.string.youtube))
                 }),
                 dashboardActionCard("▦", getString(R.string.applications), getString(R.string.apps_hint), {
                     showAppDrawer()
@@ -1277,6 +1277,38 @@ class MainActivity : Activity() {
         val labels = apps.map { it.loadLabel(packageManager).toString() }
         showSearchableChoices(title, labels) { index ->
             launchPackage(apps[index].activityInfo.packageName)
+        }
+    }
+
+    private fun launchPrimaryCategoryApp(categoryKey: String, keywords: List<String>, title: String) {
+        val savedPackage = prefs.getString("primary_app_$categoryKey", null)
+        if (!savedPackage.isNullOrBlank() && packageManager.getLaunchIntentForPackage(savedPackage) != null) {
+            launchPackage(savedPackage)
+            return
+        }
+        chooseCategoryApp(categoryKey, keywords, title)
+    }
+
+    private fun chooseCategoryApp(categoryKey: String, keywords: List<String>, title: String) {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .filter { info ->
+                val label = info.loadLabel(packageManager).toString().lowercase(Locale.getDefault())
+                val pkg = info.activityInfo.packageName.lowercase(Locale.ROOT)
+                keywords.any { label.contains(it) || pkg.contains(it) }
+            }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (apps.isEmpty()) {
+            toast(getString(R.string.no_apps_found))
+            return
+        }
+        val labels = apps.map { it.loadLabel(packageManager).toString() }
+        showSearchableChoices(title, labels) { index ->
+            val selectedPackage = apps.getOrNull(index)?.activityInfo?.packageName ?: return@showSearchableChoices
+            prefs.edit().putString("primary_app_$categoryKey", selectedPackage).apply()
+            launchPackage(selectedPackage)
         }
     }
 
