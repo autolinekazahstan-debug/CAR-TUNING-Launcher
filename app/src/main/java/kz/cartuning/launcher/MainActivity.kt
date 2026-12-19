@@ -414,6 +414,13 @@ class MainActivity : Activity() {
         }
         widget.addView(label(modeTitle.uppercase(Locale.getDefault()), 11f, gold, true))
         if (dashboardMode == "home") {
+            // Keep the identity element visually independent from the wider dashboard
+            // content: a true square tile reads cleanly on landscape head units.
+            val identitySize = dp(if (compactDashboard) 126 else 154)
+            val identityCard = FrameLayout(this).apply {
+                background = rounded(Color.rgb(10, 13, 18), 16, Color.rgb(255, 36, 64))
+                setOnLongClickListener { showCenterWidgetPicker(); true }
+            }
             if (prefs.getString("home_center_widget", "clock") == "brand") {
                 val logoContainer = FrameLayout(this)
                 val logoImage = ImageView(this).apply {
@@ -431,25 +438,36 @@ class MainActivity : Activity() {
                 }
                 logoView = logoImage
                 logoFallback = logoText
-                logoContainer.addView(logoImage, FrameLayout.LayoutParams(-1, dp(if (compactDashboard) 76 else 104)))
-                logoContainer.addView(logoText, FrameLayout.LayoutParams(-1, dp(if (compactDashboard) 76 else 104)))
-                widget.addView(logoContainer, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 76 else 104)))
+                logoContainer.addView(logoImage, FrameLayout.LayoutParams(-1, -1))
+                logoContainer.addView(logoText, FrameLayout.LayoutParams(-1, -1))
+                identityCard.addView(logoContainer, FrameLayout.LayoutParams(-1, -1))
             } else {
                 logoView = null
                 logoFallback = null
-                widget.addView(TextClock(this).apply {
+                val clockContent = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                }
+                clockContent.addView(TextClock(this).apply {
                     format12Hour = "HH:mm"
                     format24Hour = "HH:mm"
-                    textSize = if (compactDashboard) 48f else 58f
+                    textSize = if (compactDashboard) 43f else 51f
                     setTextColor(Color.WHITE)
                     typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
                     gravity = Gravity.CENTER
                     includeFontPadding = false
                     setOnLongClickListener { showCenterWidgetPicker(); true }
-                }, LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(5), 0, dp(2)) })
-                widget.addView(label(SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
-                    13f, muted, false))
+                }, LinearLayout.LayoutParams(-1, -2))
+                clockContent.addView(label(
+                    SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()).format(Date()),
+                    11f, muted, false
+                ).apply { gravity = Gravity.CENTER })
+                identityCard.addView(clockContent, FrameLayout.LayoutParams(-1, -1))
             }
+            widget.addView(identityCard, LinearLayout.LayoutParams(identitySize, identitySize).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                setMargins(0, dp(8), 0, dp(4))
+            })
             if (isMediaWidgetVisible()) {
                 widget.addView(createMediaWidget(compactDashboard), LinearLayout.LayoutParams(-1, -2).apply {
                     setMargins(dp(4), dp(7), dp(4), dp(3))
