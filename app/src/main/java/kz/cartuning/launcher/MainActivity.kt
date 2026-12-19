@@ -204,9 +204,11 @@ class MainActivity : Activity() {
     }
 
     private fun defaultTiles() = mutableListOf(
+        HomeTile("radio", getString(R.string.radio), icon = "◉"),
         HomeTile("nav", getString(R.string.navigation), icon = "⌖"),
         HomeTile("music", getString(R.string.music), icon = "♫"),
-        HomeTile("phone", getString(R.string.phone), icon = "☎"),
+        HomeTile("antiradar", getString(R.string.anti_radar), icon = "⚠"),
+        HomeTile("youtube", getString(R.string.youtube), icon = "▶"),
         HomeTile("apps", getString(R.string.applications), icon = "▦")
     )
 
@@ -1380,7 +1382,7 @@ class MainActivity : Activity() {
             setOnClickListener { launchTile(tile) }
             tag = tile.id
             setOnLongClickListener {
-                showTileEditor(tile.id)
+                showTilePanel(tile.id)
                 true
             }
             setOnDragListener { target, event ->
@@ -1524,11 +1526,33 @@ class MainActivity : Activity() {
     }
 
     private fun launchTile(tile: HomeTile) {
+        if (tile.id == "apps") {
+            showInstalledApps()
+            return
+        }
         if (tile.packageName.isBlank()) {
-            showTileEditor(tile.id)
+            chooseApplication(tile.id)
             return
         }
         launchPackage(tile.packageName)
+    }
+
+    private fun showInstalledApps() {
+        val query = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val apps = packageManager.queryIntentActivities(query, 0)
+            .filter { it.activityInfo.packageName != packageName }
+            .distinctBy { it.activityInfo.packageName }
+            .sortedBy { it.loadLabel(packageManager).toString().lowercase(Locale.getDefault()) }
+        if (apps.isEmpty()) {
+            toast(getString(R.string.no_apps_found))
+            return
+        }
+        showSearchableChoices(
+            getString(R.string.applications),
+            apps.map { it.loadLabel(packageManager).toString() }
+        ) { index ->
+            launchPackage(apps[index].activityInfo.packageName)
+        }
     }
 
     private fun launchPackage(packageName: String) {
@@ -1703,15 +1727,14 @@ class MainActivity : Activity() {
         readTilePanels()
         val packages = tilePanels[id].orEmpty()
         if (packages.isEmpty()) {
-            toast(getString(R.string.panel_empty_hint))
-            showTileEditor(id)
+            configureTilePanel(id)
             return
         }
         val entries = packages.mapNotNull { pkg ->
             try { packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString() to pkg }
             catch (_: Exception) { null }
         }
-        if (entries.isEmpty()) { toast(getString(R.string.panel_empty_hint)); return }
+        if (entries.isEmpty()) { configureTilePanel(id); return }
         showSearchableChoices(getString(R.string.additional_apps), entries.map { it.first }) { index ->
             launchPackage(entries[index].second)
         }
