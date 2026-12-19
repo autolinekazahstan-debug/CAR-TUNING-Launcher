@@ -335,51 +335,11 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val rail = LinearLayout(this).apply {
+        // Navigation is integrated into the dashboard header; no oversized left rail.\n\n        val center = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = rounded(Color.argb(224, 17, 19, 23), 18, Color.rgb(83, 49, 43))
-            setPadding(dp(4), dp(8), dp(4), dp(8))
-        }
-        val modes = listOf(
-            Triple("⌂", getString(R.string.home), "home"),
-            Triple("⌖", getString(R.string.navigation), "nav"),
-            Triple("♫", getString(R.string.music), "music"),
-            Triple("☎", getString(R.string.phone), "phone"),
-            Triple("▦", getString(R.string.applications), "apps"),
-            Triple("⚙", getString(R.string.settings), "settings")
-        )
-        modes.forEach { (symbol, caption, mode) ->
-            val selected = dashboardMode == mode
-            val item = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                gravity = Gravity.CENTER
-                background = rounded(
-                    if (selected) Color.rgb(62, 39, 34) else Color.TRANSPARENT,
-                    12, if (selected) gold else Color.TRANSPARENT
-                )
-                setPadding(dp(4), dp(7), dp(4), dp(7))
-                isClickable = true
-                isFocusable = true
-                setOnClickListener { setDashboardMode(mode) }
-            }
-            item.addView(label(symbol, 24f, if (selected) gold else Color.WHITE, true).apply {
-                gravity = Gravity.CENTER
-            })
-            item.addView(label(caption, 8f, if (selected) gold else muted, true).apply {
-                gravity = Gravity.CENTER
-            })
-            rail.addView(item, LinearLayout.LayoutParams(-1, dp(57)).apply {
-                setMargins(0, dp(2), 0, dp(2))
-            })
-        }
-        main.addView(rail, LinearLayout.LayoutParams(dp(72), -1))
-
-        val center = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(if (compactDashboard) 12 else 18), dp(4),
-                dp(if (compactDashboard) 12 else 18), dp(4))
+            gravity = Gravity.TOP
+            setPadding(dp(if (compactDashboard) 10 else 16), dp(2),
+                dp(if (compactDashboard) 10 else 16), dp(2))
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -408,15 +368,15 @@ class MainActivity : Activity() {
             minWidth = dp(42)
             gravity = Gravity.CENTER
         })
-        center.addView(header, LinearLayout.LayoutParams(-1, -2).apply {
-            setMargins(0, 0, 0, dp(if (compactDashboard) 6 else 10))
+        dashboardContent.addView(header, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 42 else 52)).apply {
+            setMargins(dp(2), 0, dp(2), dp(if (compactDashboard) 5 else 8))
         })
         val widget = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = rounded(Color.argb(242, 16, 19, 24), 9, Color.rgb(255, 36, 64))
-            setPadding(dp(14), dp(if (compactDashboard) 10 else 16),
-                dp(14), dp(if (compactDashboard) 10 else 16))
+            gravity = Gravity.TOP
+            background = rounded(Color.argb(185, 12, 15, 20), 15, Color.rgb(74, 82, 91))
+            setPadding(dp(if (compactDashboard) 8 else 12), dp(if (compactDashboard) 6 else 10),
+                dp(if (compactDashboard) 8 else 12), dp(if (compactDashboard) 6 else 10))
             setOnLongClickListener {
                 showCenterWidgetPicker()
                 true
@@ -434,7 +394,7 @@ class MainActivity : Activity() {
         if (dashboardMode == "home") {
             // Keep the identity element visually independent from the wider dashboard
             // content: a true square tile reads cleanly on landscape head units.
-            val identitySize = dp(if (compactDashboard) 126 else 154)
+            val identitySize = dp(if (compactDashboard) 92 else 116)
             val identityCard = FrameLayout(this).apply {
                 background = rounded(Color.rgb(10, 13, 18), 16, Color.rgb(255, 36, 64))
                 setOnLongClickListener { showCenterWidgetPicker(); true }
@@ -509,14 +469,14 @@ class MainActivity : Activity() {
             }
             val actionRows = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, dp(if (compactDashboard) 8 else 14), 0, 0)
+                setPadding(0, dp(if (compactDashboard) 2 else 6), 0, 0)
             }
             fun actionRow(left: View, right: View) {
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER
                 }
-                val cardHeight = dp(if (compactDashboard) 66 else 76)
+                val cardHeight = dp(if (compactDashboard) 50 else 64)
                 row.addView(left, LinearLayout.LayoutParams(0, cardHeight, 1f).apply {
                     setMargins(dp(4), dp(3), dp(4), dp(3))
                 })
@@ -716,7 +676,7 @@ class MainActivity : Activity() {
             addView(widget, FrameLayout.LayoutParams(-1, -2))
         }
         center.addView(widgetScroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        main.addView(center, LinearLayout.LayoutParams(0, -1, 1.42f))
+        main.addView(center, LinearLayout.LayoutParams(0, -1, 1.22f))
 
         val right = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -741,8 +701,8 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(-1, 0, 1f))
         right.addView(actionText(getString(R.string.add_tile), gold) { addTile() })
         right.addView(actionText(getString(R.string.edit_home), Color.WHITE) { showHomeEditor() })
-        main.addView(right, LinearLayout.LayoutParams(0, -1, 1.02f).apply {
-            setMargins(dp(10), 0, 0, 0)
+        main.addView(right, LinearLayout.LayoutParams(0, -1, 0.88f).apply {
+            setMargins(dp(8), 0, 0, 0)
         })
         dashboardContent.addView(main, LinearLayout.LayoutParams(-1, 0, 1f))
 
