@@ -395,12 +395,12 @@ class MainActivity : Activity() {
         if (dashboardMode == "home") {
             // Keep the identity element visually independent from the wider dashboard
             // content: a true square tile reads cleanly on landscape head units.
-            val identitySize = dp(if (compactDashboard) 92 else 116)
+            val identitySize = dp(if (compactDashboard) 132 else 156)
             val identityCard = FrameLayout(this).apply {
                 background = rounded(Color.rgb(10, 13, 18), 16, Color.rgb(255, 36, 64))
                 setOnLongClickListener { showCenterWidgetPicker(); true }
             }
-            if (prefs.getString("home_center_widget", "clock") == "brand") {
+            if (prefs.getString("home_center_widget", "brand") == "brand") {
                 val logoContainer = FrameLayout(this)
                 val logoImage = ImageView(this).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
@@ -677,56 +677,12 @@ class MainActivity : Activity() {
             addView(widget, FrameLayout.LayoutParams(-1, -2))
         }
         center.addView(widgetScroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        main.addView(center, LinearLayout.LayoutParams(0, -1, 1.22f))
+        main.addView(center, LinearLayout.LayoutParams(-1, -1, 1f))
 
-        val right = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            background = rounded(Color.argb(226, 15, 17, 21), 18, Color.rgb(76, 52, 43))
-            setPadding(dp(8), dp(9), dp(8), dp(7))
-        }
-        right.addView(label(getString(R.string.quick_access_title), 10f, gold, true).apply {
-            gravity = Gravity.CENTER
-            setPadding(0, 0, 0, dp(5))
-        })
-        val tileGrid = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        tileContainer = tileGrid
-        rebuildTileGrid()
-        right.addView(ScrollView(this).apply {
-            isFillViewport = true
-            overScrollMode = View.OVER_SCROLL_NEVER
-            addView(tileGrid, LinearLayout.LayoutParams(-1, -2))
-        }, LinearLayout.LayoutParams(-1, 0, 1f))
-        right.addView(actionText(getString(R.string.add_tile), gold) { addTile() })
-        right.addView(actionText(getString(R.string.edit_home), Color.WHITE) { showHomeEditor() })
-        main.addView(right, LinearLayout.LayoutParams(0, -1, 0.88f).apply {
-            setMargins(dp(8), 0, 0, 0)
-        })
+
         dashboardContent.addView(main, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        val dock = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = rounded(Color.argb(232, 17, 19, 23), 15, Color.rgb(91, 53, 43))
-            setPadding(dp(8), dp(if (compactDashboard) 0 else 2),
-                dp(8), dp(if (compactDashboard) 0 else 2))
-        }
-        dock.addView(actionText("−", Color.WHITE) { adjustVolume(-1) }, LinearLayout.LayoutParams(0, -1, 0.55f))
-        dock.addView(actionText("＋", Color.WHITE) { adjustVolume(1) }, LinearLayout.LayoutParams(0, -1, 0.55f))
-        dock.addView(actionText("♫  " + getString(R.string.music), gold) { setDashboardMode("music") },
-            LinearLayout.LayoutParams(0, -1, 1.2f))
-        dock.addView(actionText("☎  " + getString(R.string.phone), Color.WHITE) { openPhone() },
-            LinearLayout.LayoutParams(0, -1, 1.2f))
-        dock.addView(actionText("🎙  " + getString(R.string.voice_assistant), gold) { launchVoiceAssistant() },
-            LinearLayout.LayoutParams(0, -1, 1.35f))
-        dock.addView(actionText("ᛒ  " + getString(R.string.bluetooth), Color.WHITE) { openBluetoothSettings() },
-            LinearLayout.LayoutParams(0, -1, 1.2f))
-        dashboardContent.addView(dock, LinearLayout.LayoutParams(-1, dp(if (compactDashboard) 44 else 48)).apply {
-            setMargins(0, dp(if (compactDashboard) 6 else 8), 0, 0)
-        })
+
         setContentView(root)
         loadSelectedLogo()
         loadSelectedBackgroundImage()
