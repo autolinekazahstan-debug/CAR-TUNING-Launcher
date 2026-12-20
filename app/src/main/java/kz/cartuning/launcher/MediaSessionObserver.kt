@@ -166,13 +166,14 @@ class MediaSessionObserver(
 
     fun togglePlayback() {
         val active = controller ?: return
-        if (snapshot?.canPlayPause != true) return
-        when (snapshot?.status) {
+        val current = snapshot ?: return
+        if (!current.canPlayPause) return
+        when (current.status) {
             MediaPlaybackStatus.PLAYING, MediaPlaybackStatus.BUFFERING -> {
-                if (snapshot.canPause || snapshot.canToggle) active.transportControls.pause()
+                if (current.canPause || current.canToggle) active.transportControls.pause()
             }
             else -> {
-                if (snapshot.canPlay || snapshot.canToggle) active.transportControls.play()
+                if (current.canPlay || current.canToggle) active.transportControls.play()
             }
         }
     }
