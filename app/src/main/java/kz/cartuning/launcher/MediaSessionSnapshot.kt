@@ -12,10 +12,18 @@ data class MediaSessionSnapshot(
     val status: MediaPlaybackStatus,
     val positionMs: Long,
     val durationMs: Long,
-    val canPlayPause: Boolean,
+    val canPlay: Boolean,
+    val canPause: Boolean,
+    val canToggle: Boolean,
     val canSkipPrevious: Boolean,
     val canSkipNext: Boolean
-)
+) {
+    val canPlayPause: Boolean
+        get() = when (status) {
+            MediaPlaybackStatus.PLAYING, MediaPlaybackStatus.BUFFERING -> canPause || canToggle
+            else -> canPlay || canToggle
+        }
+}
 
 object MediaSessionPresentation {
     fun title(snapshot: MediaSessionSnapshot?): String =
