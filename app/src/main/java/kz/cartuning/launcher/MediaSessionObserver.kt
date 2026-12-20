@@ -136,8 +136,9 @@ class MediaSessionObserver(
             },
             positionMs = estimatedPosition,
             durationMs = duration,
-            canPlayPause = actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
-                PlaybackState.ACTION_PLAY_PAUSE) != 0L,
+            canPlay = actions and PlaybackState.ACTION_PLAY != 0L,
+            canPause = actions and PlaybackState.ACTION_PAUSE != 0L,
+            canToggle = actions and PlaybackState.ACTION_PLAY_PAUSE != 0L,
             canSkipPrevious = actions and PlaybackState.ACTION_SKIP_TO_PREVIOUS != 0L,
             canSkipNext = actions and PlaybackState.ACTION_SKIP_TO_NEXT != 0L
         )
@@ -167,9 +168,12 @@ class MediaSessionObserver(
         val active = controller ?: return
         if (snapshot?.canPlayPause != true) return
         when (snapshot?.status) {
-            MediaPlaybackStatus.PLAYING, MediaPlaybackStatus.BUFFERING ->
-                active.transportControls.pause()
-            else -> active.transportControls.play()
+            MediaPlaybackStatus.PLAYING, MediaPlaybackStatus.BUFFERING -> {
+                if (snapshot.canPause || snapshot.canToggle) active.transportControls.pause()
+            }
+            else -> {
+                if (snapshot.canPlay || snapshot.canToggle) active.transportControls.play()
+            }
         }
     }
 
