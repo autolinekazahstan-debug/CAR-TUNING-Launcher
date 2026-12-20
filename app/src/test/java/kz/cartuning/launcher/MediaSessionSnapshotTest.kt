@@ -21,12 +21,29 @@ class MediaSessionSnapshotTest {
             status = MediaPlaybackStatus.UNKNOWN,
             positionMs = 0,
             durationMs = 0,
-            canPlayPause = false,
+            canPlay = false,
+            canPause = false,
+            canToggle = false,
             canSkipPrevious = false,
             canSkipNext = false
         )
         assertEquals("Нет активного воспроизведения", MediaSessionPresentation.title(snapshot))
         assertEquals("Информация о треке недоступна", MediaSessionPresentation.subtitle(snapshot))
+    }
+
+    @Test
+    fun transportCapabilityDependsOnCurrentPlaybackState() {
+        val base = MediaSessionSnapshot(
+            packageName = "player.example", title = "Track", artist = null, album = null,
+            status = MediaPlaybackStatus.PAUSED, positionMs = 0, durationMs = 0,
+            canPlay = true, canPause = false, canToggle = false,
+            canSkipPrevious = false, canSkipNext = false
+        )
+        assertEquals(true, base.canPlayPause)
+        assertEquals(false, base.copy(canPlay = false, canPause = true).canPlayPause)
+        assertEquals(true, base.copy(status = MediaPlaybackStatus.PLAYING, canPause = true).canPlayPause)
+        assertEquals(false, base.copy(status = MediaPlaybackStatus.PLAYING, canPlay = true, canPause = false).canPlayPause)
+        assertEquals(true, base.copy(canToggle = true).canPlayPause)
     }
 
     @Test
@@ -39,7 +56,9 @@ class MediaSessionSnapshotTest {
             status = MediaPlaybackStatus.PLAYING,
             positionMs = 25_000,
             durationMs = 100_000,
-            canPlayPause = true,
+            canPlay = true,
+            canPause = true,
+            canToggle = false,
             canSkipPrevious = true,
             canSkipNext = true
         )
