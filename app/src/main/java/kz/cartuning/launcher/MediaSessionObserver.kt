@@ -23,6 +23,12 @@ class MediaSessionObserver(
     private var snapshot: MediaSessionSnapshot? = null
     private var cachedMetadata: MediaMetadata? = null
     private var cachedArtwork: Bitmap? = null
+    private var preferredPackageName: String? = null
+    private var activeSessionsListenerRegistered = false
+
+    private val activeSessionsListener = MediaSessionManager.OnActiveSessionsChangedListener { sessions ->
+        selectAndBind(sessions.orEmpty())
+    }
 
     private val progressTicker = object : Runnable {
         override fun run() {
@@ -46,18 +52,25 @@ class MediaSessionObserver(
     }
 
     fun refresh(preferredPackageName: String? = null) {
-        val sessions = try {
-            manager.getActiveSessions(ComponentName(appContext, NavigationNotificationListener::class.java))
+        this.preferredPackageName = preferredPackageName
+        val listenerComponent = ComponentName(appContext, NavigationNotificationListener::class.java)
+        try {
+            if (!activeSessionsListenerRegistered) {
+                manager.addOnActiveSessionsChangedListener(activeSessionsListener, listenerComponent, handler)
+                activeSessionsListenerRegistered = true
+            }
+            selectAndBind(manager.getActiveSessions(listenerComponent))
         } catch (_: SecurityException) {
             bind(null)
-            return
         } catch (_: RuntimeException) {
             bind(null)
-            return
         }
+    }
 
-        // Keep player choice deterministic and unit-testable: preferred active player,
-        // then currently playing session, then the most recent usable session.
+    private fun selectAndBind(sessions: List<MediaController>) {
+        // Re-select whenever Android reports a newly active or removed player session.
+        // Keep player choice deterministic: preferred active player, then playing,
+        // then the most recent usable session.
         val candidates = sessions.map { session ->
             MediaSessionCandidate(
                 packageName = session.packageName,
@@ -191,6 +204,11 @@ class MediaSessionObserver(
 
     fun release() {
         handler.removeCallbacks(progressTicker)
+        if (activeSessionsListenerRegistered) {
+            try { manager.removeOnActiveSessionsChangedListener(activeSessionsListener) }
+            catch (_: RuntimeException) { }
+            activeSessionsListenerRegistered = false
+        }
         controller?.unregisterCallback(callback)
         controller = null
         snapshot = null
