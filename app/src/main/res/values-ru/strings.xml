@@ -235,4 +235,5 @@
     <string name="media_open_settings">Открыть настройки доступа</string>
     <string name="media_open_app_info">Открыть сведения о приложении</string>
     <string name="media_settings_unavailable">Android не предоставил экран настройки доступа. Откройте его вручную через Настройки устройства.</string>
+    <string name="apps_favorites_limit">Для быстрого доступа можно выбрать не более 3 приложений</string>
 </resources>
