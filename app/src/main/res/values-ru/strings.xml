@@ -237,7 +237,7 @@
     <string name="media_settings_unavailable">Android не предоставил экран настройки доступа. Откройте его вручную через Настройки устройства.</string>
     <string name="apps_favorites_limit">Для быстрого доступа можно выбрать не более 3 приложений</string>
     <string name="gps_status_waiting">GPS · поиск спутников</string>
-    <string name="gps_status_permission">GPS · разрешите доступ к местоположению</string>
+    <string name="gps_status_permission">GPS · разрешите точный доступ к местоположению</string>
     <string name="gps_status_disabled">GPS · геолокация выключена</string>
     <string name="gps_status_unavailable">GPS · статус недоступен</string>
     <string name="gps_status_satellites">GPS · используется %1$d из %2$d спутников</string>
