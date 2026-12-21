@@ -13,6 +13,7 @@ import android.content.ClipData
 import android.content.pm.ResolveInfo
 import android.content.res.Configuration
 import android.location.Location
+import android.location.GnssStatus
 import android.location.LocationListener
 import android.location.LocationManager
 import android.graphics.Bitmap
@@ -91,6 +92,9 @@ class MainActivity : Activity() {
     private var pendingVoiceLanguage: VoiceLanguage? = null
     private var voiceCommandHandled = false
     private var parkingLocationListener: LocationListener? = null
+    private var gpsStatusMonitor: GpsStatusMonitor? = null
+    private var gpsStatusView: TextView? = null
+    private val gpsPermissionRequestCode = 4108
     private var parkingLocationTimeout: Runnable? = null
     private var mediaObserver: MediaSessionObserver? = null
     private var mediaTitleView: TextView? = null
@@ -136,6 +140,11 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onPause() {
+        stopGpsStatusMonitoring()
+        super.onPause()
+    }
+
     override fun onStop() {
         unregisterReceiver(navigationHudReceiver)
         cancelParkingLocationRequest()
@@ -164,6 +173,7 @@ class MainActivity : Activity() {
             renderHome()
         }
         refreshNavigationHud()
+        startGpsStatusMonitoring()
         if (mediaObserver == null) {
             mediaObserver = MediaSessionObserver(this) { snapshot, artwork ->
                 runOnUiThread { updateMediaWidget(snapshot, artwork) }
@@ -462,6 +472,9 @@ class MainActivity : Activity() {
             ).apply { gravity = Gravity.CENTER })
             widget.addView(createNavigationHudView(), LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(dp(4), dp(6), dp(4), 0)
+            })
+            widget.addView(createGpsStatusView(), LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(dp(4), dp(5), dp(4), 0)
             })
             createParkingMarkerView()?.let { parkingView ->
                 widget.addView(parkingView, LinearLayout.LayoutParams(-1, -2).apply {
@@ -2141,6 +2154,10 @@ class MainActivity : Activity() {
             }
             return
         }
+        if (requestCode == gpsPermissionRequestCode) {
+            startGpsStatusMonitoring()
+            return
+        }
         if (requestCode != parkingPermissionRequestCode) return
         val fineGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -2224,6 +2241,63 @@ class MainActivity : Activity() {
         parkingLocationListener = null
         parkingLocationTimeout?.let { mainHandler.removeCallbacks(it) }
         parkingLocationTimeout = null
+    }
+
+    private fun createGpsStatusView(): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(Color.rgb(13, 16, 19), 11, Color.rgb(74, 82, 91))
+            setPadding(dp(10), dp(7), dp(10), dp(7))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { requestGpsStatusPermission() }
+        }
+        card.addView(label("⌖", 20f, gold, true), LinearLayout.LayoutParams(dp(32), -2))
+        gpsStatusView = label(getString(R.string.gps_status_waiting), 10f, muted, true)
+        card.addView(gpsStatusView, LinearLayout.LayoutParams(0, -2, 1f))
+        return card
+    }
+
+    private fun requestGpsStatusPermission() {
+        val fineGranted = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarseGranted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!fineGranted && !coarseGranted) {
+            requestPermissions(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                gpsPermissionRequestCode
+            )
+        } else {
+            openSystemSettings(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+        }
+    }
+
+    private fun startGpsStatusMonitoring() {
+        if (gpsStatusView == null) return
+        if (gpsStatusMonitor == null) {
+            gpsStatusMonitor = GpsStatusMonitor(this) { snapshot ->
+                runOnUiThread {
+                    val view = gpsStatusView ?: return@runOnUiThread
+                    view.text = when (snapshot.state) {
+                        GpsStatusState.NO_PERMISSION -> getString(R.string.gps_status_permission)
+                        GpsStatusState.GPS_DISABLED -> getString(R.string.gps_status_disabled)
+                        GpsStatusState.UNAVAILABLE -> getString(R.string.gps_status_unavailable)
+                        GpsStatusState.WAITING -> getString(R.string.gps_status_waiting)
+                        GpsStatusState.SATELLITES -> getString(
+                            R.string.gps_status_satellites, snapshot.usedInFix, snapshot.visible
+                        )
+                    }
+                    view.setTextColor(if (snapshot.state == GpsStatusState.SATELLITES) Color.WHITE else muted)
+                }
+            }
+        }
+        gpsStatusMonitor?.start()
+    }
+
+    private fun stopGpsStatusMonitoring() {
+        gpsStatusMonitor?.stop()
     }
 
     private fun createParkingMarkerView(): View? {
