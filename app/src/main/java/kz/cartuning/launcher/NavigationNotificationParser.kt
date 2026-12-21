@@ -14,24 +14,37 @@ data class NavigationInstruction(
 object NavigationNotificationParser {
     private val distancePattern = Regex("""\b(\d+(?:[.,]\d+)?)\s*(км|м)\b""", RegexOption.IGNORE_CASE)
 
+    private val maneuverPhrases = listOf(
+        NavigationManeuver.U_TURN to listOf(
+            "разворот", "развернитесь", "кері бұрылыңыз", "кері айналыңыз", "u-turn"
+        ),
+        NavigationManeuver.KEEP_LEFT to listOf(
+            "держитесь левее", "левее", "сол жақпен жүріңіз", "сол жаққа қарай жүріңіз", "keep left"
+        ),
+        NavigationManeuver.KEEP_RIGHT to listOf(
+            "держитесь правее", "правее", "оң жақпен жүріңіз", "оң жаққа қарай жүріңіз", "keep right"
+        ),
+        NavigationManeuver.LEFT to listOf(
+            "налево", "поворот налево", "сверните налево", "солға бұрылыңыз", "солға бұрылыңыз"
+                .replace("солға бұрылыңыз", "солға бұрылыңыз"),
+            "turn left"
+        ),
+        NavigationManeuver.RIGHT to listOf(
+            "направо", "поворот направо", "сверните направо", "оңға бұрылыңыз", "turn right"
+        ),
+        NavigationManeuver.STRAIGHT to listOf(
+            "прямо", "продолжайте движение", "следуйте прямо",
+            "тура жүріңіз", "түзу жүріңіз", "continue straight"
+        )
+    )
+
     fun parse(notificationText: String): NavigationInstruction? {
         if (notificationText.isBlank()) return null
         val normalized = notificationText.lowercase(Locale.ROOT).replace('ё', 'е')
-        val maneuver = when {
-            listOf("разворот", "развернитесь", "u-turn").any(normalized::contains) ->
-                NavigationManeuver.U_TURN
-            listOf("держитесь левее", "левее", "keep left").any(normalized::contains) ->
-                NavigationManeuver.KEEP_LEFT
-            listOf("держитесь правее", "правее", "keep right").any(normalized::contains) ->
-                NavigationManeuver.KEEP_RIGHT
-            listOf("налево", "поворот налево", "сверните налево", "turn left").any(normalized::contains) ->
-                NavigationManeuver.LEFT
-            listOf("направо", "поворот направо", "сверните направо", "turn right").any(normalized::contains) ->
-                NavigationManeuver.RIGHT
-            listOf("прямо", "продолжайте движение", "следуйте прямо", "continue straight").any(normalized::contains) ->
-                NavigationManeuver.STRAIGHT
-            else -> return null
-        }
+        val maneuver = maneuverPhrases.firstNotNullOfOrNull { (candidate, phrases) ->
+            candidate.takeIf { maneuverPhrase -> phrases.any(normalized::contains) }
+        } ?: return null
+
         val distance = distancePattern.find(notificationText)?.value
             ?.replace(Regex("\\s+"), " ")
             ?.trim()
