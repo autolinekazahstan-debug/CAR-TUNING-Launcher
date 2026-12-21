@@ -96,6 +96,8 @@ class MainActivity : Activity() {
     private var parkingLocationListener: LocationListener? = null
     private var gpsStatusMonitor: GpsStatusMonitor? = null
     private var gpsStatusView: TextView? = null
+    private var weatherStatusView: TextView? = null
+    private var weatherRequestToken = 0
     private var parkingTimerView: Chronometer? = null
     private val gpsPermissionRequestCode = 4108
     private var parkingLocationTimeout: Runnable? = null
@@ -180,6 +182,7 @@ class MainActivity : Activity() {
         refreshNavigationHud()
         parkingTimerView?.start()
         startGpsStatusMonitoring()
+        refreshWeatherStatus()
         if (mediaObserver == null) {
             mediaObserver = MediaSessionObserver(this) { snapshot, artwork ->
                 runOnUiThread { updateMediaWidget(snapshot, artwork) }
@@ -482,6 +485,9 @@ class MainActivity : Activity() {
                 setMargins(dp(4), dp(6), dp(4), 0)
             })
             widget.addView(createGpsStatusView(), LinearLayout.LayoutParams(-1, -2).apply {
+                setMargins(dp(4), dp(5), dp(4), 0)
+            })
+            widget.addView(createWeatherStatusView(), LinearLayout.LayoutParams(-1, -2).apply {
                 setMargins(dp(4), dp(5), dp(4), 0)
             })
             createParkingMarkerView()?.let { parkingView ->
@@ -2307,6 +2313,105 @@ class MainActivity : Activity() {
 
     private fun stopGpsStatusMonitoring() {
         gpsStatusMonitor?.stop()
+    }
+
+    private fun createWeatherStatusView(): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = rounded(Color.rgb(13, 16, 19), 11, Color.rgb(74, 82, 91))
+            setPadding(dp(10), dp(7), dp(10), dp(7))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { refreshWeatherStatus(force = true) }
+        }
+        card.addView(label("☁", 20f, gold, true), LinearLayout.LayoutParams(dp(32), -2))
+        weatherStatusView = label(getString(R.string.weather_loading), 10f, muted, true)
+        card.addView(weatherStatusView, LinearLayout.LayoutParams(0, -2, 1f))
+        return card
+    }
+
+    private fun refreshWeatherStatus(force: Boolean = false) {
+        val view = weatherStatusView ?: return
+        val now = System.currentTimeMillis()
+        val cachedAt = prefs.getLong("weather_cached_at", 0L)
+        val cached = prefs.getString("weather_cached_text", null)
+        if (!force && cached != null && now - cachedAt < 30 * 60 * 1000L) {
+            view.text = cached
+            return
+        }
+        view.text = getString(R.string.weather_loading)
+        val token = ++weatherRequestToken
+        io.execute {
+            val result = try {
+                val location = getWeatherLocation()
+                fetchWeather(location.first, location.second)
+            } catch (_: SecurityException) {
+                getString(R.string.weather_location_permission)
+            } catch (_: Exception) {
+                getString(R.string.weather_unavailable)
+            }
+            runOnUiThread {
+                if (token != weatherRequestToken || weatherStatusView == null) return@runOnUiThread
+                weatherStatusView?.text = result
+                if (!result.startsWith("☁") && !result.startsWith("☀") &&
+                    !result.startsWith("🌧") && !result.startsWith("❄") &&
+                    !result.startsWith("⛅")) return@runOnUiThread
+                prefs.edit().putString("weather_cached_text", result)
+                    .putLong("weather_cached_at", System.currentTimeMillis()).apply()
+            }
+        }
+    }
+
+    private fun getWeatherLocation(): Pair<Double, Double> {
+        val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!fine && !coarse) throw SecurityException("Location permission missing")
+        val manager = getSystemService(LOCATION_SERVICE) as LocationManager
+        val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+        for (provider in providers) {
+            try {
+                val location = manager.getLastKnownLocation(provider) ?: continue
+                if (System.currentTimeMillis() - location.time <= 6 * 60 * 60 * 1000L) {
+                    return location.latitude to location.longitude
+                }
+            } catch (_: Exception) { }
+        }
+        throw IllegalStateException("No recent location")
+    }
+
+    private fun fetchWeather(latitude: Double, longitude: Double): String {
+        val url = URL("https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto")
+        val connection = (url.openConnection() as HttpURLConnection).apply {
+            connectTimeout = 7000
+            readTimeout = 7000
+            requestMethod = "GET"
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            if (connection.responseCode !in 200..299) throw IllegalStateException("Weather HTTP error")
+            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val current = JSONObject(body).getJSONObject("current")
+            val temperature = current.getDouble("temperature_2m").toInt()
+            val feels = current.getDouble("apparent_temperature").toInt()
+            val wind = current.getDouble("wind_speed_10m").toInt()
+            val code = current.getInt("weather_code")
+            val icon = when (code) {
+                0 -> "☀"
+                1, 2 -> "⛅"
+                3 -> "☁"
+                45, 48 -> "🌫"
+                in 51..67, in 80..82 -> "🌧"
+                in 71..77, in 85..86 -> "❄"
+                in 95..99 -> "⛈"
+                else -> "☁"
+            }
+            return getString(R.string.weather_current, icon, temperature, feels, wind)
+        } finally {
+            connection.disconnect()
+        }
     }
 
     private fun createParkingMarkerView(): View? {
