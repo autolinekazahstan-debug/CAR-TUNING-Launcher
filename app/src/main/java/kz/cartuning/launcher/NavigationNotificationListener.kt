@@ -3,6 +3,7 @@ package kz.cartuning.launcher
 import android.content.Intent
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import java.util.Locale
 
 class NavigationNotificationListener : NotificationListenerService() {
     companion object {
@@ -37,7 +38,8 @@ class NavigationNotificationListener : NotificationListenerService() {
                 isNavigationPackage(candidate.packageName) &&
                     NavigationNotificationParser.parse(notificationText(candidate)) != null
             }
-        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
+            // The listener can be disconnected while Android is dispatching a removal callback.
             null
         }
 
@@ -49,7 +51,7 @@ class NavigationNotificationListener : NotificationListenerService() {
     }
 
     private fun isNavigationPackage(packageName: String): Boolean {
-        val sourcePackage = packageName.lowercase()
+        val sourcePackage = packageName.lowercase(Locale.ROOT)
         return sourcePackage.contains("2gis") || sourcePackage.contains("dublgis")
     }
 
