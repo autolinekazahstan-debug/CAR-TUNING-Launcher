@@ -242,4 +242,8 @@
     <string name="gps_status_unavailable">GPS · күйі қолжетімсіз</string>
     <string name="gps_status_satellites">GPS · %2$d спутниктің %1$d пайдаланылуда</string>
     <string name="parking_timer_format">⏱ %s</string>
+    <string name="weather_loading">Ауа райы · жаңартылуда…</string>
+    <string name="weather_location_permission">Ауа райы · геолокацияға рұқсат беріңіз</string>
+    <string name="weather_unavailable">Ауа райы · жаңа дерек жоқ, қайталау үшін басыңыз</string>
+    <string name="weather_current">%1$s  %2$d°C · сезіледі %3$d°C · жел %4$d км/сағ</string>
 </resources>
