@@ -96,6 +96,7 @@ class MainActivity : Activity() {
     private var parkingLocationListener: LocationListener? = null
     private var gpsStatusMonitor: GpsStatusMonitor? = null
     private var gpsStatusView: TextView? = null
+    private var parkingTimerView: Chronometer? = null
     private val gpsPermissionRequestCode = 4108
     private var parkingLocationTimeout: Runnable? = null
     private var mediaObserver: MediaSessionObserver? = null
@@ -148,6 +149,8 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
+        parkingTimerView?.stop()
+        parkingTimerView = null
         unregisterReceiver(navigationHudReceiver)
         cancelParkingLocationRequest()
         pendingVoiceLanguage = null
@@ -292,6 +295,8 @@ class MainActivity : Activity() {
     }
 
     private fun renderHome() {
+        parkingTimerView?.stop()
+        parkingTimerView = null
         renderedDayAppearance = isDayAppearance()
         mediaTitleView = null
         mediaArtistView = null
@@ -2317,6 +2322,7 @@ class MainActivity : Activity() {
         }
         val elapsedMillis = (System.currentTimeMillis() - savedAt).coerceAtLeast(0L)
         val timer = Chronometer(this).apply {
+            parkingTimerView = this
             format = getString(R.string.parking_timer_format)
             base = SystemClock.elapsedRealtime() - elapsedMillis
             textSize = 10f
