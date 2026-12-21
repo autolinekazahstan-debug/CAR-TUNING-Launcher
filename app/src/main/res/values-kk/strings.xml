@@ -241,4 +241,5 @@
     <string name="gps_status_disabled">GPS · геолокация өшірулі</string>
     <string name="gps_status_unavailable">GPS · күйі қолжетімсіз</string>
     <string name="gps_status_satellites">GPS · %2$d спутниктің %1$d пайдаланылуда</string>
+    <string name="parking_timer_format">⏱ %s</string>
 </resources>
