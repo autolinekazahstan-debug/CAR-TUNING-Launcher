@@ -61,9 +61,7 @@ internal class GpsStatusMonitor(
         stop()
         val fineGranted = appContext.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
             PackageManager.PERMISSION_GRANTED
-        val coarseGranted = appContext.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
-            PackageManager.PERMISSION_GRANTED
-        if (!fineGranted && !coarseGranted) {
+        if (!fineGranted) {
             onUpdate(GpsStatusSnapshot(GpsStatusState.NO_PERMISSION))
             return
         }
