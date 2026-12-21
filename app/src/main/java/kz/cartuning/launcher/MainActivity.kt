@@ -34,6 +34,8 @@ import android.os.Environment
 import android.os.StatFs
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
+import android.widget.Chronometer
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
@@ -2313,8 +2315,41 @@ class MainActivity : Activity() {
         } else {
             getString(R.string.parking_saved_time, time)
         }
-        return dashboardActionCard("P", getString(R.string.parking_saved), details) {
-            openSavedParkingLocation(latitude, longitude)
+        val elapsedMillis = (System.currentTimeMillis() - savedAt).coerceAtLeast(0L)
+        val timer = Chronometer(this).apply {
+            format = getString(R.string.parking_timer_format)
+            base = SystemClock.elapsedRealtime() - elapsedMillis
+            textSize = 10f
+            setTextColor(Color.rgb(255, 92, 112))
+            setPadding(0, dp(3), 0, 0)
+            start()
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(27, 30, 36), Color.rgb(12, 15, 20))).apply {
+                cornerRadius = dp(9).toFloat()
+                setStroke(dp(1), Color.rgb(120, 32, 48))
+            }
+            setPadding(dp(10), dp(8), dp(8), dp(8))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { openSavedParkingLocation(latitude, longitude) }
+            addView(label("P", 28f, gold, true).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, 0, dp(10), 0)
+            })
+            addView(LinearLayout(this@MainActivity).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(label(getString(R.string.parking_saved), 13f, Color.WHITE, true))
+                addView(label(details, 9f, muted, false).apply {
+                    maxLines = 1
+                    setPadding(0, dp(3), 0, 0)
+                })
+                addView(timer, LinearLayout.LayoutParams(-2, -2))
+            }, LinearLayout.LayoutParams(0, -2, 1f))
         }
     }
 
