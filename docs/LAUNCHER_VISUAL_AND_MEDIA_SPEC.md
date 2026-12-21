@@ -1,3 +1,5 @@
+> **Superseded home-screen direction (2026-12-16).** This document preserves historical implementation notes only. For all current home-screen visuals and layout decisions, follow [HOME_SCREEN_VISUAL_DIRECTION_V2.md](HOME_SCREEN_VISUAL_DIRECTION_V2.md) and the approved direction in [LAUNCHER_PRODUCT_PLAN.md](LAUNCHER_PRODUCT_PLAN.md). In particular, do not restore the Almaty cityscape or foreground car image to the default home screen; the current direction uses a graphite/cyberpunk interface and a central vehicle make/model emblem. The media-session requirements below remain relevant unless superseded by newer implementation notes.
+
 # CAR TUNING KZ Launcher — Visual and Media Implementation Spec
 
 Status: approved scope; implementation proceeds in small verified phases.
