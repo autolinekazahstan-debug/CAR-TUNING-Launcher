@@ -242,4 +242,8 @@
     <string name="gps_status_unavailable">GPS · статус недоступен</string>
     <string name="gps_status_satellites">GPS · используется %1$d из %2$d спутников</string>
     <string name="parking_timer_format">⏱ %s</string>
+    <string name="weather_loading">Погода · обновление…</string>
+    <string name="weather_location_permission">Погода · разрешите геолокацию</string>
+    <string name="weather_unavailable">Погода · нет свежих данных, нажмите для повтора</string>
+    <string name="weather_current">%1$s  %2$d°C · ощущается %3$d°C · ветер %4$d км/ч</string>
 </resources>
