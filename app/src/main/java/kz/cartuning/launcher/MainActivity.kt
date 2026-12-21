@@ -178,6 +178,7 @@ class MainActivity : Activity() {
             renderHome()
         }
         refreshNavigationHud()
+        parkingTimerView?.start()
         startGpsStatusMonitoring()
         if (mediaObserver == null) {
             mediaObserver = MediaSessionObserver(this) { snapshot, artwork ->
