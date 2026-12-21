@@ -697,6 +697,7 @@ class MainActivity : Activity() {
 
 
         setContentView(root)
+        startGpsStatusMonitoring()
         loadSelectedLogo()
         loadSelectedBackgroundImage()
         // Re-publish the active session after the new screen has created its views.
