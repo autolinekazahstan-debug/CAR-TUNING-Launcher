@@ -2265,7 +2265,7 @@ class MainActivity : Activity() {
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val coarseGranted = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!fineGranted && !coarseGranted) {
+        if (!fineGranted) {
             requestPermissions(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
                 gpsPermissionRequestCode
