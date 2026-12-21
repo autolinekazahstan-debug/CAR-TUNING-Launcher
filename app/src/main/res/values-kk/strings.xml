@@ -236,4 +236,9 @@
     <string name="media_open_app_info">Қолданба туралы ақпаратты ашу</string>
     <string name="media_settings_unavailable">Android рұқсат баптауларын аша алмады. Құрылғы баптауларынан қолмен ашыңыз.</string>
     <string name="apps_favorites_limit">Жылдам қол жеткізу үшін 3 қолданбадан артық таңдауға болмайды</string>
+    <string name="gps_status_waiting">GPS · спутниктер ізделуде</string>
+    <string name="gps_status_permission">GPS · орналасқан жерге рұқсат беріңіз</string>
+    <string name="gps_status_disabled">GPS · геолокация өшірулі</string>
+    <string name="gps_status_unavailable">GPS · күйі қолжетімсіз</string>
+    <string name="gps_status_satellites">GPS · %2$d спутниктің %1$d пайдаланылуда</string>
 </resources>
