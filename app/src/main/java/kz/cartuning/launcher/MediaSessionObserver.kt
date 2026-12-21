@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 
 class MediaSessionObserver(
     context: Context,
@@ -183,10 +184,20 @@ class MediaSessionObserver(
         if (!current.canPlayPause) return
         when (current.status) {
             MediaPlaybackStatus.PLAYING, MediaPlaybackStatus.BUFFERING -> {
-                if (current.canPause || current.canToggle) active.transportControls.pause()
+                when {
+                    current.canPause -> active.transportControls.pause()
+                    current.canToggle -> active.dispatchMediaButtonEvent(
+                        android.view.KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+                    )
+                }
             }
             else -> {
-                if (current.canPlay || current.canToggle) active.transportControls.play()
+                when {
+                    current.canPlay -> active.transportControls.play()
+                    current.canToggle -> active.dispatchMediaButtonEvent(
+                        android.view.KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+                    )
+                }
             }
         }
     }
