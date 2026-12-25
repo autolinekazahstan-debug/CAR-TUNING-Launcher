@@ -12,7 +12,7 @@ A bilingual, landscape-first Android home launcher for automotive head units.
 - No generated car artwork, planets, space scenes, or copied AGAMA interface.
 - Prefer free, open-source components and avoid mandatory paid API keys.
 
-## Technical baseline
+## Current main-branch status\n\nThe current `main` branch is a landscape home-screen foundation with saved RU/KZ language selection and four static tiles. The tiles are not yet wired to app launches or customization. The larger implementation is under review in [PR #2](https://github.com/autolinekazahstan-debug/CAR-TUNING-Launcher/pull/2) (draft); the separate logo-picker [PR #1](https://github.com/autolinekazahstan-debug/CAR-TUNING-Launcher/pull/1) overlaps with it and must be reconciled before merging. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the verified boundary.\n\n## Technical baseline
 
 The first implementation uses native Android Views and Kotlin rather than a game engine or a heavy 3D framework. A launcher is primarily a home-screen application; a game engine would add size, startup cost, and compatibility risk without solving a real requirement.
 
