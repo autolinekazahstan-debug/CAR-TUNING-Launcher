@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8eb9c7"/><stop offset=".56" stop-color="#d6c8a6"/><stop offset="1" stop-color="#6e8d8b"/></linearGradient>
+  <linearGradient id="sunGlow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd" stop-opacity=".8"/><stop offset="1" stop-color="#fff0bd" stop-opacity="0"/></linearGradient>
+  <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#59656a"/><stop offset="1" stop-color="#182329"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2d2d1"/><stop offset="1" stop-color="#607b7e"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<circle cx="1240" cy="175" r="150" fill="url(#sunGlow)"/>
+<circle cx="1240" cy="175" r="54" fill="#f5dba0" opacity=".72"/>
+<path d="M0 500 L150 360 255 420 420 260 575 390 735 230 900 400 1040 300 1190 410 1350 275 1600 460 V690 H0Z" fill="#718d89"/>
+<path d="M0 535 L165 415 290 470 430 340 585 465 760 310 930 470 1090 365 1240 480 1395 345 1600 505 V700 H0Z" fill="#536f70"/>
+<path d="M0 585 L170 485 300 530 445 410 590 535 760 390 940 545 1080 445 1245 560 1410 430 1600 555 V730 H0Z" fill="#344f54"/>
+<path d="M0 615 Q260 575 470 630 T900 620 T1600 610 V900 H0Z" fill="#334a49"/>
+<path d="M0 655 Q230 620 420 662 T850 650 T1250 660 T1600 640 V900 H0Z" fill="#273d40"/>
+<g fill="#243238">
+  <path d="M0 540h120v220H0z M135 570h92v190h-92z M245 520h140v240H245z M400 585h105v175H400z M525 545h150v215H525z M690 575h110v185H690z M820 515h150v245H820z M990 565h125v195H990z M1130 525h150v235h-150z M1300 570h110v190h-110z M1425 530h175v230h-175z"/>
+</g>
+<g fill="#c4c6ad" opacity=".5">
+  <path d="M24 565h16v30H24z M62 565h16v30H62z M160 595h16v30h-16z M285 545h18v34h-18z M330 545h18v34h-18z M555 570h18v34h-18z M610 570h18v34h-18z M850 540h18v34h-18z M910 540h18v34h-18z M1160 550h18v34h-18z M1220 550h18v34h-18z M1455 555h18v34h-18z M1515 555h18v34h-18z"/>
+</g>
+<!-- Kok-Tobe tower silhouette -->
+<g fill="#d6c6a0" opacity=".86">
+  <path d="M1370 235 L1394 235 L1410 545 L1354 545 Z"/>
+  <path d="M1344 286 L1420 286 L1420 305 L1344 305 Z"/>
+  <path d="M1355 340 L1410 340 L1410 356 L1355 356 Z"/>
+  <path d="M1363 395 L1402 395 L1402 410 L1363 410 Z"/>
+  <path d="M1380 160 L1385 160 L1392 235 L1374 235 Z"/>
+  <circle cx="1382" cy="154" r="8"/>
+</g>
+<path d="M0 740 Q330 700 620 745 T1180 735 T1600 720 V900 H0Z" fill="#2a3b3f"/>
+<path d="M0 900 L570 745 L1030 745 L1600 900Z" fill="url(#road)"/>
+<path d="M790 900 L785 745 L815 745 L900 900Z" fill="#d2b46d" opacity=".75"/>
+<path d="M0 900 L600 755 L620 755 L250 900Z" fill="#d6c18a" opacity=".18"/>
+<path d="M1340 900 L1000 755 L1020 755 L1600 900Z" fill="#d6c18a" opacity=".18"/>
+<g fill="#e6d7aa" opacity=".45"><path d="M760 850h80v7h-80z M770 805h60v6h-60z M780 770h40v5h-40z"/></g>
+</svg>
